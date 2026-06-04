@@ -1,0 +1,104 @@
+import json
+from collections.abc import AsyncGenerator
+from datetime import datetime
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.agents.discovery import SourceDiscoveryService
+from app.agents.extraction import ExtractionAgent
+from app.agents.planner import PlannerAgent
+from app.agents.query_router import QueryRouter
+from app.agents.reader import PDFReader, WebReader
+from app.agents.report_agent import ReportAgent
+from app.agents.validation import FactValidator
+from app.repositories.knowledge_repository import KnowledgeRepository
+from app.schemas.enums import SourceType
+from app.schemas.research import AgentReport, QueryRequest
+from app.services.storage_service import StorageService
+from app.services.trust_engine import TrustEngine
+from app.vector.vector_service import VectorService
+
+
+class ResearchAgent:
+    def __init__(self, session: AsyncSession | None = None) -> None:
+        self.router = QueryRouter()
+        self.planner = PlannerAgent()
+        self.discovery = SourceDiscoveryService()
+        self.web_reader = WebReader()
+        self.pdf_reader = PDFReader()
+        self.extractor = ExtractionAgent()
+        self.validator = FactValidator()
+        self.trust = TrustEngine()
+        self.reporter = ReportAgent()
+        self.storage = StorageService()
+        self.vector = VectorService()
+        self.repository = KnowledgeRepository(session) if session else None
+
+    async def run(self, request: QueryRequest) -> AgentReport:
+        report = None
+        async for event in self.stream(request):
+            if event["type"] == "report":
+                report = AgentReport.model_validate(event["payload"])
+        if report is None:
+            raise RuntimeError("Research pipeline did not produce a report")
+        return report
+
+    async def stream(self, request: QueryRequest) -> AsyncGenerator[dict, None]:
+        def log(msg: str, kind: str = "info") -> dict:
+            return {
+                "type": "log",
+                "payload": {"ts": datetime.now().strftime("%H:%M:%S"), "msg": msg, "kind": kind},
+            }
+
+        yield log(f"> {request.query}")
+        yield {"type": "step", "payload": {"activeStep": 0}}
+
+        plan = self.router.classify(request.query)
+        yield log(f"Query classified as {plan.query_type.value}", "ok")
+        yield {"type": "step", "payload": {"activeStep": 1}}
+
+        plan = self.planner.plan(plan)
+        yield log(f"Research plan created with {len(plan.workflow_steps)} stages", "ok")
+        yield {"type": "step", "payload": {"activeStep": 2}}
+
+        sources = self.discovery.discover(plan)
+        if not sources:
+            yield log("No official sources found in MVP registry", "warn")
+        else:
+            yield log(f"Discovered {len(sources)} official source(s)", "ok")
+        yield {"type": "step", "payload": {"activeStep": 3}}
+
+        documents = []
+        for source in sources:
+            reader = self.pdf_reader if source.source_type == SourceType.PDF else self.web_reader
+            documents.append(await reader.read(source))
+            yield log(f"Read {source.source_type.value}: {source.title}", "ok")
+        self.storage.store_documents(documents)
+        yield {"type": "step", "payload": {"activeStep": 5}}
+
+        for doc in documents:
+            await self.vector.index(doc.source_url, doc.raw_text)
+        products = await self.extractor.extract(plan, documents)
+        yield log(f"Extracted {len(products)} product record(s)", "ok")
+        self.storage.store_extractions(products)
+        yield {"type": "step", "payload": {"activeStep": 6}}
+
+        products = self.validator.validate(products)
+        yield log("Validated extracted facts with source evidence", "ok")
+        yield {"type": "step", "payload": {"activeStep": 7}}
+
+        trust = self.trust.assess(products, official_source_count=len(sources))
+        yield log(f"Trust score computed: {trust.score}%", "ok" if trust.score >= 80 else "warn")
+        yield {"type": "step", "payload": {"activeStep": 8}}
+
+        report = self.reporter.generate(plan, products, trust)
+        self.storage.store_report(report)
+        if self.repository:
+            await self.repository.save_research(report, products, sources)
+        yield log("Report generated with citations", "ok")
+        yield {"type": "step", "payload": {"activeStep": 10}}
+        yield {"type": "report", "payload": report.model_dump(mode="json")}
+
+
+def encode_event(event: dict) -> str:
+    return json.dumps(event, default=str) + "\n"

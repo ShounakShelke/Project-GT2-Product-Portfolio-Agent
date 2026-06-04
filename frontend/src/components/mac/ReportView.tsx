@@ -37,7 +37,7 @@ function download(filename: string, content: string, mime: string) {
 
 function toMarkdown(r: AgentReport): string {
   const lines: string[] = [];
-  lines.push("# MAC-26i Research Report", "", `**Query:** ${r.query}`, "");
+  lines.push("# Project MAC Research Report", "", `**Query:** ${r.query}`, "");
   lines.push("## Executive Summary", "", r.executiveSummary, "");
   lines.push("## Key Findings", "");
   r.keyFindings.forEach((f) => lines.push(`- **${f.label}:** ${f.a}${f.b ? ` - ${f.b}` : ""}`));

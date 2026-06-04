@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Search } from "lucide-react";
 import { AgentTerminal, type LogLine } from "./AgentTerminal";
 import { MacCrestLogo } from "./MacCrestLogo";
-import { WorkflowPanel, WORKFLOW_STEPS } from "./WorkflowPanel";
 import { ReportView, type AgentReport } from "./ReportView";
-import { findScenario } from "./mockData";
+import { WorkflowPanel } from "./WorkflowPanel";
+import { streamResearchQuery } from "@/lib/mac-api";
 
 interface Message {
   id: string;
@@ -30,7 +30,10 @@ function SearchBox({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit(input);
+        const form = e.currentTarget;
+        const formData = new FormData(form);
+        const query = String(formData.get("query") ?? input);
+        onSubmit(query);
       }}
       className={`mx-auto flex w-full items-center gap-3 border border-white/12 bg-white/[0.04] shadow-[0_18px_60px_rgba(0,0,0,0.42)] backdrop-blur-xl transition focus-within:border-white/35 focus-within:bg-white/[0.07] ${
         mode === "hero"
@@ -40,8 +43,10 @@ function SearchBox({
     >
       <Search className="h-5 w-5 shrink-0 text-white/50" />
       <input
+        name="query"
         value={input}
         onChange={(e) => onInputChange(e.target.value)}
+        onInput={(e) => onInputChange(e.currentTarget.value)}
         disabled={running}
         autoComplete="off"
         spellCheck={false}
@@ -50,7 +55,7 @@ function SearchBox({
       />
       <button
         type="submit"
-        disabled={running || !input.trim()}
+        disabled={running}
         aria-label="Submit query"
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white text-black transition hover:bg-light-grey disabled:cursor-not-allowed disabled:opacity-30"
       >
@@ -60,67 +65,59 @@ function SearchBox({
   );
 }
 
-function ts() {
-  const d = new Date();
-  return [d.getHours(), d.getMinutes(), d.getSeconds()]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
-}
-
 export function MacWorkstation() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [logs, setLogs] = useState<LogLine[]>([]);
   const [activeStep, setActiveStep] = useState(0);
   const [running, setRunning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const convoRef = useRef<HTMLDivElement>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => {
     if (!convoRef.current) return;
     const latest = messages[messages.length - 1];
     convoRef.current.scrollTop = latest?.role === "agent" ? 0 : convoRef.current.scrollHeight;
   }, [messages]);
 
-  const submit = (q: string) => {
+  const submit = async (q: string) => {
     if (!q.trim() || running) return;
-    const scenario = findScenario(q);
     const userMsg: Message = { id: crypto.randomUUID(), role: "user", text: q };
     setMessages((m) => [...m, userMsg]);
     setInput("");
-    setLogs([{ ts: ts(), msg: `> ${q}`, kind: "info" }]);
+    setLogs([]);
+    setError(null);
     setActiveStep(0);
     setRunning(true);
 
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-
-    let acc = 0;
-    scenario.steps.forEach((step, i) => {
-      acc += step.delay;
-      timers.current.push(
-        setTimeout(() => {
-          setLogs((l) => [...l, { ts: ts(), msg: step.msg, kind: step.kind }]);
-          const stepIdx = Math.min(
-            WORKFLOW_STEPS.length - 1,
-            Math.floor(((i + 1) / scenario.steps.length) * WORKFLOW_STEPS.length),
-          );
-          setActiveStep(stepIdx);
-        }, acc),
-      );
-    });
-
-    timers.current.push(
-      setTimeout(() => {
-        setActiveStep(WORKFLOW_STEPS.length);
-        setRunning(false);
-        setMessages((m) => [
-          ...m,
-          { id: crypto.randomUUID(), role: "agent", report: scenario.report },
-        ]);
-      }, acc + 500),
-    );
+    try {
+      await streamResearchQuery(q, (event) => {
+        if (event.type === "log") {
+          setLogs((current) => [...current, event.payload]);
+        }
+        if (event.type === "step") {
+          setActiveStep(event.payload.activeStep);
+        }
+        if (event.type === "report") {
+          setMessages((current) => [
+            ...current,
+            { id: crypto.randomUUID(), role: "agent", report: event.payload },
+          ]);
+        }
+        if (event.type === "error") {
+          setError(event.payload.message);
+        }
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Backend unavailable";
+      setError(message);
+      setLogs((current) => [
+        ...current,
+        { ts: new Date().toLocaleTimeString(), msg: message, kind: "warn" },
+      ]);
+    } finally {
+      setRunning(false);
+    }
   };
 
   return (
@@ -189,6 +186,11 @@ export function MacWorkstation() {
                   <div className="flex items-center gap-2 text-xs text-white/52">
                     <span className="h-2 w-2 animate-pulse rounded-full bg-trust-green" />
                     Researching product sources...
+                  </div>
+                )}
+                {error && (
+                  <div className="rounded-[18px] border border-trust-orange/30 bg-trust-orange/10 px-4 py-3 text-sm text-trust-orange">
+                    {error}
                   </div>
                 )}
               </div>

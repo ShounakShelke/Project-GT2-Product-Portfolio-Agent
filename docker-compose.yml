@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mac
+      POSTGRES_USER: mac
+      POSTGRES_PASSWORD: mac
+    ports:
+      - "5432:5432"
+    volumes:
+      - mac_postgres:/var/lib/postgresql/data
+
+  qdrant:
+    image: qdrant/qdrant:v1.10.1
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - mac_qdrant:/qdrant/storage
+
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env.example
+    environment:
+      DATABASE_URL: postgresql+asyncpg://mac:mac@postgres:5432/mac
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - qdrant
+
+volumes:
+  mac_postgres:
+  mac_qdrant:

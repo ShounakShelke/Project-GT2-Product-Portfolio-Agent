@@ -1,0 +1,28 @@
+from enum import StrEnum
+
+
+class QueryType(StrEnum):
+    PRODUCT_DETAIL = "PRODUCT_DETAIL"
+    PRODUCT_COMPARISON = "PRODUCT_COMPARISON"
+    PRODUCT_LIST = "PRODUCT_LIST"
+    SPECIFICATION_QUERY = "SPECIFICATION_QUERY"
+    MANUFACTURER_QUERY = "MANUFACTURER_QUERY"
+    RESEARCH_QUERY = "RESEARCH_QUERY"
+
+
+class SourceType(StrEnum):
+    WEB = "Web"
+    PDF = "PDF"
+    API = "API"
+
+
+class TrustLevel(StrEnum):
+    TRUSTED = "TRUSTED"
+    PARTIALLY_TRUSTED = "PARTIALLY_TRUSTED"
+    NOT_TRUSTED = "NOT_TRUSTED"
+
+
+class VerificationStatus(StrEnum):
+    VERIFIED = "VERIFIED"
+    PARTIAL = "PARTIAL"
+    REJECT = "REJECT"
