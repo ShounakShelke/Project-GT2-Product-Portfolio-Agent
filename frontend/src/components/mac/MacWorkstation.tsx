@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Search } from "lucide-react";
-import { AgentTerminal, type LogLine } from "./AgentTerminal";
+import { PitBox, SystemLogTerminal, type LogLine } from "./AgentTerminal";
 import { MacCrestLogo } from "./MacCrestLogo";
 import { ReportView, type AgentReport } from "./ReportView";
-import { WorkflowPanel } from "./WorkflowPanel";
 import { streamResearchQuery } from "@/lib/mac-api";
 
 interface Message {
@@ -70,22 +69,35 @@ export function MacWorkstation() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [logs, setLogs] = useState<LogLine[]>([]);
   const [activeStep, setActiveStep] = useState(0);
+  const [currentQuery, setCurrentQuery] = useState("");
+  const [latestReport, setLatestReport] = useState<AgentReport | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const convoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!convoRef.current) return;
-    const latest = messages[messages.length - 1];
-    convoRef.current.scrollTop = latest?.role === "agent" ? 0 : convoRef.current.scrollHeight;
+    convoRef.current.scrollTo({
+      top: convoRef.current.scrollHeight,
+      behavior: "smooth",
+    });
   }, [messages]);
 
   const submit = async (q: string) => {
     if (!q.trim() || running) return;
     const userMsg: Message = { id: crypto.randomUUID(), role: "user", text: q };
     setMessages((m) => [...m, userMsg]);
+    setCurrentQuery(q);
+    setLatestReport(null);
     setInput("");
-    setLogs([]);
+    setLogs((current) => [
+      ...current,
+      {
+        ts: new Date().toLocaleTimeString(),
+        msg: current.length ? "---- next query ----" : "---- research session started ----",
+        kind: "info",
+      },
+    ]);
     setError(null);
     setActiveStep(0);
     setRunning(true);
@@ -99,6 +111,7 @@ export function MacWorkstation() {
           setActiveStep(event.payload.activeStep);
         }
         if (event.type === "report") {
+          setLatestReport(event.payload);
           setMessages((current) => [
             ...current,
             { id: crypto.randomUUID(), role: "agent", report: event.payload },
@@ -125,9 +138,9 @@ export function MacWorkstation() {
       <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4">
         <div className="mx-auto flex max-w-[1560px] items-center justify-between gap-4 rounded-[24px] border border-white/12 bg-black/82 px-4 py-3 shadow-[0_20px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
           <div className="flex min-w-0 items-center gap-3">
-            <MacCrestLogo className="h-11 w-20 shrink-0" />
+            <MacCrestLogo className="h-12 w-12 shrink-0" />
             <div className="min-w-0">
-              <div className="truncate text-xl font-semibold leading-tight">Project MAC</div>
+              <div className="truncate text-xl font-semibold leading-tight">Project MAC26i</div>
               <div className="truncate text-xs font-medium text-white/45">Multi-Agent Cognition</div>
             </div>
           </div>
@@ -141,18 +154,19 @@ export function MacWorkstation() {
         </div>
       </header>
 
-      <main className="grid h-full min-h-0 grid-cols-1 gap-3 overflow-hidden px-4 pb-4 pt-[92px] lg:grid-cols-[24%_1fr_24%]">
-        <aside className="hidden min-h-0 overflow-hidden rounded-[24px] border border-white/10 bg-off-black/88 shadow-[0_18px_56px_rgba(0,0,0,0.35)] lg:block">
-          <AgentTerminal logs={logs} running={running} />
+      <main className="grid h-full min-h-0 grid-cols-1 gap-3 overflow-hidden px-4 pb-4 pt-[92px] xl:grid-cols-[310px_minmax(0,1fr)_330px]">
+        <aside className="hidden min-h-0 overflow-hidden xl:block">
+          <SystemLogTerminal logs={logs} running={running} />
         </aside>
 
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-[28px] border border-white/12 bg-black shadow-[0_22px_70px_rgba(0,0,0,0.42)]">
+        <section className="flex min-h-0 flex-col overflow-hidden bg-black">
           <div ref={convoRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-7">
             {messages.length === 0 ? (
-              <div className="mx-auto flex h-full max-w-4xl flex-col items-center justify-center text-center">
+              <div className="mx-auto flex h-full max-w-[800px] flex-col items-center justify-center text-center">
                 <p className="max-w-2xl text-xl font-semibold leading-8 text-white md:text-2xl">
                   I am your research agent for OEM portfolios, vehicle specs, brochures,
-                  comparisons, and trust-scored product reports.
+                  comparisons, trust-scored answers, and roadmap analysis across Volvo,
+                  Scania, and Tata Motors Commercial Vehicles.
                 </p>
                 <div className="mt-9 w-full">
                   <SearchBox
@@ -165,7 +179,7 @@ export function MacWorkstation() {
                 </div>
               </div>
             ) : (
-              <div className="mx-auto max-w-4xl space-y-6 pb-2">
+              <div className="mx-auto max-w-[800px] space-y-8 pb-2">
                 {messages.map((m) =>
                   m.role === "user" ? (
                     <div key={m.id} className="flex justify-end">
@@ -174,18 +188,18 @@ export function MacWorkstation() {
                       </div>
                     </div>
                   ) : (
-                    <div key={m.id} className="space-y-3">
-                      <div className="text-xs font-semibold uppercase tracking-[0.22em] text-white/42">
-                        Agent Report
-                      </div>
+                    <div key={m.id} className="flex justify-start">
                       {m.report && <ReportView report={m.report} />}
                     </div>
                   ),
                 )}
                 {running && (
-                  <div className="flex items-center gap-2 text-xs text-white/52">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-trust-green" />
-                    Researching product sources...
+                  <div className="flex justify-start">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.045] px-4 py-2 text-sm text-white/60">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-trust-green" />
+                      MAC26i is researching
+                      <span className="cursor-blink" />
+                    </div>
                   </div>
                 )}
                 {error && (
@@ -210,8 +224,14 @@ export function MacWorkstation() {
           )}
         </section>
 
-        <aside className="hidden min-h-0 overflow-hidden rounded-[24px] border border-white/10 bg-off-black/88 shadow-[0_18px_56px_rgba(0,0,0,0.35)] lg:block">
-          <WorkflowPanel activeIndex={activeStep} />
+        <aside className="hidden min-h-0 overflow-hidden xl:block">
+          <PitBox
+            currentQuery={currentQuery}
+            logs={logs}
+            running={running}
+            activeStep={activeStep}
+            report={latestReport}
+          />
         </aside>
       </main>
     </div>

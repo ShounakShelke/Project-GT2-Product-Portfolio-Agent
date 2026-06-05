@@ -24,7 +24,7 @@ OFFICIAL_SOURCES: dict[str, SourceRef] = {
         type=SourceType.WEB,
         confidence=96,
         accessedAt="2026-06-05",
-        snippet="Volvo FM Electric is a heavy-duty electric truck with five motor power levels and maximum total output power of 540 kW.",
+        snippet="Volvo FM Electric specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh, range up to 470 km, and CCS charging at 350 kW from 20-80% in around 65 minutes.",
     ),
     SCANIA_BEV_URL: SourceRef(
         title="Scania Group - Electric trucks",
@@ -105,9 +105,11 @@ PRODUCTS = [
             "Power": fact("Up to 540 kW total output", VOLVO_FM_URL, 94, "Volvo states a maximum total output power of 540 kW."),
             "Transmission": fact("I-Shift transmission for electric trucks", VOLVO_FM_URL, 91, "Volvo describes the FM Electric with I-Shift transmission for electric trucks."),
             "Use Cases": fact("Grocery deliveries, container transport, crane services, urban and regional operations", VOLVO_FM_URL, 90, "Volvo lists high-capacity grocery deliveries, container transportation and crane services."),
-            "Range": fact("REJECT", VOLVO_FM_URL, 0, "No single universal range value is accepted without configuration context."),
-            "Battery Capacity": fact("REJECT", VOLVO_FM_URL, 0, "Volvo page does not provide one universal battery capacity value in the seed pack."),
-            "GVW/GTW": fact("REJECT", VOLVO_FM_URL, 0, "No validated universal GVW value available in the seed pack."),
+            "Range": fact("Up to 470 km", VOLVO_FM_URL, 94, "Volvo FM Electric specifications list range up to 470 km."),
+            "Battery Capacity": fact("360-540 kWh, 4-6 batteries", VOLVO_FM_URL, 94, "Volvo FM Electric specifications list battery capacity of 360-540 kWh with 4-6 batteries."),
+            "GVW/GTW": fact("Gross Combination Weight up to 65 tonnes", VOLVO_FM_URL, 94, "Volvo FM Electric specifications list gross combination weight up to 65 tonnes."),
+            "Charging": fact("CCS 350 kW, 20-80% in around 65 min", VOLVO_FM_URL, 94, "Volvo FM Electric specifications list CCS charging at 350 kW from 20-80% in around 65 minutes."),
+            "Usable Battery Energy": fact("Up to 460 kWh", VOLVO_FM_URL, 92, "Volvo FM Electric specifications list usable battery energy up to 460 kWh."),
         },
         "use_cases": ["Regional distribution", "Urban high-capacity transport", "Container transport", "Crane services"],
         "features": ["Electric driveline", "I-Shift electric transmission", "Dedicated electromobility services"],
@@ -274,7 +276,10 @@ SOURCE_TEXT: dict[str, str] = {
         "Volvo FM Electric official source. Heavy-duty electric truck for grocery deliveries, "
         "container transportation, crane services and urban or regional work. Volvo states "
         "five motor power levels with maximum total output power of 540 kW and I-Shift "
-        "transmission for electric trucks."
+        "transmission for electric trucks. Specifications list gross combination weight up "
+        "to 65 tonnes, battery capacity 360-540 kWh with 4-6 batteries, range up to 470 km, "
+        "CCS charging at 350 kW from 20-80% in around 65 minutes, and usable battery energy "
+        "up to 460 kWh."
     ),
     SCANIA_BEV_URL: (
         "Scania official electric trucks source. Technical specifications include wheel "

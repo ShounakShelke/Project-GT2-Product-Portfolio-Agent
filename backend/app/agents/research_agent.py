@@ -1,3 +1,4 @@
+import asyncio
 import json
 from collections.abc import AsyncGenerator
 from datetime import datetime
@@ -44,6 +45,11 @@ class ResearchAgent:
         return report
 
     async def stream(self, request: QueryRequest) -> AsyncGenerator[dict, None]:
+        step_delay = 0.5
+
+        async def pause() -> None:
+            await asyncio.sleep(step_delay)
+
         def log(msg: str, kind: str = "info") -> dict:
             return {
                 "type": "log",
@@ -51,52 +57,90 @@ class ResearchAgent:
             }
 
         yield log(f"> {request.query}")
+        yield log("Analyzing query...")
         yield {"type": "step", "payload": {"activeStep": 0}}
+        await pause()
 
         plan = self.router.classify(request.query)
-        yield log(f"Query classified as {plan.query_type.value}", "ok")
+        if "out_of_scope" in plan.filters:
+            yield log("Question verified outside supported commercial-vehicle scope", "warn")
+        else:
+            yield log(f"Query classified as {plan.query_type.value}", "ok")
+        yield log("Planning research strategy...")
         yield {"type": "step", "payload": {"activeStep": 1}}
+        await pause()
 
         plan = self.planner.plan(plan)
         yield log(f"Research plan created with {len(plan.workflow_steps)} stages", "ok")
+        yield log("Searching official sources...")
         yield {"type": "step", "payload": {"activeStep": 2}}
+        await pause()
 
         sources = self.discovery.discover(plan)
         if not sources:
-            yield log("No official sources found in MVP registry", "warn")
+            yield log("No verified official sources matched this question", "warn")
         else:
             yield log(f"Discovered {len(sources)} official source(s)", "ok")
+        yield log("Discovering product pages and source documents...")
         yield {"type": "step", "payload": {"activeStep": 3}}
+        await pause()
 
         documents = []
+        web_count = sum(1 for source in sources if source.source_type != SourceType.PDF)
+        pdf_count = sum(1 for source in sources if source.source_type == SourceType.PDF)
+        if web_count:
+            yield log("Reading webpages...")
+        else:
+            yield log("No webpages to read for this question", "warn")
+        yield {"type": "step", "payload": {"activeStep": 4}}
+        await pause()
         for source in sources:
             reader = self.pdf_reader if source.source_type == SourceType.PDF else self.web_reader
+            if source.source_type == SourceType.PDF and pdf_count:
+                yield {"type": "step", "payload": {"activeStep": 5}}
+                yield log("Reading brochures and PDFs...")
+                await pause()
+                pdf_count = 0
             documents.append(await reader.read(source))
             yield log(f"Read {source.source_type.value}: {source.title}", "ok")
         self.storage.store_documents(documents)
-        yield {"type": "step", "payload": {"activeStep": 5}}
+        if not sources:
+            yield log("No brochures or PDFs to read for this question", "warn")
+            yield {"type": "step", "payload": {"activeStep": 5}}
+            await pause()
+        yield {"type": "step", "payload": {"activeStep": 6}}
+        await pause()
 
+        yield log("Extracting facts...")
         for doc in documents:
             await self.vector.index(doc.source_url, doc.raw_text)
         products = await self.extractor.extract(plan, documents)
         yield log(f"Extracted {len(products)} product record(s)", "ok")
         self.storage.store_extractions(products)
-        yield {"type": "step", "payload": {"activeStep": 6}}
+        yield {"type": "step", "payload": {"activeStep": 7}}
+        await pause()
 
+        yield log("Cross-validating information...")
         products = self.validator.validate(products)
         yield log("Validated extracted facts with source evidence", "ok")
-        yield {"type": "step", "payload": {"activeStep": 7}}
-
-        trust = self.trust.assess(products, official_source_count=len(sources))
-        yield log(f"Trust score computed: {trust.score}%", "ok" if trust.score >= 80 else "warn")
         yield {"type": "step", "payload": {"activeStep": 8}}
+        await pause()
 
+        yield log("Generating answer...")
+        trust = self.trust.assess(products, official_source_count=len(sources))
         report = self.reporter.generate(plan, products, trust)
+        yield log("Answer generated with citations", "ok")
+        yield {"type": "step", "payload": {"activeStep": 9}}
+        await pause()
+
+        yield log("Calculating trust score...")
+        yield log(f"Trust score computed: {trust.score}%", "ok" if trust.score >= 80 else "warn")
         self.storage.store_report(report)
         if self.repository:
             await self.repository.save_research(report, products, sources)
-        yield log("Report generated with citations", "ok")
+        yield log("Research complete.", "ok")
         yield {"type": "step", "payload": {"activeStep": 10}}
+        await pause()
         yield {"type": "report", "payload": report.model_dump(mode="json")}
 
 

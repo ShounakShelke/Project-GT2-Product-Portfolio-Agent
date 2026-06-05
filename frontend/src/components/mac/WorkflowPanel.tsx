@@ -1,16 +1,17 @@
 import { Check } from "lucide-react";
 
 export const WORKFLOW_STEPS = [
-  "Query Analysis",
-  "Research Planning",
-  "Source Discovery",
-  "Web Reading",
-  "PDF Reading",
-  "Fact Extraction",
-  "Validation",
-  "Knowledge Storage",
-  "Report Generation",
-  "Response Ready",
+  "Analyzing Query",
+  "Planning Research Strategy",
+  "Searching Official Sources",
+  "Discovering Product Pages",
+  "Reading Webpages",
+  "Reading Brochures/PDFs",
+  "Extracting Facts",
+  "Cross-validating Evidence",
+  "Generating Answer",
+  "Calculating Trust Score",
+  "Research Complete",
 ] as const;
 
 export function WorkflowPanel({ activeIndex }: { activeIndex: number }) {

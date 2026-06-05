@@ -7,6 +7,7 @@ mac_local.db
 app/storage/raw/*
 app/storage/extracted/*
 app/storage/logs/*
+app/storage/oem_rag/*
 !app/storage/raw/.gitkeep
 !app/storage/extracted/.gitkeep
 !app/storage/logs/.gitkeep

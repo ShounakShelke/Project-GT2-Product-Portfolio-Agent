@@ -5,6 +5,8 @@ from app.services.catalog import PRODUCTS, SOURCE_TEXT, source_for
 
 class SourceDiscoveryService:
     def discover(self, plan: QueryPlan) -> list[DiscoveredSource]:
+        if "out_of_scope" in plan.filters:
+            return []
         products = self._candidate_products(plan)
         urls: dict[str, DiscoveredSource] = {}
         for product in products:

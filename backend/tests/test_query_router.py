@@ -11,3 +11,4 @@ def test_router_classifies_required_queries() -> None:
     assert router.classify("Show the technical specifications of Tata Ace EV.").products == ["Tata Ace EV"]
     assert router.classify("What is the battery capacity of Volvo FM Electric?").query_type == QueryType.SPECIFICATION_QUERY
     assert router.classify("Give me a complete product profile of Scania 45R Electric.").products == ["Scania 45R Electric"]
+    assert "out_of_scope" in router.classify("describe tata nano").filters

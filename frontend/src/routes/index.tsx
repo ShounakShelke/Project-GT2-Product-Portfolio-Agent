@@ -4,13 +4,13 @@ import { MacWorkstation } from "@/components/mac/MacWorkstation";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Project MAC (Multi-Agent Cognition)" },
+      { title: "Project MAC26i (Multi-Agent Cognition)" },
       {
         name: "description",
         content:
           "AI research workstation for commercial vehicle product intelligence, source discovery, fact extraction, cross-verification, and trust-scored reports.",
       },
-      { property: "og:title", content: "Project MAC (Multi-Agent Cognition)" },
+      { property: "og:title", content: "Project MAC26i (Multi-Agent Cognition)" },
       {
         property: "og:description",
         content: "AI-powered product intelligence research agent for commercial vehicles.",

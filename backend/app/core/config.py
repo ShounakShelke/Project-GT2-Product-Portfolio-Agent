@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "Project MAC API"
+    app_name: str = "Project MAC26i API"
     environment: str = "development"
     database_url: str = "sqlite+aiosqlite:///./mac_local.db"
     sqlite_fallback_url: str = "sqlite+aiosqlite:///./mac_local.db"

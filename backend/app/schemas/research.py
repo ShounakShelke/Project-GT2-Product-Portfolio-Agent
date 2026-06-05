@@ -28,6 +28,7 @@ class SourceRef(BaseModel):
     accessedAt: str | None = None
     confidence: int | None = None
     type: SourceType = SourceType.WEB
+    evidenceCount: int = 0
 
 
 class DiscoveredSource(BaseModel):
@@ -73,10 +74,15 @@ class TrustData(BaseModel):
     officialSources: int
     crossVerification: Literal["Passed", "Partial", "Failed"]
     level: TrustLevel
+    missingInformation: int = 0
+    conflictingInformation: int = 0
+    status: str = ""
+    badge: Literal["GREEN", "ORANGE", "RED"] = "RED"
 
 
 class AgentReport(BaseModel):
     query: str
+    answer: str
     executiveSummary: str
     keyFindings: list[dict[str, str]]
     specs: list[dict[str, str]]

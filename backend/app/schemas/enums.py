@@ -18,7 +18,7 @@ class SourceType(StrEnum):
 
 class TrustLevel(StrEnum):
     TRUSTED = "TRUSTED"
-    PARTIALLY_TRUSTED = "PARTIALLY_TRUSTED"
+    SOMEHOW_TRUSTED = "SOMEHOW_TRUSTED"
     NOT_TRUSTED = "NOT_TRUSTED"
 
 

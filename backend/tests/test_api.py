@@ -40,6 +40,8 @@ def test_required_demo_queries_return_reports() -> None:
             assert response.status_code == 200
             payload = response.json()
             assert payload["executiveSummary"]
+            assert len(payload["answer"]) >= 200
+            assert len([block for block in payload["answer"].split("\n\n") if block.strip()]) <= 5
             assert payload["sources"]
             assert payload["trust"]["score"] >= 60
 
@@ -52,8 +54,36 @@ def test_explicit_product_queries_do_not_fall_back_to_neighbor_products() -> Non
 
         volvo = client.post("/query", json={"query": "What is the battery capacity of Volvo FM Electric?"}).json()
         assert "Volvo FM Electric" in volvo["executiveSummary"]
-        assert any(spec["label"] == "Battery Capacity" and spec["a"] == "REJECT" for spec in volvo["specs"])
+        assert any(spec["label"] == "Battery Capacity" and "360-540 kWh" in spec["a"] for spec in volvo["specs"])
 
         scania = client.post("/query", json={"query": "Give me a complete product profile of Scania 45R Electric."}).json()
         assert "Scania 45R Electric" in scania["executiveSummary"]
         assert not scania["executiveSummary"].startswith("Scania Battery Electric Truck")
+
+
+def test_out_of_scope_query_does_not_fall_back_to_tata_portfolio() -> None:
+    with TestClient(app) as client:
+        response = client.post("/query", json={"query": "describe tata nano"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["answer"].startswith("That information was not found in the verified sources reviewed.")
+    assert len(payload["answer"]) >= 200
+    assert len([block for block in payload["answer"].split("\n\n") if block.strip()]) <= 5
+    assert "Tata Signa 5530.S" not in payload["answer"]
+    assert payload["sources"] == []
+    assert payload["trust"]["status"] == "NOT_TRUSTED"
+
+
+def test_generation_prompt_policy_is_enforced() -> None:
+    banned_phrases = (
+        "Based on the verified sources",
+        "Future scope",
+        "I have evaluated",
+        "Here is the comparison",
+    )
+    with TestClient(app) as client:
+        response = client.post("/query", json={"query": "Compare Volvo FM Electric and Scania 45R Electric"})
+    assert response.status_code == 200
+    answer = response.json()["answer"]
+    assert "| Specification | Volvo FM Electric | Scania 45R Electric |" in answer
+    assert all(phrase.lower() not in answer.lower() for phrase in banned_phrases)

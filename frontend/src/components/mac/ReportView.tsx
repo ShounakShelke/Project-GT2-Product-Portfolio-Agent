@@ -1,5 +1,5 @@
-import { Download, ExternalLink, FileJson, FileText } from "lucide-react";
-import { Section } from "./Section";
+import { useState, type ReactNode } from "react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { TrustAssessment, type TrustData } from "./TrustBadge";
 
 export interface SourceRef {
@@ -10,10 +10,12 @@ export interface SourceRef {
   accessedAt?: string;
   confidence?: number;
   type?: "Web" | "PDF" | "API";
+  evidenceCount: number;
 }
 
 export interface AgentReport {
   query: string;
+  answer: string;
   executiveSummary: string;
   keyFindings: { label: string; a: string; b?: string }[];
   specs: { label: string; a: string; b?: string }[];
@@ -25,259 +27,254 @@ export interface AgentReport {
   trust: TrustData;
 }
 
-function download(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+function domainFor(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
 
-function toMarkdown(r: AgentReport): string {
-  const lines: string[] = [];
-  lines.push("# Project MAC Research Report", "", `**Query:** ${r.query}`, "");
-  lines.push("## Executive Summary", "", r.executiveSummary, "");
-  lines.push("## Key Findings", "");
-  r.keyFindings.forEach((f) => lines.push(`- **${f.label}:** ${f.a}${f.b ? ` - ${f.b}` : ""}`));
-  lines.push("", "## Specifications", "");
-  const [ca, cb] = r.comparisonHeaders ?? ["Value", ""];
-  lines.push(`| Spec | ${ca}${cb ? ` | ${cb}` : ""} |`);
-  lines.push(`|---|---${cb ? "|---" : ""}|`);
-  r.specs.forEach((s) => lines.push(`| ${s.label} | ${s.a}${cb ? ` | ${s.b ?? "-"}` : ""} |`));
-  lines.push("", "## Recommendation", "", r.recommendation, "");
-  lines.push("## Sources", "");
-  r.sources.forEach((s, i) =>
-    lines.push(
-      `${i + 1}. [${s.title}](${s.url})${s.official ? " - _Official_" : ""}${s.accessedAt ? ` - accessed ${s.accessedAt}` : ""}`,
-    ),
-  );
-  lines.push("", "---", `Trust score: ${r.trust.score}% - ${r.trust.crossVerification} cross-verification`);
-  return lines.join("\n");
+function faviconFor(url: string) {
+  const domain = domainFor(url);
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
 }
 
-export function ReportView({ report }: { report: AgentReport }) {
-  const [colA, colB] = report.comparisonHeaders ?? ["Value", ""];
-  const showB = !!report.comparisonHeaders;
+function sourceTypeLabel(source: SourceRef): string {
+  const text = `${source.title} ${source.url}`.toLowerCase();
+  if (source.official && source.type === "PDF" && /spec|technical|leaflet|note/.test(text)) {
+    return "Official Specification Sheet";
+  }
+  if (source.official && source.type === "PDF") return "Official Brochure";
+  if (source.official) return "Official Product Page";
+  return source.type ?? "Web";
+}
 
-  return (
-    <div className="fade-up space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-white/10 bg-off-black px-4 py-3">
-        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-light-grey/58">
-          Export Report
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() =>
-              download(
-                `mac26i-report-${Date.now()}.md`,
-                toMarkdown(report),
-                "text/markdown",
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-light-grey transition hover:border-white/32 hover:text-white"
-          >
-            <FileText className="h-3 w-3" /> Markdown
-          </button>
-          <button
-            onClick={() =>
-              download(
-                `mac26i-report-${Date.now()}.json`,
-                JSON.stringify(report, null, 2),
-                "application/json",
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-light-grey transition hover:border-white/32 hover:text-white"
-          >
-            <FileJson className="h-3 w-3" /> JSON
-          </button>
-          <button
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-black transition hover:bg-light-grey"
-          >
-            <Download className="h-3 w-3" /> PDF
-          </button>
-        </div>
-      </div>
+function inlineMarkdown(text: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  const pattern = /(\[([^\]]+)\]\((https?:\/\/[^)]+)\)|`([^`]+)`|\*\*([^*]+)\*\*)/g;
+  let cursor = 0;
+  let match: RegExpExecArray | null;
 
-      <Section title="Executive Summary" index={1}>
-        <p className="text-light-grey">{report.executiveSummary}</p>
-      </Section>
+  while ((match = pattern.exec(text))) {
+    if (match.index > cursor) nodes.push(text.slice(cursor, match.index));
+    if (match[2] && match[3]) {
+      nodes.push(
+        <a
+          key={`${match.index}-link`}
+          href={match[3]}
+          target="_blank"
+          rel="noreferrer"
+          className="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+        >
+          {match[2]}
+        </a>,
+      );
+    } else if (match[4]) {
+      nodes.push(
+        <code key={`${match.index}-code`} className="rounded bg-white/8 px-1.5 py-0.5 font-mono text-[0.9em] text-white">
+          {match[4]}
+        </code>,
+      );
+    } else if (match[5]) {
+      nodes.push(
+        <strong key={`${match.index}-strong`} className="font-semibold text-white">
+          {match[5]}
+        </strong>,
+      );
+    }
+    cursor = pattern.lastIndex;
+  }
 
-      <Section title="Key Findings" index={2}>
-        <ul className="space-y-2">
-          {report.keyFindings.map((f, i) => (
-            <li key={i} className="flex gap-3 rounded-[16px] border border-white/8 bg-black/24 p-3">
-              <span className="min-w-[150px] text-xs font-semibold uppercase tracking-[0.14em] text-light-grey/58">
-                {f.label}
-              </span>
-              <span className="text-light-grey">
-                {f.a}
-                {f.b && <span className="text-grey"> / </span>}
-                {f.b}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Section>
+  if (cursor < text.length) nodes.push(text.slice(cursor));
+  return nodes;
+}
 
-      <Section title="Technical Specifications" index={3}>
-        <div className="overflow-x-auto">
-          <table className="w-full border-separate border-spacing-0 text-xs">
+function parseTable(lines: string[], start: number) {
+  const rows: string[][] = [];
+  let index = start;
+  while (index < lines.length && lines[index].trim().startsWith("|")) {
+    const cells = lines[index]
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((cell) => cell.trim());
+    rows.push(cells);
+    index += 1;
+  }
+  return { rows, next: index };
+}
+
+function MarkdownAnswer({ answer }: { answer: string }) {
+  const lines = answer.split("\n");
+  const blocks: ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+
+    if (trimmed.startsWith("```")) {
+      const code: string[] = [];
+      i += 1;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        code.push(lines[i]);
+        i += 1;
+      }
+      i += 1;
+      blocks.push(
+        <pre key={`code-${i}`} className="overflow-x-auto rounded-[8px] bg-white/7 p-4 font-mono text-sm leading-6 text-white/88">
+          <code>{code.join("\n")}</code>
+        </pre>,
+      );
+      continue;
+    }
+
+    if (trimmed.startsWith("|")) {
+      const { rows, next } = parseTable(lines, i);
+      const header = rows[0] ?? [];
+      const body = rows.slice(rows[1]?.every((cell) => /^:?-{3,}:?$/.test(cell)) ? 2 : 1);
+      blocks.push(
+        <div key={`table-${i}`} className="overflow-x-auto py-2">
+          <table className="w-full min-w-[620px] border-collapse text-left text-sm">
             <thead>
-              <tr>
-                <th className="border-b border-white/10 px-3 py-2 text-left font-semibold uppercase tracking-[0.14em] text-light-grey/58">
-                  Spec
-                </th>
-                <th className="border-b border-white/10 px-3 py-2 text-left font-semibold uppercase tracking-[0.14em] text-light-grey/58">
-                  {colA}
-                </th>
-                {showB && (
-                  <th className="border-b border-white/10 px-3 py-2 text-left font-semibold uppercase tracking-[0.14em] text-light-grey/58">
-                    {colB}
+              <tr className="border-b border-white/18">
+                {header.map((cell, cellIndex) => (
+                  <th key={cellIndex} className="px-3 py-3 font-semibold text-white">
+                    {inlineMarkdown(cell)}
                   </th>
-                )}
+                ))}
               </tr>
             </thead>
             <tbody>
-              {report.specs.map((s, i) => (
-                <tr key={i}>
-                  <td className="border-b border-white/8 px-3 py-2 text-light-grey/80">{s.label}</td>
-                  <td className="border-b border-white/8 px-3 py-2 font-semibold text-white">{s.a}</td>
-                  {showB && <td className="border-b border-white/8 px-3 py-2 font-semibold text-white">{s.b ?? "-"}</td>}
+              {body.map((row, rowIndex) => (
+                <tr key={rowIndex} className="border-b border-white/8 align-top">
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex} className="px-3 py-3 text-white/78">
+                      {inlineMarkdown(cell)}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      </Section>
+        </div>,
+      );
+      i = next;
+      continue;
+    }
 
-      {showB && (
-        <Section title="Comparison Matrix" index={4}>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {[colA, colB].map((name, idx) => (
-              <div key={name} className="rounded-[18px] border border-white/10 bg-black/32 p-4">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-light-grey/48">
-                  Variant {String.fromCharCode(65 + idx)}
-                </div>
-                <div className="mt-1 text-sm font-semibold">{name}</div>
-                <div className="mt-3 space-y-1.5 text-xs">
-                  {report.specs.slice(0, 4).map((s) => (
-                    <div key={s.label} className="flex justify-between gap-3">
-                      <span className="text-light-grey/60">{s.label}</span>
-                      <span className="text-right font-semibold text-white">{(idx === 0 ? s.a : s.b) ?? "-"}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
+    if (/^#{1,3}\s/.test(trimmed)) {
+      blocks.push(
+        <h3 key={`h-${i}`} className="pt-3 text-xl font-semibold leading-8 text-white">
+          {inlineMarkdown(trimmed.replace(/^#{1,3}\s/, ""))}
+        </h3>,
+      );
+      i += 1;
+      continue;
+    }
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <Section title="Advantages" index={5}>
-          <div className="space-y-3">
-            {report.advantages.map((a) => (
-              <div key={a.entity}>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-trust-green">
-                  {a.entity}
-                </div>
-                <ul className="mt-1 space-y-1 text-light-grey">
-                  {a.points.map((p, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="text-trust-green">+</span>
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        <Section title="Disadvantages" index={6}>
-          <div className="space-y-3">
-            {report.disadvantages.map((a) => (
-              <div key={a.entity}>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-trust-orange">
-                  {a.entity}
-                </div>
-                <ul className="mt-1 space-y-1 text-light-grey">
-                  {a.points.map((p, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="text-trust-orange">-</span>
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </Section>
-      </div>
-
-      <Section title="Final Recommendation" index={7}>
-        <p className="text-light-grey">{report.recommendation}</p>
-      </Section>
-
-      <Section title="Sources & Traceability" index={8}>
-        <ul className="space-y-3">
-          {report.sources.map((s, i) => (
-            <li key={i} className="rounded-[18px] border border-white/10 bg-black/32 p-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-1 items-start gap-3">
-                  <span className="mt-0.5 text-[10px] font-semibold text-light-grey/40">
-                    [{String(i + 1).padStart(2, "0")}]
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block truncate text-sm text-light-grey hover:text-white"
-                    >
-                      {s.title}
-                    </a>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      {s.official && (
-                        <span className="rounded-full border border-trust-green/50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-trust-green">
-                          Official
-                        </span>
-                      )}
-                      {s.type && (
-                        <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-light-grey/60">
-                          {s.type}
-                        </span>
-                      )}
-                      {typeof s.confidence === "number" && (
-                        <span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-light-grey/60">
-                          Conf {s.confidence}%
-                        </span>
-                      )}
-                      {s.accessedAt && (
-                        <span className="text-[9px] font-semibold uppercase tracking-wider text-light-grey/40">
-                          Accessed {s.accessedAt}
-                        </span>
-                      )}
-                    </div>
-                    {s.snippet && (
-                      <blockquote className="mt-2 border-l-2 border-grey pl-2 text-[11px] italic text-light-grey/70">
-                        "{s.snippet}"
-                      </blockquote>
-                    )}
-                    <div className="mt-1 truncate text-[10px] text-light-grey/30">{s.url}</div>
-                  </div>
-                </div>
-                <ExternalLink className="mt-1 h-3 w-3 shrink-0 text-light-grey/40" />
-              </div>
-            </li>
+    if (/^[-*]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*]\s+/, ""));
+        i += 1;
+      }
+      blocks.push(
+        <ul key={`ul-${i}`} className="list-disc space-y-2 pl-6 text-[16px] leading-8 text-white/82">
+          {items.map((item, itemIndex) => (
+            <li key={itemIndex}>{inlineMarkdown(item)}</li>
           ))}
-        </ul>
-      </Section>
+        </ul>,
+      );
+      continue;
+    }
 
-      <TrustAssessment data={report.trust} />
-    </div>
+    blocks.push(
+      <p key={`p-${i}`} className="text-[16.5px] leading-8 text-white/84">
+        {inlineMarkdown(line)}
+      </p>,
+    );
+    i += 1;
+  }
+
+  return <div className="space-y-5">{blocks}</div>;
+}
+
+function Sources({ sources }: { sources: SourceRef[] }) {
+  if (!sources.length) return null;
+
+  return (
+    <section className="pt-4">
+      <h3 className="mb-3 text-sm font-semibold text-white/70">Sources</h3>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {sources.map((source, index) => (
+          <a
+            key={`${source.url}-${index}`}
+            href={source.url}
+            target="_blank"
+            rel="noreferrer"
+            className="group flex min-w-0 items-center gap-3 rounded-[8px] bg-white/[0.045] px-3 py-3 transition hover:bg-white/[0.075]"
+          >
+            <img
+              src={faviconFor(source.url)}
+              alt=""
+              className="h-5 w-5 shrink-0 rounded-sm"
+              loading="lazy"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-semibold text-white/86 group-hover:text-white">
+                {source.title}
+              </div>
+              <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-white/45">
+                <span className="truncate">{domainFor(source.url)}</span>
+                <span className="h-1 w-1 shrink-0 rounded-full bg-white/22" />
+                <span className="truncate">{sourceTypeLabel(source)}</span>
+              </div>
+            </div>
+            <ExternalLink className="h-4 w-4 shrink-0 text-white/38 transition group-hover:text-white/78" />
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function ReportView({ report }: { report: AgentReport }) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <article className="fade-up max-w-[800px] space-y-2">
+      <section>
+        <MarkdownAnswer answer={report.answer} />
+      </section>
+
+      <Sources sources={report.sources} />
+
+      <section className="pt-4">
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          className="inline-flex items-center gap-2 rounded-full bg-white/[0.045] px-2 py-1 transition hover:bg-white/[0.075]"
+          aria-expanded={expanded}
+        >
+          <TrustAssessment data={report.trust} compact />
+          <ChevronDown
+            className={`h-4 w-4 text-white/45 transition ${expanded ? "rotate-180" : ""}`}
+          />
+        </button>
+        {expanded && (
+          <div className="mt-3 max-w-md rounded-[8px] bg-white/[0.04] p-4">
+            <TrustAssessment data={report.trust} />
+          </div>
+        )}
+      </section>
+    </article>
   );
 }

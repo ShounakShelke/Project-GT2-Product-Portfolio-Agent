@@ -4,6 +4,8 @@ from app.services.catalog import PRODUCTS
 
 class ExtractionAgent:
     async def extract(self, plan: QueryPlan, documents: list[RawDocument]) -> list[ExtractedProduct]:
+        if "out_of_scope" in plan.filters:
+            return []
         urls = {doc.source_url for doc in documents}
         query = plan.query.lower()
         products = []
