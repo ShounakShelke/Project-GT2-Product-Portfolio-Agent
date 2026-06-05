@@ -42,6 +42,7 @@ def test_required_demo_queries_return_reports() -> None:
             assert payload["executiveSummary"]
             assert len(payload["answer"]) >= 200
             assert len([block for block in payload["answer"].split("\n\n") if block.strip()]) <= 5
+            assert "Research Insights" in payload["answer"]
             assert payload["sources"]
             assert payload["trust"]["score"] >= 60
 
@@ -86,4 +87,19 @@ def test_generation_prompt_policy_is_enforced() -> None:
     assert response.status_code == 200
     answer = response.json()["answer"]
     assert "| Specification | Volvo FM Electric | Scania 45R Electric |" in answer
+    assert "Research Insights" in answer
     assert all(phrase.lower() not in answer.lower() for phrase in banned_phrases)
+
+
+def test_multi_part_recommendation_addresses_each_requested_duty_cycle() -> None:
+    with TestClient(app) as client:
+        response = client.post(
+            "/query",
+            json={"query": "Recommend vehicles for last-mile delivery, urban logistics, and regional freight"},
+        )
+    assert response.status_code == 200
+    answer = response.json()["answer"]
+    assert "Last-mile delivery" in answer
+    assert "Urban logistics" in answer
+    assert "Regional freight" in answer
+    assert "Research Insights" in answer

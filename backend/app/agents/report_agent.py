@@ -30,6 +30,7 @@ MASTER_RAG_SYSTEM_PROMPT = """You are MAC26i, an AI-powered Product Intelligence
 - For comparisons, begin with positioning, include a table where useful, and explain practical implications.
 - For recommendations and strategy questions, synthesize what was found, why it matters, and what conclusion can reasonably be drawn.
 - For every important fact, explain what it is, why it matters, the operational impact, the fleet impact, and the business implication.
+- For substantial answers, include a Research Insights block with evidence-supported observations and decision implications.
 - Keep answers at least 200 characters long and no longer than 5 visual paragraphs or content blocks.
 </Answering Style>"""
 
@@ -129,7 +130,7 @@ class ReportAgent:
             return []
         query = plan.query.lower()
         if self._asks_recommendation(query):
-            return [max(products, key=lambda product: self._recommendation_score(query, product))]
+            return products
         if self._asks_highest_battery(query):
             candidates = [
                 product
@@ -156,7 +157,25 @@ class ReportAgent:
         clean = "\n".join(clean_lines).strip()
         clean = clean or MISSING
         clean = self._ensure_minimum_answer_length(clean)
+        clean = self._ensure_research_insights(clean)
         return self._limit_answer_blocks(clean)
+
+    def _ensure_research_insights(self, answer: str) -> str:
+        if "Research Insights" in answer or answer.startswith(MISSING):
+            return answer
+
+        insight = (
+            "Research Insights\n"
+            "The most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment."
+        )
+        blocks = self._answer_blocks(answer)
+        if len(blocks) < MAX_ANSWER_BLOCKS:
+            blocks.append(insight)
+        elif blocks:
+            blocks[-1] = insight
+        else:
+            blocks = [insight]
+        return "\n\n".join(blocks)
 
     def _ensure_minimum_answer_length(self, answer: str) -> str:
         if len(answer) >= MIN_ANSWER_CHARS:
@@ -184,11 +203,8 @@ class ReportAgent:
         left, right = products
         lines = [
             (
-                f"{left.product_name} and {right.product_name} both sit in the electric heavy-duty truck space, "
-                f"but they are positioned differently. {left.product_name} is strongest where a fleet wants a "
-                f"well-defined Volvo electric truck package for regional and urban freight work, while "
-                f"{right.product_name} leans into Scania's configurable electric platform with high usable "
-                "battery capacity, cab flexibility, and heavy GTW capability."
+                f"{left.product_name} and {right.product_name} both address electric heavy-duty transport, but the decision is not simply a battery-versus-range comparison. "
+                f"{left.product_name} reads as a defined OEM product package for regional and urban freight applications, while {right.product_name} reads as a configurable heavy-duty electric option where cab, battery, machine, and GTW choices shape final fleet fit."
             ),
             "",
             f"| Specification | {left.product_name} | {right.product_name} |",
@@ -200,11 +216,13 @@ class ReportAgent:
             [
                 "",
                 (
-                    f"In practical terms, {left.product_name} is easier to read as a complete regional transport "
-                    f"solution because its range, charging, battery capacity, and GCW are all clearly tied to the "
-                    f"FM Electric product. {right.product_name} is more configuration-led: it can be very capable, "
-                    "especially for heavy and flexible fleet operations, but the final fit depends heavily on the "
-                    "selected battery, cab, electric machine, and operating weight."
+                    f"Operationally, {left.product_name} is easier to evaluate as a complete regional transport solution because range, charging, battery capacity, and GCW are tied clearly to the product. "
+                    f"{right.product_name} has strong heavy-duty flexibility, especially where a fleet values high usable battery capacity and GTW capability, but the buyer must validate the selected configuration carefully before comparing it one-to-one with Volvo."
+                ),
+                (
+                    f"Strengths and limitations: {left.product_name} offers clearer procurement visibility for route planning, charging design, and regional freight deployment, while its final business case still depends on payload, charging access, and route regularity. "
+                    f"{right.product_name} offers configuration breadth and heavy-duty potential, but its practical advantage depends on whether the chosen Scania setup matches the buyer's route weight, charger availability, and expansion plan. "
+                    f"Recommendation: choose {left.product_name} when the priority is a more directly documented regional electric truck package. Choose {right.product_name} when the operation needs more configuration flexibility and the fleet team can validate the exact Scania battery, cab, charging, and GTW setup before procurement."
                 ),
             ]
         )
@@ -305,6 +323,10 @@ class ReportAgent:
         )
 
     def _recommendation_answer(self, query: str, products: list[ExtractedProduct]) -> str:
+        multi_part = self._recommendation_categories(query)
+        if len(multi_part) >= 2:
+            return self._multi_part_recommendation_answer(query, products, multi_part)
+
         if "urban" in query or "last-mile" in query or "last mile" in query:
             urban = [
                 product
@@ -313,25 +335,105 @@ class ReportAgent:
             ]
             products = urban or products
         best = max(products, key=lambda p: self._recommendation_score(query, p))
+        alternatives = [product for product in products if product.product_name != best.product_name]
+        alternative_text = self._alternative_summary(query, best, alternatives)
         return "\n\n".join(
             [
-            f"For this use case, {best.product_name} is the strongest recommendation from the verified set. "
-            f"It comes from {best.manufacturer} and {self._powertrain_phrase(best)}. "
-            f"The main reason is duty-cycle fit: its verified use cases are {self._value(best, 'Use Cases')}.",
-            (
-                f"The operational case depends on whether its verified range ({self._value(best, 'Range')}), "
-                f"battery capacity ({self._value(best, 'Battery Capacity')}), payload ({self._value(best, 'Payload')}), "
-                f"and charging information ({self._value(best, 'Charging')}) fit the fleet's daily routes."
-            ),
-            (
-                "For fleet managers, this means the vehicle should be tested against route predictability, depot dwell time, loading pattern, and charger access. "
-                "The business value is strongest when the truck can complete its duty cycle without forcing major scheduling compromises."
-            ),
-            (
-                f"Conclusion: shortlist {best.product_name} first for this query, then validate the final commercial configuration with the OEM around route length, payload, charging window, and total operating cost."
-            ),
+                (
+                    f"{best.product_name} is the strongest recommendation for this query because its verified use cases align most closely with the requested operation: {self._value(best, 'Use Cases')}. "
+                    f"It comes from {best.manufacturer} and {self._powertrain_phrase(best)}, so the recommendation is based on duty-cycle fit rather than one isolated headline specification."
+                ),
+                (
+                    "| Decision Factor | Assessment |\n"
+                    "|---|---|\n"
+                    f"| Range Suitability | {self._factor_assessment(best, 'Range')} |\n"
+                    f"| Charging Suitability | {self._factor_assessment(best, 'Charging')} |\n"
+                    f"| Payload Suitability | {self._factor_assessment(best, 'Payload')} |\n"
+                    f"| Infrastructure Fit | {self._infrastructure_fit(best)} |\n"
+                    f"| Fleet Scalability | {self._fleet_scalability(best)} |\n"
+                    f"| Data Confidence | {best.extraction_confidence}% extraction confidence |"
+                ),
+                (
+                    f"The operational implication is that {best.product_name} should be tested against actual route length, loading pattern, depot dwell time, and charger access. "
+                    f"Its verified range is {self._value(best, 'Range')}, battery information is {self._value(best, 'Battery Capacity')}, payload information is {self._value(best, 'Payload')}, and charging information is {self._value(best, 'Charging')}."
+                ),
+                (
+                    f"{alternative_text} Conclusion: shortlist {best.product_name} first, but treat final selection as a fleet-fit decision: validate payload, charging window, route reliability, service coverage, and total operating cost before procurement."
+                ),
             ]
         )
+
+    def _multi_part_recommendation_answer(
+        self,
+        query: str,
+        products: list[ExtractedProduct],
+        categories: list[tuple[str, tuple[str, ...]]],
+    ) -> str:
+        lines = [
+            "The query asks for more than one operating category, so the recommendation should be split by duty cycle rather than reduced to a single winner. Each category below uses the closest verified use-case fit and then flags what still needs OEM validation.",
+            "",
+        ]
+        for label, terms in categories:
+            candidates = [
+                product
+                for product in products
+                if any(term in " ".join(product.use_cases).lower() for term in terms)
+            ] or products
+            best = max(candidates, key=lambda product: self._recommendation_score(query, product))
+            lines.append(
+                f"- {label}: {best.product_name} is the strongest current fit. Verified use cases: {self._value(best, 'Use Cases')}. Range: {self._value(best, 'Range')}. Payload: {self._value(best, 'Payload')}. Charging: {self._sentence_value(best, 'Charging')}"
+            )
+        return "\n".join(lines) + "\n\n" + (
+            "The procurement implication is that each duty cycle should be validated separately. Last-mile vehicles should be checked for payload and city-route uptime, urban logistics should focus on route density and charging windows, and regional freight should prioritize range, GCW/GTW, charging speed, and depot infrastructure."
+        )
+
+    def _recommendation_categories(self, query: str) -> list[tuple[str, tuple[str, ...]]]:
+        q = query.lower()
+        categories: list[tuple[str, tuple[str, ...]]] = []
+        if "last-mile" in q or "last mile" in q:
+            categories.append(("Last-mile delivery", ("last-mile", "last mile")))
+        if "urban" in q:
+            categories.append(("Urban logistics", ("urban",)))
+        if "regional" in q:
+            categories.append(("Regional freight", ("regional",)))
+        if "long-haul" in q or "long haul" in q:
+            categories.append(("Long-haul freight", ("long-haul", "long haul")))
+        return categories
+
+    def _alternative_summary(
+        self,
+        query: str,
+        best: ExtractedProduct,
+        alternatives: list[ExtractedProduct],
+    ) -> str:
+        if not alternatives:
+            return "No stronger alternative was found in the verified evidence set for this specific operating requirement."
+
+        scored = sorted(alternatives, key=lambda product: self._recommendation_score(query, product), reverse=True)
+        challenger = scored[0]
+        return (
+            f"The closest alternative is {challenger.product_name}, which remains relevant for {self._value(challenger, 'Use Cases')}. "
+            f"It was not preferred here because {best.product_name} shows a tighter match to the requested duty cycle in the current evidence set, while the alternative should still be considered if its range, payload, charging, or configuration better matches the buyer's real routes."
+        )
+
+    def _factor_assessment(self, product: ExtractedProduct, label: str) -> str:
+        if self._has_value(product, label):
+            return f"Evidence available: {self._value(product, label)}"
+        return f"{MISSING} This creates procurement uncertainty and should be checked directly with the OEM."
+
+    def _sentence_value(self, product: ExtractedProduct, label: str) -> str:
+        value = self._value(product, label)
+        return value if value.endswith(".") else f"{value}."
+
+    def _infrastructure_fit(self, product: ExtractedProduct) -> str:
+        if self._has_value(product, "Charging"):
+            return f"Charging evidence available: {self._value(product, 'Charging')}"
+        return f"{MISSING} Depot charger planning cannot be finalized from the current evidence alone."
+
+    def _fleet_scalability(self, product: ExtractedProduct) -> str:
+        if len(product.use_cases) >= 2:
+            return f"Multi-use-case fit: {', '.join(product.use_cases[:3])}"
+        return f"Focused fit: {self._value(product, 'Use Cases')}"
 
     def _recommendation_score(self, query: str, product: ExtractedProduct) -> tuple[int, int, int, str]:
         q = query.lower()
@@ -398,8 +500,20 @@ class ReportAgent:
         lines = []
         for product in products:
             missing = [label for label, fact in product.attributes.items() if fact.value == "REJECT"]
-            lines.append(f"- {product.product_name}: {', '.join(missing) if missing else MISSING}")
-        return "\n".join(lines)
+            if missing:
+                lines.append(
+                    f"For {product.product_name}, the verified sources reviewed did not contain accepted evidence for {', '.join(missing)}. "
+                    "This does not mean the vehicle lacks those capabilities; it means MAC26i should not use them for procurement reasoning until they are confirmed from an official source."
+                )
+            else:
+                lines.append(
+                    f"For {product.product_name}, no major missing fields were identified in the current verified evidence set. "
+                    "The remaining procurement work should focus on configuration-specific validation, pricing, availability, and route testing."
+                )
+        lines.append(
+            "Missing information matters because it changes decision risk. Payload, charging, range, and configuration gaps can affect route suitability, infrastructure planning, and total operating cost, so unresolved fields should become OEM validation questions before final selection."
+        )
+        return "\n\n".join(lines)
 
     def _most_complete_answer(self, products: list[ExtractedProduct]) -> str:
         best = sorted(
