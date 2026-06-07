@@ -1,6 +1,8 @@
 # DRAF Architecture
 
-DRAF is built as a product intelligence research platform rather than a fixed lookup demo.
+DRAF is a product intelligence research platform, not a fixed lookup demo.
+
+## Runtime Flow
 
 ```text
 User Query
@@ -11,29 +13,51 @@ User Query
   -> Ingestion Framework
   -> Extraction Agent
   -> Validation Agent
-  -> Knowledge Agent
+  -> Knowledge Graph
   -> Hybrid Retrieval Layer
-  -> Research Synthesis Agent
   -> Report Agent
   -> Trust Engine
   -> Frontend
 ```
 
+## Current Platform State
+
+- 34 OEMs are configured and discoverable through registry crawl seeds.
+- Volvo, Scania, and Tata are verified fallback/demo seed knowledge.
+- Ashok Leyland and Daimler India/BharatBenz have official evidence bootstrap sources.
+- All query reports include `oemCoverage` and `retrievalDiagnostics`.
+- Admin endpoints expose coverage, discovery status, ingestion schedule, ingestion runner, discovery plan, and retrieval diagnostics.
+
 ## Runtime Agents
 
-- Query Router detects query type, products, model codes, and configured OEMs.
-- Planner Agent exposes the workflow stages.
-- Discovery Agent finds verified seed sources today and is the expansion point for live discovery.
-- Reader/PDF Agents normalize HTML and PDF source text into raw documents.
-- Ingestion Framework creates traceable source records with provenance.
-- Extraction Agent converts evidence into product records.
-- Validation Agent marks facts as verified, partial, or rejected.
-- Knowledge Agent builds graph entities and relationships.
-- Hybrid Retrieval combines structured facts, exact model-code matches, graph context, and vector hits.
-- Report Agent generates the answer and research insights.
-- Trust Engine calculates score and trust details.
+| Agent | Current Role |
+|---|---|
+| Query Router | Detects query type, products, model codes, configured OEMs, procurement intent, fleet planning, portfolio, strategy, and market intent. |
+| Planner Agent | Produces visible workflow steps and adds procurement/fleet/strategy stages when needed. |
+| Discovery Agent | Finds verified seed sources and official registry evidence sources for configured OEMs. |
+| Reader/PDF Agents | Normalize HTML/PDF source text into raw documents. |
+| Ingestion Framework | Creates ingestion records, parsed blocks, retrieval units, and change-detection records. |
+| Extraction Agent | Extracts seed products and document-derived product families from official evidence. |
+| Validation Agent | Marks facts as verified, partial, or rejected. |
+| Knowledge Graph | Builds OEM, vehicle, use-case, powertrain, range, charging, payload, and segment relationships. |
+| Hybrid Retrieval | Combines structured, exact, graph, and vector retrieval. |
+| Report Agent | Generates dynamic research answers with Research Insights. |
+| Trust Engine | Scores answer trust using evidence count, source count, missing data, and coverage. |
 
-## Databases
+## Durable Layers
+
+```text
+Raw Source Storage
+Parsed Content Blocks
+Structured Facts
+Retrieval Units
+Vector Index
+Knowledge Graph
+Research Reports
+Trust Assessments
+```
+
+## Databases And Storage
 
 Default app DB:
 
@@ -41,8 +65,10 @@ Default app DB:
 backend/draf_local.db
 ```
 
-Core durable tables include research sessions, source pages, extracted facts, trust assessments, ingestion sources, parsed content blocks, retrieval units, knowledge entities, and knowledge relationships.
+Runtime artifacts are stored under:
 
-## Seed Knowledge
+```text
+backend/app/storage/
+```
 
-The existing Volvo, Scania, and Tata facts are retained as bootstrap seed knowledge. They are not the final knowledge architecture. New OEMs should be discovered and ingested through the DRAF ingestion pipeline.
+`catalog.py` remains fallback demo data only. The primary long-term architecture is source-driven ingestion into structured storage, retrieval units, and graph relationships.

@@ -5,13 +5,23 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.research_agent import ResearchAgent, encode_event
+from app.agents.discovery import SourceDiscoveryService
+from app.agents.extraction import ExtractionAgent
+from app.agents.query_router import QueryRouter
+from app.agents.reader import PDFReader, WebReader
+from app.agents.validation import FactValidator
 from app.core.database import get_session
+from app.ingestion.pipeline_runner import IngestionPipelineRunner
 from app.ingestion.scheduler import ContinuousIngestionScheduler
 from app.repositories.knowledge_repository import KnowledgeRepository
+from app.retrieval.hybrid_retrieval import HybridRetrievalService
+from app.schemas.enums import SourceType
 from app.schemas.research import QueryRequest
 from app.services.catalog import PRODUCTS, all_sources
+from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.oem_coverage import OemCoverageService
 from app.services.oem_registry import all_oems
+from app.vector.vector_service import VectorService
 
 router = APIRouter()
 
@@ -80,16 +90,40 @@ async def oem_coverage() -> list[dict]:
             "supportLabel": row.supportLabel,
             "officialDomains": row.officialDomains,
             "products": row.products,
+            "productsDiscovered": row.productsDiscovered,
+            "productsExtracted": row.productsExtracted,
             "pdfs": row.pdfs,
+            "pdfCount": row.pdfs,
             "pagesCrawled": row.pagesCrawled,
+            "pageCount": row.pagesCrawled,
             "factsExtracted": row.factsExtracted,
             "coveragePercent": row.coveragePercent,
+            "coverage": row.coveragePercent,
             "trustPercent": row.trustPercent,
             "lastCrawl": row.lastCrawl,
             "nextAction": row.nextAction,
         }
         for row in OemCoverageService().snapshots()
     ]
+
+
+@router.get("/admin/discovery-status")
+async def discovery_status() -> dict:
+    rows = OemCoverageService().snapshots()
+    return {
+        "configuredOems": len(rows),
+        "discoveredOems": sum(1 for row in rows if row.supportLevel >= 1),
+        "ingestedOems": sum(1 for row in rows if row.supportLevel >= 2),
+        "extractedOems": sum(1 for row in rows if row.supportLevel >= 3),
+        "researchReadyOems": sum(1 for row in rows if row.supportLevel >= 5),
+        "levels": {
+            "configured": [row.oem for row in rows if row.supportLevel == 0],
+            "discovered": [row.oem for row in rows if row.supportLevel >= 1],
+            "ingested": [row.oem for row in rows if row.supportLevel >= 2],
+            "extracted": [row.oem for row in rows if row.supportLevel >= 3],
+            "researchReady": [row.oem for row in rows if row.supportLevel >= 5],
+        },
+    }
 
 
 @router.get("/admin/discovery-plan")
@@ -100,6 +134,43 @@ async def discovery_plan() -> list[dict]:
 @router.get("/admin/ingestion-schedule")
 async def ingestion_schedule() -> list[dict]:
     return [job.__dict__ for job in ContinuousIngestionScheduler().daily_jobs()]
+
+
+@router.post("/admin/run-ingestion")
+async def run_ingestion(oem: str | None = None) -> list[dict]:
+    return [row.__dict__ for row in await IngestionPipelineRunner().run(oem=oem)]
+
+
+@router.get("/admin/retrieval-diagnostics")
+async def retrieval_diagnostics(query: str) -> dict:
+    router_agent = QueryRouter()
+    plan = router_agent.classify(query)
+    discovery = SourceDiscoveryService()
+    sources = discovery.discover(plan)
+    documents = []
+    for source in sources:
+        reader = PDFReader() if source.source_type == SourceType.PDF else WebReader()
+        documents.append(await reader.read(source))
+    products = await ExtractionAgent().extract(plan, documents)
+    products = FactValidator().validate(products)
+    vector = VectorService()
+    for doc in documents:
+        await vector.index(doc.source_url, doc.raw_text)
+    hits = await HybridRetrievalService(vector, KnowledgeGraphService()).retrieve(plan.query, products, limit=20)
+    vector_candidates = await vector.search(plan.query, limit=20)
+    return {
+        "query": query,
+        "queryType": plan.query_type.value,
+        "requestedOems": plan.requestedOems,
+        "structuredResultsFound": sum(1 for hit in hits if hit.source == "structured"),
+        "exactResultsFound": sum(1 for hit in hits if hit.source == "exact"),
+        "vectorResultsFound": len(vector_candidates),
+        "graphResultsFound": sum(1 for hit in hits if hit.source == "graph"),
+        "sourceCount": len(sources),
+        "productCount": len(products),
+        "sources": [source.source_url for source in sources],
+        "products": [product.product_name for product in products],
+    }
 
 
 @router.get("/research/{research_id}")

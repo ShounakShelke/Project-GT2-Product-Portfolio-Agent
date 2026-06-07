@@ -54,7 +54,7 @@ def test_oem_coverage_service_reports_all_34_maturity_rows() -> None:
     assert len(rows) == 34
     assert all(row.supportLevel >= 1 for row in rows)
     assert any(row.oem == "Volvo Trucks" and row.supportLevel == 5 for row in rows)
-    assert any(row.registryName == "ASHOK LEYLAND LIMITED" and row.supportLabel == "Discovered" for row in rows)
+    assert any(row.registryName == "ASHOK LEYLAND LIMITED" and row.supportLabel in {"Discovered", "Research Ready"} for row in rows)
 
 
 def test_discovery_agent_creates_registry_discovery_plan() -> None:

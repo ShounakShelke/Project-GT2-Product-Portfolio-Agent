@@ -16,7 +16,7 @@ from app.ingestion.framework import IngestionFramework
 from app.repositories.knowledge_repository import KnowledgeRepository
 from app.retrieval.hybrid_retrieval import HybridRetrievalService
 from app.schemas.enums import SourceType
-from app.schemas.research import AgentReport, QueryRequest
+from app.schemas.research import AgentReport, QueryRequest, RetrievalDiagnostics
 from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.storage_service import StorageService
 from app.services.trust_engine import TrustEngine
@@ -149,14 +149,23 @@ class ResearchAgent:
         await pause()
 
         yield log("Assembling hybrid retrieval context...")
-        retrieval_hits = await self.retrieval.retrieve(plan.query, products)
+        retrieval_hits = await self.retrieval.retrieve(plan.query, products, limit=20)
+        vector_candidates = await self.vector.search(plan.query, limit=20)
         yield log(f"Hybrid retrieval assembled {len(retrieval_hits)} context hit(s)", "ok")
+        diagnostics = RetrievalDiagnostics(
+            structuredResultsFound=sum(1 for hit in retrieval_hits if hit.source == "structured"),
+            exactResultsFound=sum(1 for hit in retrieval_hits if hit.source == "exact"),
+            vectorResultsFound=len(vector_candidates),
+            graphResultsFound=sum(1 for hit in retrieval_hits if hit.source == "graph"),
+            sourceCount=len(sources),
+            productCount=len(products),
+        )
         yield {"type": "step", "payload": {"activeStep": 10}}
         await pause()
 
         yield log("Generating answer...")
         trust = self.trust.assess(products, official_source_count=len(sources), oem_coverage=plan.oemCoverage)
-        report = self.reporter.generate(plan, products, trust)
+        report = self.reporter.generate(plan, products, trust, diagnostics)
         yield log("Answer generated with citations", "ok")
         yield {"type": "step", "payload": {"activeStep": 11}}
         await pause()

@@ -81,6 +81,15 @@ class OemCoverage(BaseModel):
     notes: str = ""
 
 
+class RetrievalDiagnostics(BaseModel):
+    structuredResultsFound: int = 0
+    exactResultsFound: int = 0
+    vectorResultsFound: int = 0
+    graphResultsFound: int = 0
+    sourceCount: int = 0
+    productCount: int = 0
+
+
 class TrustData(BaseModel):
     score: int = Field(ge=0, le=100)
     evidenceCount: int
@@ -106,6 +115,7 @@ class AgentReport(BaseModel):
     sources: list[SourceRef]
     trust: TrustData
     oemCoverage: list[OemCoverage] = Field(default_factory=list)
+    retrievalDiagnostics: RetrievalDiagnostics = Field(default_factory=RetrievalDiagnostics)
     researchId: str = Field(default_factory=lambda: str(uuid4()))
 
 

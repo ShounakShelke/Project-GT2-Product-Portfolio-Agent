@@ -1,7 +1,7 @@
 from collections import Counter
 
 from app.schemas.enums import QueryType, VerificationStatus
-from app.schemas.research import AgentReport, ExtractedProduct, OemCoverage, QueryPlan, SourceRef, TrustData
+from app.schemas.research import AgentReport, ExtractedProduct, OemCoverage, QueryPlan, RetrievalDiagnostics, SourceRef, TrustData
 from app.services.catalog import source_for
 
 
@@ -71,6 +71,7 @@ class ReportAgent:
         plan: QueryPlan,
         products: list[ExtractedProduct],
         trust: TrustData,
+        diagnostics: RetrievalDiagnostics | None = None,
     ) -> AgentReport:
         products = self._rank_products(plan, products)
         answer_products = self._products_used_for_answer(plan, products)
@@ -90,6 +91,7 @@ class ReportAgent:
             sources=sources,
             trust=trust,
             oemCoverage=plan.oemCoverage,
+            retrievalDiagnostics=diagnostics or RetrievalDiagnostics(),
         )
 
     def _answer(self, plan: QueryPlan, products: list[ExtractedProduct], trust: TrustData) -> str:
@@ -544,10 +546,10 @@ class ReportAgent:
             makers.setdefault(product.manufacturer, []).append(product)
         subject = ", ".join(makers)
         intro = (
-            f"{subject}'s electric-truck strategy visible in the verified product set is portfolio-led rather than one-vehicle-led. "
-            "The models cover specific fleet missions instead of treating electrification as a single universal truck replacement."
+            f"{subject}'s commercial-vehicle strategy visible in the verified product set is portfolio-led rather than one-vehicle-led. "
+            "The discovered families cover specific fleet missions instead of treating the market as a single universal vehicle requirement."
             if len(makers) == 1
-            else "The electric-truck strategy visible in the verified product set is portfolio-led rather than one-vehicle-led. Each OEM is using electric models to cover specific fleet missions instead of treating electrification as a single universal truck replacement."
+            else "The commercial-vehicle strategy visible in the verified product set is portfolio-led rather than one-vehicle-led. Each OEM uses product families to cover specific fleet missions instead of treating commercial mobility as one generic truck requirement."
         )
         lines = [
             intro,
@@ -555,10 +557,12 @@ class ReportAgent:
         ]
         for maker, maker_products in makers.items():
             electric = [p.product_name for p in maker_products if "electric" in self._value(p, "Powertrain").lower()]
-            lines.append(f"- {maker}: {', '.join(electric) if electric else MISSING}")
+            families = ", ".join(product.product_name for product in maker_products)
+            electric_signal = f" Electric signal: {', '.join(electric)}." if electric else ""
+            lines.append(f"- {maker}: discovered portfolio evidence covers {families}.{electric_signal}")
         lines.append("")
         lines.append(
-            "The important strategic takeaway is that range, charging, and battery configuration are becoming procurement variables. The best truck is not simply the one with the largest battery; it is the one whose verified operating envelope matches the fleet's routes, dwell time, payload, and charging access."
+            "The important strategic takeaway is that product-family breadth matters only when it maps to actual duty cycles: distribution, long-haul freight, construction, passenger mobility, special applications, and electrification pilots each create different procurement risks and infrastructure needs."
         )
         return "\n".join(lines)
 
@@ -802,7 +806,7 @@ class ReportAgent:
         return any(term in query for term in ("recommend", "shortlist", "procurement"))
 
     def _asks_strategy(self, query: str) -> bool:
-        return any(term in query for term in ("strategy", "market analysis", "product strategy"))
+        return any(term in query for term in ("strategy", "market analysis", "product strategy", "analyze"))
 
     def _asks_highest_battery(self, query: str) -> bool:
         return "highest" in query and "battery" in query

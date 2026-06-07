@@ -1,18 +1,18 @@
 # DRAF
 
-DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product intelligence platform that discovers, stores, relates, retrieves, explains, compares, and recommends OEM products from verified evidence.
-
-The current implementation is a working MVP plus scalable platform scaffolding. Volvo, Scania, and Tata remain available as verified seed knowledge for demos, while the wider OEM ecosystem is now configuration-driven through `backend/app/config/oem_registry.json`.
+DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product intelligence platform for discovering, ingesting, extracting, retrieving, explaining, comparing, and recommending OEM products from verified evidence.
 
 ## Current Status
 
-- Frontend streams live backend research logs through `POST /query/stream`.
-- The UI is branded as DRAF and renders a chat-style research answer.
+- The frontend is branded as DRAF and renders a chat-style research answer.
 - Final response flow is Answer, Research Insights, Sources, Trustability.
-- `/health` and `/manufacturers` read the 34-OEM registry instead of a hardcoded three-OEM scope.
-- Configured OEMs without ingested evidence return a clear “not ingested yet” answer instead of fake product claims.
-- The backend now runs ingestion normalization, knowledge graph assembly, hybrid retrieval, answer generation, and trust scoring during the query flow.
-- `run-draf.bat` starts backend and frontend in one click on Windows.
+- The backend supports a 34-OEM registry from `backend/app/config/oem_registry.json`.
+- All 34 OEMs have official crawl seed domains and appear in coverage/discovery dashboards.
+- Volvo, Scania, and Tata remain verified fallback/demo seed knowledge.
+- Ashok Leyland and Daimler India/BharatBenz now have official evidence bootstrap sources, so portfolio analysis produces product-family evidence instead of a registry-only response.
+- Query responses include `oemCoverage` and `retrievalDiagnostics`.
+- Admin endpoints expose coverage, discovery status, discovery plans, ingestion schedule, ingestion runner, and retrieval diagnostics.
+- `catalog.py` is fallback demo data only; platform growth is through source documents, SQLite, vector retrieval, and the knowledge graph.
 
 ## One-Click Run
 
@@ -40,10 +40,27 @@ User Query
   -> Validation Agent
   -> Knowledge Graph
   -> Hybrid Retrieval
-  -> Research Synthesis / Report Agent
+  -> Report Agent
   -> Trust Engine
   -> Frontend
 ```
+
+## Key API Endpoints
+
+```text
+GET  /health
+POST /query
+POST /query/stream
+GET  /manufacturers
+GET  /admin/oem-coverage
+GET  /admin/discovery-status
+GET  /admin/discovery-plan
+GET  /admin/ingestion-schedule
+POST /admin/run-ingestion?oem=Ashok Leyland
+GET  /admin/retrieval-diagnostics?query=Analyze Ashok Leyland commercial vehicle portfolio.
+```
+
+Full API details are in `docs/fsapi.md`.
 
 ## Storage
 
@@ -53,12 +70,14 @@ Default app database:
 backend/draf_local.db
 ```
 
-DRAF uses layered storage:
+Layered storage:
 
-- JSON/raw files for traceable extraction artifacts
-- SQLite for structured truth and research history
+- raw JSON/source files
+- ingestion records
+- structured facts and research sessions in SQLite
 - local vector units for semantic retrieval
-- graph entities and relationships for future reasoning
+- graph entities and relationships
+- generated research logs
 
 Generated runtime storage and databases are ignored by git.
 
@@ -69,8 +88,6 @@ The 34 required OEMs are configured in:
 ```text
 backend/app/config/oem_registry.json
 ```
-
-New OEM onboarding should update this config first. No product facts should be hardcoded for new OEMs unless they are verified seed data.
 
 Configured companies:
 
@@ -111,39 +128,23 @@ WARDWIZARD INNOVATIONS
 XOS TRUCKS
 ```
 
-## Ingestion Pipeline
+## Verification
 
-The local PDF-first ingestion utility is:
-
-```text
-backend/scripts/draf_ingestion_pipeline.py
-```
-
-Commands:
+Current verified checks:
 
 ```powershell
 cd backend
-python scripts\draf_ingestion_pipeline.py init
-python scripts\draf_ingestion_pipeline.py ingest --models "Volvo FM Electric"
-python scripts\draf_ingestion_pipeline.py discover
-python scripts\draf_ingestion_pipeline.py parse
-python scripts\draf_ingestion_pipeline.py extract
-python scripts\draf_ingestion_pipeline.py index
-python scripts\draf_ingestion_pipeline.py query "What is the GCW and battery setup of Volvo FM Electric?"
+pytest tests -q
+
+cd ..\frontend
+npm run build
 ```
 
-## Answer Policy
-
-DRAF answers as a product intelligence analyst, not a static spec sheet.
-
-- Important facts should include interpretation and operational/business impact.
-- Missing data is not guessed.
-- Sources and trustability stay separate from the answer body.
-- Configured OEMs with no ingested evidence are marked as not yet ingested.
-- Trustability explains evidence count, official source count, missing information, conflicts, and verification status.
+Latest local run: backend `27 passed`; frontend build passed after allowing Vite/esbuild to spawn its worker.
 
 ## Key Docs
 
+- `docs/fsapi.md`
 - `docs/architecture.md`
 - `docs/agent_architecture.md`
 - `docs/ingestion_pipeline.md`

@@ -1,9 +1,13 @@
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import json
+from pathlib import Path
 
+from app.core.config import get_settings
 from app.schemas.enums import SourceType, VerificationStatus
 from app.services.catalog import PRODUCTS, source_for
 from app.services.oem_registry import OemProfile, alias_map, load_oem_registry
+from app.services.registry_evidence import OFFICIAL_EVIDENCE_SEEDS
 
 
 CRAWL_PATHS = (
@@ -31,6 +35,8 @@ class OemSupportSnapshot:
     discoveredUrls: list[str] = field(default_factory=list)
     pdfDiscoveryQueries: list[str] = field(default_factory=list)
     products: list[str] = field(default_factory=list)
+    productsDiscovered: int = 0
+    productsExtracted: int = 0
     pdfs: int = 0
     pagesCrawled: int = 0
     factsExtracted: int = 0
@@ -67,22 +73,42 @@ class OemCoverageService:
 
     def _snapshot(self, profile: OemProfile, canonical_name: str) -> OemSupportSnapshot:
         products = [product for product in PRODUCTS if product["manufacturer"] == canonical_name]
+        stored_products = self._stored_products(canonical_name)
+        discovered_seed_products = self._seed_product_names(profile.name)
         source_urls = {product["source_url"] for product in products}
+        source_urls.update(product["source_url"] for product in stored_products if product.get("source_url"))
         for product in products:
             source_urls.update(
                 fact.source
                 for fact in product["attributes"].values()
                 if fact.verification_status != VerificationStatus.REJECT
             )
+        for product in stored_products:
+            source_urls.update(
+                fact.get("source", "")
+                for fact in product.get("attributes", {}).values()
+                if fact.get("verification_status") != VerificationStatus.REJECT.value and fact.get("source")
+            )
+        seed_sources = OFFICIAL_EVIDENCE_SEEDS.get(profile.name, [])
         pdf_count = sum(1 for url in source_urls if source_for(url).type == SourceType.PDF)
+        pdf_count += sum(1 for row in seed_sources if row.get("type") == SourceType.PDF.value)
         fact_count = sum(
             1
             for product in products
             for fact in product["attributes"].values()
             if fact.verification_status != VerificationStatus.REJECT
         )
+        fact_count += sum(
+            1
+            for product in stored_products
+            for fact in product.get("attributes", {}).values()
+            if fact.get("verification_status") != VerificationStatus.REJECT.value
+        )
+        product_names = [product["product_name"] for product in products]
+        product_names.extend(product.get("product_name", "") for product in stored_products)
+        product_names = [name for name in dict.fromkeys(product_names) if name]
         discovered_urls = self._crawl_targets(profile.domains)
-        level = self._support_level(profile, products, source_urls, fact_count)
+        level = self._support_level(profile, products or stored_products, source_urls, fact_count)
         now = datetime.now(timezone.utc).isoformat() if source_urls else None
         return OemSupportSnapshot(
             oem=canonical_name,
@@ -92,7 +118,9 @@ class OemCoverageService:
             officialDomains=list(profile.domains),
             discoveredUrls=discovered_urls,
             pdfDiscoveryQueries=self._pdf_queries(profile),
-            products=[product["product_name"] for product in products],
+            products=product_names or discovered_seed_products,
+            productsDiscovered=len(product_names) or len(discovered_seed_products),
+            productsExtracted=len(product_names),
             pdfs=pdf_count,
             pagesCrawled=len(source_urls) if source_urls else len(discovered_urls),
             factsExtracted=fact_count,
@@ -167,3 +195,37 @@ class OemCoverageService:
         if level == 4:
             return "Validate cross-source evidence for research-ready answers."
         return "Monitor changes and keep evidence fresh."
+
+    def _seed_product_names(self, registry_name: str) -> list[str]:
+        if registry_name == "ASHOK LEYLAND LIMITED":
+            return [
+                "Ashok Leyland Trucks",
+                "Ashok Leyland Buses",
+                "Ashok Leyland Light Commercial Vehicles",
+                "Ashok Leyland Boss 1218 Electric",
+                "Ashok Leyland AVTR 55T Electric Tractor",
+            ]
+        if registry_name == "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD":
+            return [
+                "BharatBenz MDT",
+                "BharatBenz HDT R",
+                "BharatBenz HDT RT",
+                "BharatBenz HDT C",
+                "BharatBenz HDT T",
+                "BharatBenz Bus Portfolio",
+            ]
+        return []
+
+    def _stored_products(self, canonical_name: str) -> list[dict]:
+        root = Path(get_settings().storage_root) / "extracted"
+        if not root.exists():
+            return []
+        rows: list[dict] = []
+        for path in root.glob("*.json"):
+            try:
+                row = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if row.get("manufacturer") == canonical_name:
+                rows.append(row)
+        return rows

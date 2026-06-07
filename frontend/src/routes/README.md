@@ -21,7 +21,29 @@ src/routes/__root.tsx
 | `__root.tsx` | all routes | App shell, providers, document layout, error boundary. |
 | `index.tsx` | `/` | Renders the DRAF workstation. |
 
-The workstation renders dynamic agent answers from the backend. Answer content may be short prose, long analysis, bullet lists, Markdown tables, or mixed layouts, followed by separate Sources and Trustability sections.
+## Runtime API Client
+
+The workstation uses:
+
+```text
+frontend/src/lib/draf-api.ts
+```
+
+Primary stream endpoint:
+
+```text
+POST /query/stream
+```
+
+The final streamed report can contain:
+
+- `answer`
+- `sources`
+- `trust`
+- `oemCoverage`
+- `retrievalDiagnostics`
+
+The UI renders the user-facing Answer, Sources, and Trustability flow. Diagnostics and coverage are part of the API contract for debugging/export and future UI panels.
 
 ## Route Rules
 

@@ -5,14 +5,48 @@ DRAF avoids a common RAG failure: treating missing retrieval as missing truth.
 ## Why Hybrid Storage Exists
 
 - Raw JSON/files preserve source provenance.
-- SQLite stores structured facts and research sessions.
+- Ingestion records preserve source type, OEM, title, hash, and metadata.
+- SQLite stores structured entities, facts, source pages, trust assessments, and research sessions.
 - Vector units support semantic questions.
-- Knowledge graph relationships support future reasoning.
+- Knowledge graph relationships support portfolio and reasoning context.
 
-## Why Seed Knowledge Remains
+## Why Catalog Remains
 
-The verified Volvo, Scania, and Tata data keeps the MVP usable while ingestion grows. Seed knowledge is a bootstrap layer, not the long-term product intelligence source.
+`backend/app/services/catalog.py` is fallback demo data for stable Volvo/Scania/Tata demos. It is not the primary long-term product intelligence source.
 
-## Why Configured OEMs Are Different From Out-of-Scope Queries
+## Why Coverage Diagnostics Matter
 
-An OEM in the registry is in scope even if no evidence has been ingested yet. DRAF should tell the user ingestion is needed, not return unrelated products.
+An OEM can be:
+
+```text
+Configured
+Discovered
+Ingested
+Extracted
+Retrievable
+Research Ready
+```
+
+DRAF now exposes these states through:
+
+```text
+GET /admin/oem-coverage
+GET /admin/discovery-status
+```
+
+## Why Retrieval Diagnostics Matter
+
+When an answer is weak, `GET /admin/retrieval-diagnostics?query=...` shows whether the failure came from:
+
+- no structured facts
+- no exact model match
+- no graph context
+- no vector hits
+- no sources
+- no extracted products
+
+This makes failures fixable instead of mysterious.
+
+## Current Practical Upgrade
+
+Ashok Leyland and Daimler India/BharatBenz moved from "configured only" to official evidence bootstrap support. They can now produce portfolio/family answers while deeper source ingestion continues to grow.

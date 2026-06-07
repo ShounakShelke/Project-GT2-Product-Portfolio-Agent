@@ -15,15 +15,15 @@ def test_discovery_returns_only_official_sources_for_volvo_scania_comparison() -
     assert all(SourceDiscoveryService().validate_url(url) for url in urls)
 
 
-def test_discovery_coverage_marks_configured_uningested_oems_without_fake_sources() -> None:
+def test_discovery_coverage_uses_official_evidence_for_ashok_and_daimler() -> None:
     coverage, sources = asyncio.run(_coverage_for_procurement_query())
     assert len(coverage) == 5
     by_oem = {row.oem: row for row in coverage}
-    assert by_oem["ASHOK LEYLAND LIMITED"].evidenceStatus == "Configured OEM, but no verified product evidence ingested yet."
-    assert by_oem["DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD"].productsEvaluated == []
+    assert by_oem["ASHOK LEYLAND LIMITED"].evidenceStatus == "Verified evidence available"
+    assert by_oem["DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD"].productsEvaluated
     urls = " ".join(source.source_url.lower() for source in sources)
-    assert "ashok" not in urls
-    assert "daimler" not in urls
+    assert "ashok" in urls
+    assert "bharatbenz" in urls or "daimler" in urls
 
 
 async def _coverage_for_procurement_query():

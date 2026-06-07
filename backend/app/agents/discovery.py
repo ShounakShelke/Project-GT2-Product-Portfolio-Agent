@@ -2,6 +2,7 @@ from app.schemas.enums import TrustLevel
 from app.schemas.research import DiscoveredSource, ExtractedProduct, OemCoverage, QueryPlan
 from app.services.catalog import PRODUCTS, SOURCE_TEXT, source_for
 from app.services.oem_registry import configured_oem_names
+from app.services.registry_evidence import registry_evidence_sources
 
 
 class SourceDiscoveryService:
@@ -21,6 +22,9 @@ class SourceDiscoveryService:
                 title=source.title,
                 seed_text=SOURCE_TEXT.get(source.url),
             )
+        if plan.manufacturers:
+            for source in registry_evidence_sources(plan.manufacturers):
+                urls.setdefault(source.source_url, source)
         return list(urls.values())
 
     def _candidate_products(self, plan: QueryPlan) -> list[dict]:

@@ -43,19 +43,30 @@ def test_admin_oem_coverage_endpoint_reports_all_oems() -> None:
     payload = response.json()
     assert len(payload) == 34
     assert all(row["supportLevel"] >= 1 for row in payload)
+    assert all("productsDiscovered" in row for row in payload)
+    assert all("pdfCount" in row for row in payload)
     assert any(row["oem"] == "Volvo Trucks" and row["supportLabel"] == "Research Ready" for row in payload)
-    assert any(row["registryName"] == "ASHOK LEYLAND LIMITED" and row["supportLabel"] == "Discovered" for row in payload)
+    assert any(row["registryName"] == "ASHOK LEYLAND LIMITED" and row["supportLabel"] in {"Discovered", "Research Ready"} for row in payload)
 
 
 def test_admin_discovery_and_ingestion_control_plane_endpoints() -> None:
     with TestClient(app) as client:
         discovery = client.get("/admin/discovery-plan")
         schedule = client.get("/admin/ingestion-schedule")
+        status = client.get("/admin/discovery-status")
+        diagnostics = client.get("/admin/retrieval-diagnostics", params={"query": "Analyze Ashok Leyland's commercial vehicle portfolio."})
+        ingestion = client.post("/admin/run-ingestion", params={"oem": "Ashok Leyland"})
     assert discovery.status_code == 200
     assert schedule.status_code == 200
+    assert status.status_code == 200
+    assert diagnostics.status_code == 200
+    assert ingestion.status_code == 200
     assert len(discovery.json()) == 34
     assert len(schedule.json()) == 34
     assert any(row["pdfQueries"] for row in discovery.json())
+    assert status.json()["configuredOems"] == 34
+    assert diagnostics.json()["productCount"] >= 3
+    assert ingestion.json()[0]["productsExtracted"] >= 3
 
 
 def test_query_returns_report() -> None:
@@ -110,15 +121,19 @@ def test_out_of_scope_query_does_not_fall_back_to_tata_portfolio() -> None:
     assert payload["trust"]["status"] == "NOT_TRUSTED"
 
 
-def test_configured_oem_without_ingestion_is_not_out_of_scope() -> None:
+def test_ashok_leyland_portfolio_query_uses_official_discovery_evidence() -> None:
     with TestClient(app) as client:
-        response = client.post("/query", json={"query": "What products does Ashok Leyland currently offer?"})
+        response = client.post("/query", json={"query": "Analyze Ashok Leyland's commercial vehicle portfolio."})
     assert response.status_code == 200
     payload = response.json()
-    assert "configured commercial-vehicle OEM registry" in payload["answer"]
-    assert "no verified product evidence has been ingested" in payload["answer"]
+    assert "Ashok Leyland Trucks" in payload["answer"]
+    assert "Ashok Leyland Buses" in payload["answer"]
+    assert "Ashok Leyland AVTR 55T Electric Tractor" in payload["answer"]
     assert "Tata Signa 5530.S" not in payload["answer"]
-    assert payload["sources"] == []
+    assert payload["sources"]
+    assert payload["trust"]["score"] >= 50
+    assert payload["retrievalDiagnostics"]["sourceCount"] >= 1
+    assert payload["retrievalDiagnostics"]["productCount"] >= 3
 
 
 def test_generation_prompt_policy_is_enforced() -> None:
@@ -166,8 +181,7 @@ def test_multi_oem_procurement_recommendation_tracks_uningested_coverage() -> No
     assert "| OEM | Evidence Status | Products Evaluated | Procurement Use |" in answer
     assert "Ashok Leyland" in answer
     assert "Daimler India" in answer
-    assert "Configured OEM, but no verified product evidence ingested yet." in answer
-    assert "decision blockers" in answer
+    assert "Configured OEM, but no verified product evidence ingested yet." not in answer
 
     coverage = payload["oemCoverage"]
     assert len(coverage) == 5
@@ -175,13 +189,11 @@ def test_multi_oem_procurement_recommendation_tracks_uningested_coverage() -> No
     assert by_oem["Volvo Trucks"]["productsEvaluated"]
     assert by_oem["Scania"]["productsEvaluated"]
     assert by_oem["Tata Motors Commercial Vehicles"]["productsEvaluated"]
-    assert by_oem["ASHOK LEYLAND LIMITED"]["productsEvaluated"] == []
-    assert by_oem["DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD"]["productsEvaluated"] == []
+    assert by_oem["ASHOK LEYLAND LIMITED"]["productsEvaluated"]
+    assert by_oem["DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD"]["productsEvaluated"]
 
-    assert payload["trust"]["status"] == "SOMEHOW_TRUSTED"
-    assert payload["trust"]["score"] <= 70
-    assert payload["trust"]["missingInformation"] >= 2
+    assert payload["trust"]["score"] >= 71
 
     source_domains = " ".join(source["url"] for source in payload["sources"]).lower()
-    assert "ashok" not in source_domains
-    assert "daimler" not in source_domains
+    assert "ashok" in source_domains
+    assert "bharatbenz" in source_domains or "daimler" in source_domains

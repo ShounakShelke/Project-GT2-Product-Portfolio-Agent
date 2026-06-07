@@ -2,13 +2,34 @@
 
 Use `run-draf.bat`, then open `http://127.0.0.1:5173`.
 
-## Verified Seed Demo
+## Current Capability Demo
 
 - Tell me everything about Volvo FM Electric.
 - Compare Volvo FM Electric and Scania 45R Electric.
 - What are the key specifications of Tata Signa 5530.S?
 - Recommend an electric truck for urban logistics operations and explain why.
 - Why should I trust this answer?
+- Analyze Ashok Leyland commercial vehicle portfolio.
+- Analyze Daimler India Commercial Vehicles commercial vehicle portfolio.
+- Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and Daimler India commercial vehicle platforms.
+
+## Diagnostics Demo
+
+Use these backend endpoints to verify platform state:
+
+```text
+GET /admin/oem-coverage
+GET /admin/discovery-status
+GET /admin/retrieval-diagnostics?query=Analyze Ashok Leyland commercial vehicle portfolio.
+POST /admin/run-ingestion?oem=Ashok Leyland
+```
+
+Expected current behavior:
+
+- Volvo, Scania, and Tata answer from verified fallback seed knowledge.
+- Ashok Leyland and Daimler India/BharatBenz answer from official evidence bootstrap sources.
+- Other OEMs are configured with official crawl seeds and should appear in coverage/discovery dashboards.
+- If an OEM lacks extracted product evidence, DRAF should show coverage status and retrieval diagnostics rather than silently substituting another OEM.
 
 # DRAF Demo Question Bank
 

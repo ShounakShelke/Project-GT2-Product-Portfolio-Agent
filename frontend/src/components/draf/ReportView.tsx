@@ -24,6 +24,15 @@ export interface OemCoverage {
   notes?: string;
 }
 
+export interface RetrievalDiagnostics {
+  structuredResultsFound: number;
+  exactResultsFound: number;
+  vectorResultsFound: number;
+  graphResultsFound: number;
+  sourceCount: number;
+  productCount: number;
+}
+
 export interface AgentReport {
   query: string;
   answer: string;
@@ -37,6 +46,7 @@ export interface AgentReport {
   sources: SourceRef[];
   trust: TrustData;
   oemCoverage?: OemCoverage[];
+  retrievalDiagnostics?: RetrievalDiagnostics;
 }
 
 function domainFor(url: string) {

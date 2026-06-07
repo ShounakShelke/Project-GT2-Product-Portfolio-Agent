@@ -321,6 +321,20 @@ def all_sources() -> list[SourceRef]:
 def source_for(url: str) -> SourceRef:
     if url in OFFICIAL_SOURCES:
         return OFFICIAL_SOURCES[url]
+    from app.services.registry_evidence import OFFICIAL_EVIDENCE_SEEDS
+
+    for rows in OFFICIAL_EVIDENCE_SEEDS.values():
+        for row in rows:
+            if row["url"] == url:
+                return SourceRef(
+                    title=row["title"],
+                    url=url,
+                    official=True,
+                    type=SourceType(row["type"]),
+                    confidence=84,
+                    accessedAt="2026-06-08",
+                    snippet=row["text"][:280],
+                )
     return SourceRef(
         title=url,
         url=url,
