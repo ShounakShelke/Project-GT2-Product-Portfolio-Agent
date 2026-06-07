@@ -1,263 +1,155 @@
-# Project MAC26i
+# DRAF
 
-Project MAC26i is a commercial-vehicle product intelligence workstation for Volvo Trucks, Scania, and Tata Motors Commercial Vehicles. It combines a React chat UI with a FastAPI backend, source-backed product facts, trust scoring, and a new high-accuracy RAG pipeline for official PDF ingestion and hybrid retrieval.
+DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product intelligence platform that discovers, stores, relates, retrieves, explains, compares, and recommends OEM products from verified evidence.
+
+The current implementation is a working MVP plus scalable platform scaffolding. Volvo, Scania, and Tata remain available as verified seed knowledge for demos, while the wider OEM ecosystem is now configuration-driven through `backend/app/config/oem_registry.json`.
 
 ## Current Status
 
-The project is now backend-connected and no longer a frontend-only simulation.
+- Frontend streams live backend research logs through `POST /query/stream`.
+- The UI is branded as DRAF and renders a chat-style research answer.
+- Final response flow is Answer, Research Insights, Sources, Trustability.
+- `/health` and `/manufacturers` read the 34-OEM registry instead of a hardcoded three-OEM scope.
+- Configured OEMs without ingested evidence return a clear “not ingested yet” answer instead of fake product claims.
+- The backend now runs ingestion normalization, knowledge graph assembly, hybrid retrieval, answer generation, and trust scoring during the query flow.
+- `run-draf.bat` starts backend and frontend in one click on Windows.
 
-- Frontend streams live backend logs through `POST /query/stream`.
-- Pipeline status advances step by step with deliberate pacing for readable animation.
-- The PitBox keeps running across multiple queries.
-- The final answer format is strict:
-  - `1. Answer`
-  - `2. Sources`
-  - `3. Trustability`
-- Answer generation avoids RAG meta-commentary.
-- Missing fields use: `That information was not found in the verified sources reviewed.`
-- Comparisons render as Markdown tables.
-- Out-of-scope queries such as passenger cars do not fall back to commercial-vehicle answers.
-- `run-mac26i.bat` starts backend and frontend in one click on Windows.
-
-## Supported Scope
-
-- Volvo Trucks
-- Scania
-- Tata Motors Commercial Vehicles
-
-The current built-in catalog lives in:
+## One-Click Run
 
 ```text
-backend/app/services/catalog.py
+run-draf.bat
 ```
 
-The high-accuracy PDF/RAG pipeline lives in:
-
-```text
-backend/scripts/high_accuracy_rag_pipeline.py
-backend/rag_pipeline.config.example.json
-```
-
-## Databases
-
-### App Database
-
-Default app DB:
-
-```text
-backend/mac_local.db
-```
-
-Type:
-
-```text
-SQLite via SQLAlchemy async
-```
-
-Stores:
-
-- manufacturers
-- products
-- source pages
-- product attributes
-- extracted facts
-- comparisons
-- query history
-- research sessions
-- trust assessments
-
-### High-Accuracy RAG Database
-
-Generated DB:
-
-```text
-backend/app/storage/high_accuracy_rag/oem_truck_specs.db
-```
-
-Stores:
-
-- downloaded official PDF metadata
-- parsed PDF text/table blocks
-- strict `VehicleSpec` JSON records
-- retrieval units for BM25/vector search
-- local embeddings
-
-Generated RAG storage is ignored by git.
-
-## Dynamic Answer Rules
-
-The outer report structure stays consistent:
-
-```text
-1. Answer
-2. Sources
-3. Trustability
-```
-
-Inside `1. Answer`, the agent should behave dynamically, closer to ChatGPT:
-
-- A simple factual query can be answered in a short response of up to 4-5 sentences.
-- A product profile, comparison, procurement recommendation, market analysis, or strategy query can be as long as needed.
-- Tables, bullets, paragraphs, ranked lists, and mixed formats are all acceptable when useful.
-- Comparisons should usually use tables because tables reduce ambiguity.
-- The agent should not have an artificial maximum answer length.
-- The agent should not repeat the same block twice.
-- The answer must remain grounded in retrieved/source-backed context.
-- Missing values use: `That information was not found in the verified sources reviewed.`
-- Sources and trustability remain separate sections.
-
-## Main Architecture
-
-```text
-User Query
-  -> React Workstation
-  -> POST /query/stream
-  -> Query Router
-  -> Planner
-  -> Source Discovery
-  -> Reader
-  -> Extraction
-  -> Validation
-  -> Trust Engine
-  -> Report Agent
-  -> Frontend Answer / Sources / Trustability
-```
-
-## High-Accuracy RAG Architecture
-
-```text
-Stage 1: Deep official PDF scraping
-Stage 2: Vision/table-preserving PDF parsing
-Stage 3: Strict JSON pre-extraction into SQLite
-Stage 4: Hybrid BM25 + dense retrieval with RRF
-```
-
-The new pipeline is designed to reduce false negatives caused by broken PDF table chunking and vector-only retrieval.
-
-## Run One Click
-
-Double-click:
-
-```text
-run-mac26i.bat
-```
-
-It starts:
+Default URLs:
 
 ```text
 Backend:  http://127.0.0.1:8000
 Frontend: http://127.0.0.1:5173
 ```
 
-Keep both terminal windows open while using the app.
+## Core Runtime Flow
 
-## Run Locally
+```text
+User Query
+  -> Query Router
+  -> Research Planner
+  -> Discovery Agent
+  -> Reader / PDF Agent
+  -> Ingestion Framework
+  -> Extraction Agent
+  -> Validation Agent
+  -> Knowledge Graph
+  -> Hybrid Retrieval
+  -> Research Synthesis / Report Agent
+  -> Trust Engine
+  -> Frontend
+```
 
-Backend:
+## Storage
+
+Default app database:
+
+```text
+backend/draf_local.db
+```
+
+DRAF uses layered storage:
+
+- JSON/raw files for traceable extraction artifacts
+- SQLite for structured truth and research history
+- local vector units for semantic retrieval
+- graph entities and relationships for future reasoning
+
+Generated runtime storage and databases are ignored by git.
+
+## OEM Registry
+
+The 34 required OEMs are configured in:
+
+```text
+backend/app/config/oem_registry.json
+```
+
+New OEM onboarding should update this config first. No product facts should be hardcoded for new OEMs unless they are verified seed data.
+
+Configured companies:
+
+```text
+ALTIGREEN
+ARRIVAL
+ASHOK LEYLAND LIMITED
+ASHWA MOBILITY
+ATUL AUTO
+BLUE ENERGY MOTORS
+DAF TRUCKS
+DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD
+EINRIDE
+EKA MOBILITY
+EULER MOTORS PVT LTD
+FORCE MOTORS LIMITED
+GREENPOWER MOTOR
+ISUZU INDIA
+JBM AUTO LIMITED
+KINETIC GREEN
+LION ELECTRIC
+MONTRA ELECTRIC
+NIKOLA
+OLECTRA GREENTECH LIMITED
+OMEGA SEIKI MOBILITY
+PIAGGIO VEHICLES INDIA
+PROTERRA
+SCANIA INDIA
+SML ISUZU LIMITED
+STROM MOTORS
+SWITCH MOBILITY LIMITED
+TATA MOTORS LIMITED CV
+VAYVE MOBILITY
+VE COMMERCIAL VEHICLES LIMITED
+VOLTA TRUCKS
+VOLVO BUSES INDIA
+WARDWIZARD INNOVATIONS
+XOS TRUCKS
+```
+
+## Ingestion Pipeline
+
+The local PDF-first ingestion utility is:
+
+```text
+backend/scripts/draf_ingestion_pipeline.py
+```
+
+Commands:
 
 ```powershell
 cd backend
-python -m pip install -e ".[test]"
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+python scripts\draf_ingestion_pipeline.py init
+python scripts\draf_ingestion_pipeline.py ingest --models "Volvo FM Electric"
+python scripts\draf_ingestion_pipeline.py discover
+python scripts\draf_ingestion_pipeline.py parse
+python scripts\draf_ingestion_pipeline.py extract
+python scripts\draf_ingestion_pipeline.py index
+python scripts\draf_ingestion_pipeline.py query "What is the GCW and battery setup of Volvo FM Electric?"
 ```
 
-Frontend:
+## Answer Policy
 
-```powershell
-cd frontend
-npm install
-$env:VITE_MAC_API_URL="http://127.0.0.1:8000"
-npm run dev -- --host 127.0.0.1 --port 5173
-```
+DRAF answers as a product intelligence analyst, not a static spec sheet.
 
-## High-Accuracy RAG Commands
+- Important facts should include interpretation and operational/business impact.
+- Missing data is not guessed.
+- Sources and trustability stay separate from the answer body.
+- Configured OEMs with no ingested evidence are marked as not yet ingested.
+- Trustability explains evidence count, official source count, missing information, conflicts, and verification status.
 
-Initialize:
+## Key Docs
 
-```powershell
-cd backend
-python scripts\high_accuracy_rag_pipeline.py init
-```
-
-Scrape official PDFs:
-
-```powershell
-python scripts\high_accuracy_rag_pipeline.py scrape --model "Volvo FM Electric" --use-bing
-```
-
-Parse PDFs:
-
-```powershell
-python scripts\high_accuracy_rag_pipeline.py parse
-```
-
-Extract strict JSON:
-
-```powershell
-python scripts\high_accuracy_rag_pipeline.py extract
-```
-
-Build hybrid retrieval index:
-
-```powershell
-python scripts\high_accuracy_rag_pipeline.py index
-```
-
-Query local RAG:
-
-```powershell
-python scripts\high_accuracy_rag_pipeline.py query "What is the GCW and battery setup of Volvo FM Electric?"
-```
-
-Optional dependencies:
-
-```powershell
-cd backend
-python -m pip install -e ".[rag]"
-```
-
-Optional environment variables:
-
-| Variable | Purpose |
-|---|---|
-| `BING_SEARCH_API_KEY` | Enables `filetype:pdf site:...` discovery. |
-| `OPENAI_API_KEY` | Enables LLM JSON extraction. |
-| `OPENAI_EXTRACTION_MODEL` | Defaults to `gpt-4o-mini`. |
-
-## API Endpoints
-
-```text
-GET  /health
-POST /query
-POST /query/stream
-GET  /products
-GET  /manufacturers
-GET  /research/{research_id}
-GET  /sources/{product}
-```
-
-The frontend uses:
-
-```text
-POST /query/stream
-```
-
-## Verification
-
-Current backend verification:
-
-```text
-12 tests passed
-```
-
-Frontend production build was verified with Vite/esbuild permission.
-
-## Documentation
-
-- `architecture.md`: system and high-accuracy RAG architecture.
-- `wrkf.md`: file map and workflow.
-- `fsapi.md`: API contract.
-- `research.md`: scraping, parsing, extraction, and retrieval strategy.
-- `demo.md`: demo questions and expected behavior.
-- `runguide.md`: setup and troubleshooting.
-- `informatics.md`: design rationale and tradeoffs.
+- `docs/architecture.md`
+- `docs/agent_architecture.md`
+- `docs/ingestion_pipeline.md`
+- `docs/retrieval_architecture.md`
+- `docs/knowledge_graph.md`
+- `docs/trust_engine.md`
+- `docs/evaluation.md`
+- `docs/demo.md`
+- `docs/runguide.md`

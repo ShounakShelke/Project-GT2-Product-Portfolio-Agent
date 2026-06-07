@@ -23,6 +23,7 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
 async def init_db() -> None:
     from app.models.knowledge import (  # noqa: F401
         Comparison,
+        ChangeRecord,
         ExtractedFact,
         Manufacturer,
         Product,
@@ -31,6 +32,11 @@ async def init_db() -> None:
         ResearchSession,
         SourcePage,
         TrustAssessment,
+        IngestionSource,
+        KnowledgeEntity,
+        KnowledgeRelationship,
+        ParsedContentBlock,
+        RetrievalUnit,
     )
 
     async with engine.begin() as conn:

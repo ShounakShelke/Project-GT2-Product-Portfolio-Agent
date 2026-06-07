@@ -15,6 +15,8 @@ class QueryPlan(BaseModel):
     query: str
     query_type: QueryType
     manufacturers: list[str] = Field(default_factory=list)
+    requestedOems: list[str] = Field(default_factory=list)
+    oemCoverage: list["OemCoverage"] = Field(default_factory=list)
     products: list[str] = Field(default_factory=list)
     filters: list[str] = Field(default_factory=list)
     workflow_steps: list[str] = Field(default_factory=list)
@@ -68,6 +70,17 @@ class ExtractedProduct(BaseModel):
     extraction_confidence: int = Field(default=80, ge=0, le=100)
 
 
+class OemCoverage(BaseModel):
+    oem: str
+    requested: bool = True
+    configured: bool = True
+    evidenceStatus: str
+    productsEvaluated: list[str] = Field(default_factory=list)
+    sourcesFound: int = 0
+    procurementUse: str
+    notes: str = ""
+
+
 class TrustData(BaseModel):
     score: int = Field(ge=0, le=100)
     evidenceCount: int
@@ -92,6 +105,7 @@ class AgentReport(BaseModel):
     recommendation: str
     sources: list[SourceRef]
     trust: TrustData
+    oemCoverage: list[OemCoverage] = Field(default_factory=list)
     researchId: str = Field(default_factory=lambda: str(uuid4()))
 
 

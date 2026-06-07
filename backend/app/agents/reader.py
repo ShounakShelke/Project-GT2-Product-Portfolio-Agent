@@ -31,7 +31,12 @@ class WebReader:
         return RawDocument(
             source_url=source.source_url,
             raw_text=text,
-            metadata={"title": source.title, "raw_path": str(path), "manufacturer": source.manufacturer},
+            metadata={
+                "title": source.title,
+                "raw_path": str(path),
+                "manufacturer": source.manufacturer,
+                "source_type": source.source_type.value,
+            },
         )
 
     def _html_to_text(self, html: str) -> str:

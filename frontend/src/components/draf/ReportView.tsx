@@ -13,6 +13,17 @@ export interface SourceRef {
   evidenceCount: number;
 }
 
+export interface OemCoverage {
+  oem: string;
+  requested: boolean;
+  configured: boolean;
+  evidenceStatus: string;
+  productsEvaluated: string[];
+  sourcesFound: number;
+  procurementUse: string;
+  notes?: string;
+}
+
 export interface AgentReport {
   query: string;
   answer: string;
@@ -25,6 +36,7 @@ export interface AgentReport {
   recommendation: string;
   sources: SourceRef[];
   trust: TrustData;
+  oemCoverage?: OemCoverage[];
 }
 
 function domainFor(url: string) {

@@ -1,0 +1,11 @@
+/app/
+*.db
+backend/*.db
+backend/*.egg-info/
+backend/.pytest_cache/
+backend/.coverage
+backend/htmlcov/
+frontend/dist/
+frontend/.nitro/
+frontend/.output/
+frontend/node_modules/

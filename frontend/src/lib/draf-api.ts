@@ -1,17 +1,17 @@
-import type { AgentReport } from "@/components/mac/ReportView";
-import type { LogLine } from "@/components/mac/AgentTerminal";
+import type { AgentReport } from "@/components/draf/ReportView";
+import type { LogLine } from "@/components/draf/AgentTerminal";
 
-export type MacStreamEvent =
+export type DrafStreamEvent =
   | { type: "log"; payload: LogLine }
   | { type: "step"; payload: { activeStep: number } }
   | { type: "report"; payload: AgentReport }
   | { type: "error"; payload: { message: string } };
 
-const API_BASE = import.meta.env.VITE_MAC_API_URL ?? "http://127.0.0.1:8000";
+const API_BASE = import.meta.env.VITE_DRAF_API_URL ?? "http://127.0.0.1:8000";
 
 export async function streamResearchQuery(
   query: string,
-  onEvent: (event: MacStreamEvent) => void,
+  onEvent: (event: DrafStreamEvent) => void,
 ): Promise<void> {
   const response = await fetch(`${API_BASE}/query/stream`, {
     method: "POST",
@@ -35,11 +35,11 @@ export async function streamResearchQuery(
     buffer = lines.pop() ?? "";
     for (const line of lines) {
       if (!line.trim()) continue;
-      onEvent(JSON.parse(line) as MacStreamEvent);
+      onEvent(JSON.parse(line) as DrafStreamEvent);
     }
   }
 
   if (buffer.trim()) {
-    onEvent(JSON.parse(buffer) as MacStreamEvent);
+    onEvent(JSON.parse(buffer) as DrafStreamEvent);
   }
 }

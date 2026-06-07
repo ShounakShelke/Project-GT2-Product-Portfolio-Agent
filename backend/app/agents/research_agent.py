@@ -12,9 +12,12 @@ from app.agents.query_router import QueryRouter
 from app.agents.reader import PDFReader, WebReader
 from app.agents.report_agent import ReportAgent
 from app.agents.validation import FactValidator
+from app.ingestion.framework import IngestionFramework
 from app.repositories.knowledge_repository import KnowledgeRepository
+from app.retrieval.hybrid_retrieval import HybridRetrievalService
 from app.schemas.enums import SourceType
 from app.schemas.research import AgentReport, QueryRequest
+from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.storage_service import StorageService
 from app.services.trust_engine import TrustEngine
 from app.vector.vector_service import VectorService
@@ -33,6 +36,9 @@ class ResearchAgent:
         self.reporter = ReportAgent()
         self.storage = StorageService()
         self.vector = VectorService()
+        self.ingestion = IngestionFramework()
+        self.graph = KnowledgeGraphService()
+        self.retrieval = HybridRetrievalService(self.vector, self.graph)
         self.repository = KnowledgeRepository(session) if session else None
 
     async def run(self, request: QueryRequest) -> AgentReport:
@@ -103,6 +109,9 @@ class ResearchAgent:
                 pdf_count = 0
             documents.append(await reader.read(source))
             yield log(f"Read {source.source_type.value}: {source.title}", "ok")
+        ingestion_records = self.ingestion.from_documents(documents)
+        if ingestion_records:
+            yield log(f"Normalized {len(ingestion_records)} ingestion record(s) with source provenance", "ok")
         self.storage.store_documents(documents)
         if not sources:
             yield log("No brochures or PDFs to read for this question", "warn")
@@ -123,14 +132,33 @@ class ResearchAgent:
         yield log("Cross-validating information...")
         products = self.validator.validate(products)
         yield log("Validated extracted facts with source evidence", "ok")
+        plan.oemCoverage = self.discovery.coverage(plan, products, sources)
+        if plan.oemCoverage:
+            uncovered = [row for row in plan.oemCoverage if row.configured and not row.productsEvaluated]
+            yield log(
+                f"OEM coverage checked: {len(plan.oemCoverage) - len(uncovered)} verified, {len(uncovered)} not ingested",
+                "warn" if uncovered else "ok",
+            )
         yield {"type": "step", "payload": {"activeStep": 8}}
         await pause()
 
+        yield log("Updating knowledge graph...")
+        entities, relationships = self.graph.build(products)
+        yield log(f"Knowledge graph updated: {len(entities)} entities, {len(relationships)} relationships", "ok")
+        yield {"type": "step", "payload": {"activeStep": 9}}
+        await pause()
+
+        yield log("Assembling hybrid retrieval context...")
+        retrieval_hits = await self.retrieval.retrieve(plan.query, products)
+        yield log(f"Hybrid retrieval assembled {len(retrieval_hits)} context hit(s)", "ok")
+        yield {"type": "step", "payload": {"activeStep": 10}}
+        await pause()
+
         yield log("Generating answer...")
-        trust = self.trust.assess(products, official_source_count=len(sources))
+        trust = self.trust.assess(products, official_source_count=len(sources), oem_coverage=plan.oemCoverage)
         report = self.reporter.generate(plan, products, trust)
         yield log("Answer generated with citations", "ok")
-        yield {"type": "step", "payload": {"activeStep": 9}}
+        yield {"type": "step", "payload": {"activeStep": 11}}
         await pause()
 
         yield log("Calculating trust score...")
@@ -139,7 +167,7 @@ class ResearchAgent:
         if self.repository:
             await self.repository.save_research(report, products, sources)
         yield log("Research complete.", "ok")
-        yield {"type": "step", "payload": {"activeStep": 10}}
+        yield {"type": "step", "payload": {"activeStep": 12}}
         await pause()
         yield {"type": "report", "payload": report.model_dump(mode="json")}
 

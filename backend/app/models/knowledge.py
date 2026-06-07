@@ -109,3 +109,77 @@ class TrustAssessment(Base):
     cross_verification: Mapped[str] = mapped_column(String(64))
     level: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class IngestionSource(Base):
+    __tablename__ = "ingestion_sources"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    oem: Mapped[str] = mapped_column(String(255), index=True)
+    source_url: Mapped[str] = mapped_column(Text)
+    source_type: Mapped[str] = mapped_column(String(64))
+    title: Mapped[str] = mapped_column(String(500), default="")
+    raw_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    content_hash: Mapped[str] = mapped_column(String(128), default="")
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    discovered_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class ParsedContentBlock(Base):
+    __tablename__ = "parsed_content_blocks"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    source_id: Mapped[str | None] = mapped_column(ForeignKey("ingestion_sources.id"), nullable=True)
+    source_url: Mapped[str] = mapped_column(Text)
+    page_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    block_type: Mapped[str] = mapped_column(String(64), default="text")
+    text: Mapped[str] = mapped_column(Text)
+    table_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class RetrievalUnit(Base):
+    __tablename__ = "retrieval_units"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    source_url: Mapped[str] = mapped_column(Text)
+    oem: Mapped[str] = mapped_column(String(255), index=True)
+    entity_name: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    retrieval_text: Mapped[str] = mapped_column(Text)
+    sparse_terms: Mapped[str] = mapped_column(Text, default="")
+    embedding_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class ChangeRecord(Base):
+    __tablename__ = "change_records"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    source_url: Mapped[str] = mapped_column(Text, index=True)
+    previous_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    current_hash: Mapped[str] = mapped_column(String(128))
+    change_type: Mapped[str] = mapped_column(String(64), index=True)
+    detected_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class KnowledgeEntity(Base):
+    __tablename__ = "knowledge_entities"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    entity_type: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(255), index=True)
+    canonical_key: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class KnowledgeRelationship(Base):
+    __tablename__ = "knowledge_relationships"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    subject_key: Mapped[str] = mapped_column(String(255), index=True)
+    relationship: Mapped[str] = mapped_column(String(64), index=True)
+    object_key: Mapped[str] = mapped_column(String(255), index=True)
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    confidence: Mapped[int] = mapped_column(Integer, default=80)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

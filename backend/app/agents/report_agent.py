@@ -1,7 +1,7 @@
 from collections import Counter
 
 from app.schemas.enums import QueryType, VerificationStatus
-from app.schemas.research import AgentReport, ExtractedProduct, QueryPlan, SourceRef, TrustData
+from app.schemas.research import AgentReport, ExtractedProduct, OemCoverage, QueryPlan, SourceRef, TrustData
 from app.services.catalog import source_for
 
 
@@ -9,12 +9,11 @@ MISSING = "That information was not found in the verified sources reviewed."
 MIN_ANSWER_CHARS = 200
 MAX_ANSWER_BLOCKS = 5
 MINIMUM_ANSWER_CONTEXT = (
-    "The answer is limited to the current MAC26i verified evidence set for Volvo Trucks, "
-    "Scania, and Tata Motors Commercial Vehicles, so unsupported details are intentionally "
-    "left out instead of guessed."
+    "The answer is limited to the current DRAF verified evidence set, so unsupported details "
+    "are intentionally left out instead of guessed."
 )
 
-MASTER_RAG_SYSTEM_PROMPT = """You are MAC26i, an AI-powered Product Intelligence Deep Research Agent specializing in Commercial Vehicles, Electric Trucks, Fleet Operations, Product Intelligence, Competitive Analysis, and OEM Research.
+MASTER_RAG_SYSTEM_PROMPT = """You are DRAF, an AI-powered Product Intelligence Deep Research Agent specializing in Commercial Vehicles, Electric Trucks, Fleet Operations, Product Intelligence, Competitive Analysis, and OEM Research.
 
 <Core Directives>
 1. Answer like an expert analyst speaking to a human, not like a database, spreadsheet, or report generator.
@@ -90,10 +89,13 @@ class ReportAgent:
             recommendation=self._recommendation(plan, answer_products),
             sources=sources,
             trust=trust,
+            oemCoverage=plan.oemCoverage,
         )
 
     def _answer(self, plan: QueryPlan, products: list[ExtractedProduct], trust: TrustData) -> str:
         if not products:
+            if "configured_oem" in plan.filters:
+                return self._not_ingested_answer(plan)
             return MISSING
 
         query = plan.query.lower()
@@ -114,10 +116,12 @@ class ReportAgent:
         if self._asks_executive_summary(query):
             return self._executive_summary_answer(products)
         if self._asks_recommendation(query):
-            return self._recommendation_answer(query, products)
+            return self._recommendation_answer(query, products, plan.oemCoverage)
         if self._asks_strategy(query):
             return self._strategy_answer(products)
         if plan.query_type == QueryType.PRODUCT_COMPARISON and len(products) >= 2:
+            if plan.oemCoverage and len(plan.oemCoverage) > 2 and not plan.products:
+                return self._portfolio_comparison_answer(query, products, plan.oemCoverage)
             return self._comparison_answer(products[:2])
         if plan.query_type in {QueryType.PRODUCT_LIST, QueryType.MANUFACTURER_QUERY}:
             return self._portfolio_answer(products)
@@ -142,6 +146,8 @@ class ReportAgent:
             if candidates:
                 return [max(candidates, key=lambda product: self._max_number(product.attributes["Battery Capacity"].value) or 0)]
         if plan.query_type == QueryType.PRODUCT_COMPARISON and len(products) >= 2:
+            if plan.oemCoverage and len(plan.oemCoverage) > 2 and not plan.products:
+                return products
             return products[:2]
         if plan.query_type in {QueryType.SPECIFICATION_QUERY, QueryType.PRODUCT_DETAIL} and plan.products:
             return products[:1]
@@ -161,7 +167,7 @@ class ReportAgent:
         return self._limit_answer_blocks(clean)
 
     def _ensure_research_insights(self, answer: str) -> str:
-        if "Research Insights" in answer or answer.startswith(MISSING):
+        if "Research Insights" in answer:
             return answer
 
         insight = (
@@ -176,6 +182,16 @@ class ReportAgent:
         else:
             blocks = [insight]
         return "\n\n".join(blocks)
+
+    def _not_ingested_answer(self, plan: QueryPlan) -> str:
+        target = ", ".join(plan.manufacturers) if plan.manufacturers else "that OEM"
+        return (
+            f"DRAF recognizes {target} as part of the configured commercial-vehicle OEM registry, "
+            "but no verified product evidence has been ingested for it yet. That means the platform "
+            "should not produce product claims, specifications, comparisons, or recommendations for this OEM until official webpages, brochures, PDFs, or catalog sources are discovered and processed.\n\n"
+            "Research Insights\n"
+            "The correct next action is to run the ingestion workflow for the OEM, store source provenance, extract structured facts, and then let hybrid retrieval use the new evidence. This keeps DRAF scalable without turning missing ingested data into a false product answer."
+        )
 
     def _ensure_minimum_answer_length(self, answer: str) -> str:
         if len(answer) >= MIN_ANSWER_CHARS:
@@ -232,7 +248,7 @@ class ReportAgent:
         makers = sorted({product.manufacturer for product in products})
         lines = [
             f"The verified product set covers {len(products)} {self._plural(len(products), 'product')} across {', '.join(makers)}. "
-            "This is useful for portfolio screening because it shows which products are actually present in the current verified MAC26i evidence set before any procurement or competitor analysis begins.",
+            "This is useful for portfolio screening because it shows which products are actually present in the current verified DRAF evidence set before any procurement or competitor analysis begins.",
             "",
         ]
         for product in products:
@@ -322,7 +338,15 @@ class ReportAgent:
             "That makes it the strongest battery-capacity candidate among the discovered electric trucks, although final procurement fit should still consider range, payload, charging, and operating weight."
         )
 
-    def _recommendation_answer(self, query: str, products: list[ExtractedProduct]) -> str:
+    def _recommendation_answer(
+        self,
+        query: str,
+        products: list[ExtractedProduct],
+        oem_coverage: list[OemCoverage] | None = None,
+    ) -> str:
+        if oem_coverage and len(oem_coverage) >= 2:
+            return self._coverage_recommendation_answer(query, products, oem_coverage)
+
         multi_part = self._recommendation_categories(query)
         if len(multi_part) >= 2:
             return self._multi_part_recommendation_answer(query, products, multi_part)
@@ -362,6 +386,68 @@ class ReportAgent:
                 ),
             ]
         )
+
+    def _coverage_recommendation_answer(
+        self,
+        query: str,
+        products: list[ExtractedProduct],
+        oem_coverage: list[OemCoverage],
+    ) -> str:
+        best = max(products, key=lambda p: self._recommendation_score(query, p))
+        missing = self._missing_oem_names(oem_coverage)
+        duty = "regional freight" if "regional" in query else "the requested fleet operation"
+        if missing:
+            caveat = (
+                f"Among currently verified ingested evidence, {best.product_name} is the strongest recommendation for {duty}. "
+                f"However, the full requested-OEM recommendation is only partially trusted because {', '.join(missing)} have not been ingested."
+            )
+        else:
+            caveat = (
+                f"Among currently verified ingested evidence, {best.product_name} is the strongest recommendation for {duty}. "
+                "All requested OEMs have usable evidence in the current DRAF knowledge base, so the recommendation can compare the available products directly."
+            )
+
+        return "\n\n".join(
+            [
+                caveat,
+                self._coverage_table(oem_coverage),
+                (
+                    f"{best.product_name} leads the verified shortlist because its current evidence connects product capability to fleet use: use cases are {self._value(best, 'Use Cases')}, "
+                    f"range is {self._value(best, 'Range')}, battery information is {self._value(best, 'Battery Capacity')}, and charging information is {self._value(best, 'Charging')}. "
+                    "Those facts matter because procurement should validate route length, loading pattern, charger access, service coverage, and total operating cost before a platform is selected."
+                ),
+                (
+                    "The missing OEMs are decision blockers, not losing competitors. They should enter the procurement comparison only after DRAF ingests official product pages, brochures, PDFs, or specification sheets and extracts verified product evidence for them."
+                ),
+            ]
+        )
+
+    def _portfolio_comparison_answer(
+        self,
+        query: str,
+        products: list[ExtractedProduct],
+        oem_coverage: list[OemCoverage],
+    ) -> str:
+        makers: dict[str, list[ExtractedProduct]] = {}
+        for product in products:
+            makers.setdefault(product.manufacturer, []).append(product)
+        missing = self._missing_oem_names(oem_coverage)
+        caveat = (
+            f"The current comparison can evaluate {', '.join(self._display_oem(maker) for maker in makers)} from verified ingested evidence."
+            if not missing
+            else (
+                f"The current comparison can evaluate {', '.join(self._display_oem(maker) for maker in makers)} from verified ingested evidence, "
+                f"but it is incomplete because {', '.join(missing)} have not been ingested."
+            )
+        )
+        lines = [caveat, "", "| OEM | Verified Portfolio Signal | Operational Reading |", "|---|---|---|"]
+        for maker, maker_products in makers.items():
+            electric = [product.product_name for product in maker_products if "electric" in self._value(product, "Powertrain").lower()]
+            best = max(maker_products, key=lambda product: self._recommendation_score(query, product))
+            lines.append(
+                f"| {self._display_oem(maker)} | {', '.join(electric or [product.product_name for product in maker_products])} | Strongest current fit: {best.product_name}; use cases: {self._value(best, 'Use Cases')} |"
+            )
+        return "\n".join(lines) + "\n\n" + self._coverage_table(oem_coverage)
 
     def _multi_part_recommendation_answer(
         self,
@@ -503,7 +589,7 @@ class ReportAgent:
             if missing:
                 lines.append(
                     f"For {product.product_name}, the verified sources reviewed did not contain accepted evidence for {', '.join(missing)}. "
-                    "This does not mean the vehicle lacks those capabilities; it means MAC26i should not use them for procurement reasoning until they are confirmed from an official source."
+                    "This does not mean the vehicle lacks those capabilities; it means DRAF should not use them for procurement reasoning until they are confirmed from an official source."
                 )
             else:
                 lines.append(
@@ -528,7 +614,7 @@ class ReportAgent:
         missing = self._missing_count(best)
         return "\n".join(
             [
-                f"{best.product_name} has the most complete verified specification profile in the current MAC26i evidence set.",
+                f"{best.product_name} has the most complete verified specification profile in the current DRAF evidence set.",
                 f"It has {verified} accepted specification field(s) and {missing} missing or rejected field(s). That matters because completeness reduces the chance of procurement decisions being distorted by hidden data gaps.",
                 "Operationally, a more complete profile makes it easier to compare route suitability, charging requirements, payload assumptions, and fleet deployment risk.",
             ]
@@ -559,7 +645,7 @@ class ReportAgent:
         makers = sorted({product.manufacturer for product in products})
         return "\n\n".join(
             [
-                f"The current MAC26i evidence set covers {', '.join(makers)} and includes {', '.join(product.product_name for product in products)}.",
+                f"The current DRAF evidence set covers {', '.join(makers)} and includes {', '.join(product.product_name for product in products)}.",
                 f"The electric portion of the set is {', '.join(electric) if electric else MISSING}. This matters because electrified products are where route planning, charging infrastructure, payload sensitivity, and total-cost assumptions become most important.",
                 "The practical takeaway is to compare products by operational fit rather than headline specifications alone: route length, charging window, payload, service coverage, and configuration certainty decide whether a truck works in the real fleet.",
             ]
@@ -604,7 +690,7 @@ class ReportAgent:
     def _recommendation(self, plan: QueryPlan, products: list[ExtractedProduct]) -> str:
         if not products:
             return MISSING
-        return self._recommendation_answer(plan.query.lower(), products)
+        return self._recommendation_answer(plan.query.lower(), products, plan.oemCoverage)
 
     def _sources_for(self, products: list[ExtractedProduct]) -> list[SourceRef]:
         counts: Counter[str] = Counter()
@@ -673,6 +759,35 @@ class ReportAgent:
 
     def _missing_count(self, product: ExtractedProduct) -> int:
         return sum(1 for fact in product.attributes.values() if fact.value == "REJECT")
+
+    def _coverage_table(self, coverage: list[OemCoverage]) -> str:
+        lines = [
+            "| OEM | Evidence Status | Products Evaluated | Procurement Use |",
+            "|---|---|---|---|",
+        ]
+        for row in coverage:
+            products = ", ".join(row.productsEvaluated) if row.productsEvaluated else "None"
+            lines.append(
+                f"| {self._display_oem(row.oem)} | {row.evidenceStatus} | {products} | {row.procurementUse} |"
+            )
+        return "\n".join(lines)
+
+    def _missing_oem_names(self, coverage: list[OemCoverage]) -> list[str]:
+        return [
+            self._display_oem(row.oem)
+            for row in coverage
+            if row.requested and row.configured and not row.productsEvaluated
+        ]
+
+    def _display_oem(self, oem: str) -> str:
+        overrides = {
+            "Volvo Trucks": "Volvo",
+            "Scania": "Scania",
+            "Tata Motors Commercial Vehicles": "Tata",
+            "ASHOK LEYLAND LIMITED": "Ashok Leyland",
+            "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD": "Daimler India",
+        }
+        return overrides.get(oem, oem.title() if oem.isupper() else oem)
 
     def _max_number(self, value: str) -> float | None:
         numbers: list[float] = []

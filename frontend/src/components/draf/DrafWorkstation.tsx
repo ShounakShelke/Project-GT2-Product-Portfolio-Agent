@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Search } from "lucide-react";
-import { PitBox, SystemLogTerminal, type LogLine } from "./AgentTerminal";
-import { MacCrestLogo } from "./MacCrestLogo";
+import { DrafOpsConsole, SystemLogTerminal, type LogLine } from "./AgentTerminal";
+import { DrafCrestLogo } from "./DrafCrestLogo";
 import { ReportView, type AgentReport } from "./ReportView";
-import { streamResearchQuery } from "@/lib/mac-api";
+import { streamResearchQuery } from "@/lib/draf-api";
 
 interface Message {
   id: string;
@@ -64,7 +64,7 @@ function SearchBox({
   );
 }
 
-export function MacWorkstation() {
+export function DrafWorkstation() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [logs, setLogs] = useState<LogLine[]>([]);
@@ -138,10 +138,10 @@ export function MacWorkstation() {
       <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4">
         <div className="mx-auto flex max-w-[1560px] items-center justify-between gap-4 rounded-[24px] border border-white/12 bg-black/82 px-4 py-3 shadow-[0_20px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
           <div className="flex min-w-0 items-center gap-3">
-            <MacCrestLogo className="h-12 w-12 shrink-0" />
+            <DrafCrestLogo className="h-12 w-12 shrink-0" />
             <div className="min-w-0">
-              <div className="truncate text-xl font-semibold leading-tight">Project MAC26i</div>
-              <div className="truncate text-xs font-medium text-white/45">Multi-Agent Cognition</div>
+              <div className="truncate text-xl font-semibold leading-tight">DRAF</div>
+              <div className="truncate text-xs font-medium text-white/45">Deep Research Agent Flow</div>
             </div>
           </div>
 
@@ -165,8 +165,8 @@ export function MacWorkstation() {
               <div className="mx-auto flex h-full max-w-[800px] flex-col items-center justify-center text-center">
                 <p className="max-w-2xl text-xl font-semibold leading-8 text-white md:text-2xl">
                   I am your research agent for OEM portfolios, vehicle specs, brochures,
-                  comparisons, trust-scored answers, and roadmap analysis across Volvo,
-                  Scania, and Tata Motors Commercial Vehicles.
+                  comparisons, trust-scored answers, and product intelligence across the
+                  commercial vehicle ecosystem, with 34 configured OEMs ready for ingestion.
                 </p>
                 <div className="mt-9 w-full">
                   <SearchBox
@@ -197,7 +197,7 @@ export function MacWorkstation() {
                   <div className="flex justify-start">
                     <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.045] px-4 py-2 text-sm text-white/60">
                       <span className="h-2 w-2 animate-pulse rounded-full bg-trust-green" />
-                      MAC26i is researching
+                      DRAF is researching
                       <span className="cursor-blink" />
                     </div>
                   </div>
@@ -225,7 +225,7 @@ export function MacWorkstation() {
         </section>
 
         <aside className="hidden min-h-0 overflow-hidden xl:block">
-          <PitBox
+          <DrafOpsConsole
             currentQuery={currentQuery}
             logs={logs}
             running={running}

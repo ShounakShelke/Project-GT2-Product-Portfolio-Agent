@@ -3,11 +3,14 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+draf_local.db
 mac_local.db
 app/storage/raw/*
 app/storage/extracted/*
 app/storage/logs/*
+app/storage/draf_ingestion/*
 app/storage/oem_rag/*
+app/storage/high_accuracy_rag/*
 !app/storage/raw/.gitkeep
 !app/storage/extracted/.gitkeep
 !app/storage/logs/.gitkeep

@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MacWorkstation } from "@/components/mac/MacWorkstation";
+import { DrafWorkstation } from "@/components/draf/DrafWorkstation";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Project MAC26i (Multi-Agent Cognition)" },
+      { title: "DRAF (Deep Research Agent Flow)" },
       {
         name: "description",
         content:
           "AI research workstation for commercial vehicle product intelligence, source discovery, fact extraction, cross-verification, and trust-scored reports.",
       },
-      { property: "og:title", content: "Project MAC26i (Multi-Agent Cognition)" },
+      { property: "og:title", content: "DRAF (Deep Research Agent Flow)" },
       {
         property: "og:description",
         content: "AI-powered product intelligence research agent for commercial vehicles.",
@@ -29,5 +29,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <MacWorkstation />;
+  return <DrafWorkstation />;
 }

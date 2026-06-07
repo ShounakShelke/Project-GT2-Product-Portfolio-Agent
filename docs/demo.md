@@ -1,105 +1,297 @@
-# Demo Walkthrough
+# DRAF Demo Questions
 
-## One-Click Demo
+Use `run-draf.bat`, then open `http://127.0.0.1:5173`.
 
-Double-click:
-
-```text
-run-mac26i.bat
-```
-
-Open:
-
-```text
-http://127.0.0.1:5173
-```
-
-Backend:
-
-```text
-http://127.0.0.1:8000
-```
-
-## Demo Queries
+## Verified Seed Demo
 
 - Tell me everything about Volvo FM Electric.
-- What are the key specifications of Tata Signa 5530.S?
-- Show all electric trucks offered by Volvo.
-- What products does Scania currently offer?
 - Compare Volvo FM Electric and Scania 45R Electric.
-- Which truck has the highest battery capacity among all discovered electric trucks?
+- What are the key specifications of Tata Signa 5530.S?
 - Recommend an electric truck for urban logistics operations and explain why.
-- Analyze Volvo's electric truck strategy and competitive positioning.
-- What sources were used to generate the Volvo FM Electric report?
-- Why is the Volvo FM Electric report marked as Trusted?
+- Why should I trust this answer?
 
-## Bonus Evaluator Queries
+# DRAF Demo Question Bank
 
-- Compare Tata electric trucks with Volvo electric trucks.
-- Which product has the most complete specification data?
-- Show all products discovered from official OEM sources.
-- What information is currently unavailable from verified sources for Volvo FM Electric?
-- Show supporting evidence for the battery capacity of Scania 45R Electric.
-- Summarize the strengths and weaknesses of Volvo's electric truck portfolio.
-- Compare the sustainability positioning of Volvo and Scania.
-- Generate an executive summary of all discovered electric trucks.
+## ALTIGREEN
 
-## Expected Answer Behavior
+1. Analyze Altigreen's electric commercial vehicle portfolio and explain its positioning in the last-mile mobility market.
 
-The answer body should be clean, data-first, and dynamic.
+2. Which Altigreen vehicle would be most suitable for urban cargo delivery operations and why?
 
-- Simple specification questions may return a short answer of up to 4-5 sentences.
-- Broad product, strategy, recommendation, or comparison questions may return longer outputs.
-- Tables, bullets, paragraphs, and mixed layouts are acceptable.
-- The agent should choose the format that best fits the question.
-- The agent must not repeat the same answer block.
-- The agent must not invent missing values.
+---
 
-Comparison example:
+## ARRIVAL
 
-```markdown
-| Specification | Volvo FM Electric | Scania 45R Electric |
-|---|---|---|
-| Powertrain | Battery electric | Battery electric |
-| Battery Capacity | 360-540 kWh, 4-6 batteries | Up to 560 kWh usable capacity |
-```
+1. Analyze Arrival's commercial EV strategy and how it differs from traditional OEM approaches.
 
-Single-product example:
+2. Compare Arrival's vehicle philosophy with that of Tata Motors Commercial Vehicles.
 
-```markdown
-- Model: Volvo FM Electric
-- OEM: Volvo Trucks
-- Battery Capacity: 360-540 kWh, 4-6 batteries
-- Range: Up to 470 km
-```
+---
 
-Missing-data example:
+## ASHOK LEYLAND LIMITED
 
-```text
-That information was not found in the verified sources reviewed.
-```
+1. What electric commercial vehicles does Ashok Leyland currently offer, and which fleet segments do they target?
 
-## What To Look For
+2. Compare Ashok Leyland's electric vehicle strategy with Tata Motors Commercial Vehicles.
 
-- Pipeline status advances slowly enough to see the backend working.
-- Source console continues across multiple queries.
-- New answers scroll into view automatically.
-- Comparison answers render as tables.
-- Sources are clickable.
-- Trustability shows score, evidence count, official sources, missing information, conflicts, status, and badge.
-- Out-of-scope questions do not return fake Tata/Volvo/Scania answers.
+---
 
-## Judge Checklist
+## ASHWA MOBILITY
 
-- Official sources only.
-- Dynamic answer length based on query complexity.
-- Short factual answers stay concise.
-- Complex answers can be long and structured.
-- No robotic answer-body meta-commentary.
-- No repeated duplicate blocks.
-- No long unavailable explanations unless the user explicitly asks why data is missing.
-- Missing values use `That information was not found in the verified sources reviewed.`
-- Comparisons are tables.
-- Frontend uses backend-generated reports.
-- Backend can run without OpenAI.
-- High-accuracy RAG pipeline exists for PDF-first ingestion and hybrid retrieval.
+1. Analyze Ashwa Mobility's product portfolio and identify its primary market focus.
+
+2. Which Ashwa Mobility vehicle is best suited for intra-city logistics operations?
+
+---
+
+## ATUL AUTO
+
+1. What electric mobility solutions does Atul Auto currently offer?
+
+2. Analyze Atul Auto's role in urban and last-mile commercial transportation.
+
+---
+
+## BLUE ENERGY MOTORS
+
+1. Analyze Blue Energy Motors' approach to sustainable commercial transportation.
+
+2. Compare Blue Energy Motors' offerings with traditional diesel truck platforms.
+
+---
+
+## DAF TRUCKS
+
+1. Analyze DAF Trucks' electrification strategy and commercial vehicle roadmap.
+
+2. Compare DAF's electric truck portfolio with Volvo Trucks.
+
+---
+
+## DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD
+
+1. What products does Daimler India Commercial Vehicles currently offer?
+
+2. Compare Daimler India's commercial vehicle strategy with Tata Motors CV.
+
+---
+
+## EINRIDE
+
+1. Analyze Einride's autonomous and electric freight transport strategy.
+
+2. How does Einride's business model differ from conventional truck OEMs?
+
+---
+
+## EKA MOBILITY
+
+1. Analyze EKA Mobility's commercial EV portfolio and target markets.
+
+2. Compare EKA Mobility's product strategy with Ashok Leyland's electric initiatives.
+
+---
+
+## EULER MOTORS PVT LTD
+
+1. What products does Euler Motors currently offer for cargo transportation?
+
+2. Which Euler Motors vehicle is most suitable for urban delivery fleets?
+
+---
+
+## FORCE MOTORS LIMITED
+
+1. Analyze Force Motors' commercial vehicle portfolio and electrification plans.
+
+2. Compare Force Motors' offerings with SML Isuzu.
+
+---
+
+## GREENPOWER MOTOR
+
+1. Analyze GreenPower Motor's electric vehicle portfolio.
+
+2. Which GreenPower vehicles are best suited for fleet electrification projects?
+
+---
+
+## ISUZU INDIA
+
+1. What commercial vehicles does Isuzu India currently offer?
+
+2. Compare Isuzu India's product lineup with Force Motors.
+
+---
+
+## JBM AUTO LIMITED
+
+1. Analyze JBM Auto's electric mobility strategy.
+
+2. How is JBM Auto positioned within India's electric bus and commercial vehicle market?
+
+---
+
+## KINETIC GREEN
+
+1. Analyze Kinetic Green's electric mobility offerings.
+
+2. Which Kinetic Green products are most relevant for last-mile logistics operations?
+
+---
+
+## LION ELECTRIC
+
+1. Analyze Lion Electric's strategy in the commercial EV market.
+
+2. Compare Lion Electric's product portfolio with GreenPower Motor.
+
+---
+
+## MONTRA ELECTRIC
+
+1. What electric commercial vehicles are offered by Montra Electric?
+
+2. Analyze Montra Electric's role in fleet electrification.
+
+---
+
+## NIKOLA
+
+1. Analyze Nikola's hydrogen and battery-electric truck strategy.
+
+2. Compare Nikola's approach with Volvo Trucks' electrification roadmap.
+
+---
+
+## OLECTRA GREENTECH LIMITED
+
+1. Analyze Olectra Greentech's commercial EV portfolio.
+
+2. How does Olectra position itself in the public transportation market?
+
+---
+
+## OMEGA SEIKI MOBILITY
+
+1. Analyze Omega Seiki Mobility's electric cargo vehicle portfolio.
+
+2. Which Omega Seiki vehicle would best fit an urban delivery operation?
+
+---
+
+## PIAGGIO VEHICLES INDIA
+
+1. Analyze Piaggio's electric commercial vehicle strategy.
+
+2. Compare Piaggio's EV offerings with Kinetic Green.
+
+---
+
+## PROTERRA
+
+1. Analyze Proterra's contribution to electric commercial transportation.
+
+2. Compare Proterra's technology approach with Lion Electric.
+
+---
+
+## SCANIA INDIA
+
+1. Analyze Scania India's electric truck strategy and current product offerings.
+
+2. Compare Scania's electric vehicle portfolio with Volvo Trucks.
+
+---
+
+## SML ISUZU LIMITED
+
+1. What products does SML Isuzu currently offer?
+
+2. Compare SML Isuzu's commercial vehicle portfolio with Force Motors.
+
+---
+
+## STROM MOTORS
+
+1. Analyze Strom Motors' mobility strategy and target customer segments.
+
+2. How could Strom Motors contribute to urban transportation electrification?
+
+---
+
+## SWITCH MOBILITY LIMITED
+
+1. Analyze Switch Mobility's electric vehicle strategy.
+
+2. Compare Switch Mobility's approach with JBM Auto.
+
+---
+
+## TATA MOTORS LIMITED CV
+
+1. Analyze Tata Motors Commercial Vehicles' electrification strategy across last-mile, urban, and regional transport segments.
+
+2. Compare Tata Ace EV, Tata Ultra E.12, and Tata Prima E.55S for different logistics use cases.
+
+---
+
+## VAYVE MOBILITY
+
+1. Analyze Vayve Mobility's product strategy and market positioning.
+
+2. How does Vayve Mobility differentiate itself within the EV ecosystem?
+
+---
+
+## VE COMMERCIAL VEHICLES LIMITED
+
+1. Analyze VE Commercial Vehicles' commercial vehicle portfolio.
+
+2. Compare VE Commercial Vehicles' strategy with Daimler India Commercial Vehicles.
+
+---
+
+## VOLTA TRUCKS
+
+1. Analyze Volta Trucks' urban freight electrification strategy.
+
+2. Compare Volta Trucks' design philosophy with Volvo Trucks.
+
+---
+
+## VOLVO BUSES INDIA
+
+1. Analyze Volvo Buses India's electric mobility strategy.
+
+2. Compare Volvo's bus electrification efforts with its truck electrification efforts.
+
+---
+
+## WARDWIZARD INNOVATIONS
+
+1. Analyze Wardwizard Innovations' role in India's EV ecosystem.
+
+2. Which Wardwizard products are most relevant to commercial mobility applications?
+
+---
+
+## XOS TRUCKS
+
+1. Analyze Xos Trucks' commercial EV strategy and target market.
+
+2. Compare Xos Trucks' approach with Nikola's battery-electric vehicle strategy.
+
+---
+
+# Global Evaluator Questions
+
+1. Compare the electric vehicle portfolios of Volvo, Scania, and Tata Motors Commercial Vehicles and recommend the best OEM for regional freight transport.
+
+2. A logistics company plans to electrify its fleet over the next five years. Recommend the best vehicles for last-mile delivery, urban logistics, and regional freight transport using only verified OEM information.
+
+3. Analyze how commercial vehicle OEMs are approaching electrification differently and identify the most scalable strategies for long-term fleet adoption.
+
+4. Which OEM currently appears best positioned for commercial EV adoption in India, and why?
+
+5. Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and Daimler India commercial vehicle platforms.

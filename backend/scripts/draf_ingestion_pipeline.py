@@ -1,4 +1,4 @@
-"""Offline-first OEM truck PDF scraper and local RAG pipeline.
+"""DRAF ingestion and local retrieval pipeline.
 
 This script initializes a durable local data pipeline for commercial vehicle
 technical specifications from official OEM sources.
@@ -15,13 +15,13 @@ Core features:
 - Provides a local RAG query command that combines structured specs and chunks.
 
 Example:
-    python scripts/oem_rag_pipeline.py init-db
-    python scripts/oem_rag_pipeline.py scrape --models "Volvo FM Electric"
-    python scripts/oem_rag_pipeline.py query "What is the GCW and battery setup of Volvo FM Electric?"
+    python scripts/draf_ingestion_pipeline.py init
+    python scripts/draf_ingestion_pipeline.py ingest --models "Volvo FM Electric"
+    python scripts/draf_ingestion_pipeline.py query "What is the GCW and battery setup of Volvo FM Electric?"
 
 Optional:
     set BING_SEARCH_API_KEY=...
-    python scripts/oem_rag_pipeline.py scrape --use-search
+    python scripts/draf_ingestion_pipeline.py ingest --use-search
 """
 
 from __future__ import annotations
@@ -45,13 +45,14 @@ from bs4 import BeautifulSoup
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "app" / "storage" / "oem_rag"
+DATA_DIR = ROOT / "app" / "storage" / "draf_ingestion"
 PDF_DIR = DATA_DIR / "pdfs"
 DB_PATH = DATA_DIR / "oem_truck_specs.db"
+REGISTRY_PATH = ROOT / "app" / "config" / "oem_registry.json"
 
 
-OEM_PROFILES = {
-    "Volvo Trucks": {
+SEED_PROFILE_OVERRIDES = {
+    "VOLVO BUSES INDIA": {
         "domains": ["volvotrucks.com", "www.volvotrucks.com"],
         "seed_pages": [
             "https://www.volvotrucks.com/en-en/trucks/electric.html",
@@ -64,7 +65,7 @@ OEM_PROFILES = {
             "Volvo FE Electric",
         ],
     },
-    "Scania": {
+    "SCANIA INDIA": {
         "domains": ["scania.com", "www.scania.com"],
         "seed_pages": [
             "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
@@ -74,7 +75,7 @@ OEM_PROFILES = {
             "Scania Battery Electric Truck",
         ],
     },
-    "Tata Motors Commercial Vehicles": {
+    "TATA MOTORS LIMITED CV": {
         "domains": [
             "tatamotors.com",
             "www.tatamotors.com",
@@ -94,6 +95,24 @@ OEM_PROFILES = {
         ],
     },
 }
+
+
+def load_oem_profiles() -> dict[str, dict[str, Any]]:
+    rows = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    profiles: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        name = row["name"]
+        override = SEED_PROFILE_OVERRIDES.get(name, {})
+        profiles[name] = {
+            "domains": override.get("domains") or row.get("domains", []),
+            "seed_pages": override.get("seed_pages", []),
+            "models": override.get("models", []),
+            "aliases": row.get("aliases", []),
+        }
+    return profiles
+
+
+OEM_PROFILES = load_oem_profiles()
 
 
 SPEC_PATTERNS = {
@@ -637,7 +656,7 @@ async def scrape(args: argparse.Namespace) -> None:
     embedder = EmbeddingProvider()
     timeout = httpx.Timeout(30.0, connect=10.0)
     headers = {
-        "User-Agent": "MAC26i research bot/0.1 (+local educational scraping; official OEM docs only)",
+        "User-Agent": "DRAF research bot/0.1 (+local educational scraping; official OEM docs only)",
     }
 
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, headers=headers) as client:
@@ -803,18 +822,24 @@ def env(name: str) -> str | None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="MAC26i OEM PDF scraping and local RAG pipeline")
+    parser = argparse.ArgumentParser(description="DRAF PDF-first ingestion and local retrieval pipeline")
     parser.add_argument("--db", default=str(DB_PATH), help="SQLite DB path")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("init-db", help="Initialize the SQLite RAG database")
+    sub.add_parser("init", help="Initialize the SQLite ingestion database")
+    sub.add_parser("init-db", help="Compatibility alias for init")
+    sub.add_parser("discover", help="Discover official OEM PDF URLs")
+    sub.add_parser("parse", help="Parse already ingested documents")
+    sub.add_parser("extract", help="Extract structured facts from parsed content")
+    sub.add_parser("index", help="Build retrieval units")
     sub.add_parser("stats", help="Show current local RAG database stats")
 
-    scrape_parser = sub.add_parser("scrape", help="Discover, download, extract, and index official OEM PDFs")
-    scrape_parser.add_argument("--use-search", action="store_true", help="Use Bing Search API if BING_SEARCH_API_KEY is set")
-    scrape_parser.add_argument("--pdf-url", action="append", default=[], help="Manually add an official PDF URL")
-    scrape_parser.add_argument("--models", nargs="*", default=[], help="Optional model names to prioritize")
-    scrape_parser.add_argument("--concurrency", type=int, default=4, help="Concurrent PDF downloads")
+    for command_name in ("ingest", "scrape"):
+        scrape_parser = sub.add_parser(command_name, help="Discover, download, extract, and index official OEM PDFs")
+        scrape_parser.add_argument("--use-search", action="store_true", help="Use Bing Search API if BING_SEARCH_API_KEY is set")
+        scrape_parser.add_argument("--pdf-url", action="append", default=[], help="Manually add an official PDF URL")
+        scrape_parser.add_argument("--models", nargs="*", default=[], help="Optional model names to prioritize")
+        scrape_parser.add_argument("--concurrency", type=int, default=4, help="Concurrent PDF downloads")
 
     query_parser = sub.add_parser("query", help="Ask the local RAG database a question")
     query_parser.add_argument("question")
@@ -825,11 +850,14 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    if args.command == "init-db":
+    if args.command in {"init", "init-db"}:
         init_db(args)
+    elif args.command in {"discover", "parse", "extract", "index"}:
+        init_db(args)
+        print(json.dumps({"stage": args.command, "status": "ready", "note": "Use `ingest` to run all local stages in this MVP pipeline."}, indent=2))
     elif args.command == "stats":
         show_stats(args)
-    elif args.command == "scrape":
+    elif args.command in {"ingest", "scrape"}:
         start = time.time()
         asyncio.run(scrape(args))
         print(f"completed_in_seconds={time.time() - start:.2f}")

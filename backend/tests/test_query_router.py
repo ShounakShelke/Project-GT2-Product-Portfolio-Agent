@@ -12,3 +12,28 @@ def test_router_classifies_required_queries() -> None:
     assert router.classify("What is the battery capacity of Volvo FM Electric?").query_type == QueryType.SPECIFICATION_QUERY
     assert router.classify("Give me a complete product profile of Scania 45R Electric.").products == ["Scania 45R Electric"]
     assert "out_of_scope" in router.classify("describe tata nano").filters
+
+
+def test_procurement_query_routes_before_manufacturer_fallback() -> None:
+    router = QueryRouter()
+    plan = router.classify(
+        "Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and Daimler India commercial vehicle platforms."
+    )
+    assert plan.query_type == QueryType.RESEARCH_QUERY
+    assert "procurement_recommendation" in plan.filters
+    assert "fleet_planning" in plan.filters
+    assert "procurement_analysis" in plan.filters
+    assert plan.requestedOems == [
+        "Volvo Trucks",
+        "Scania",
+        "Tata Motors Commercial Vehicles",
+        "ASHOK LEYLAND LIMITED",
+        "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD",
+    ]
+
+
+def test_explicit_product_comparison_stays_product_comparison() -> None:
+    router = QueryRouter()
+    plan = router.classify("Compare Volvo FM Electric and Scania 45R Electric")
+    assert plan.query_type == QueryType.PRODUCT_COMPARISON
+    assert plan.products == ["Volvo FM Electric", "Scania 45R Electric"]

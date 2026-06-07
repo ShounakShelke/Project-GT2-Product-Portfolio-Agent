@@ -17,6 +17,8 @@ export const AGENT_WORKFLOW = [
   { agent: "PDF Reader", phase: "Reading", task: "Reading brochures/PDFs" },
   { agent: "Extraction Agent", phase: "Extraction", task: "Extracting facts" },
   { agent: "Validation Agent", phase: "Validation", task: "Cross-validating evidence" },
+  { agent: "Knowledge Agent", phase: "Knowledge", task: "Updating knowledge graph" },
+  { agent: "Retrieval Agent", phase: "Retrieval", task: "Assembling hybrid context" },
   { agent: "Report Agent", phase: "Generation", task: "Generating answer" },
   { agent: "Trust Engine", phase: "Trust", task: "Calculating trust score" },
   { agent: "Research Agent", phase: "Complete", task: "Research complete" },
@@ -62,7 +64,7 @@ export function SystemLogTerminal({ logs, running }: { logs: LogLine[]; running:
           <span className="h-2 w-2 rounded-full bg-trust-orange/80" />
           <span className="h-2 w-2 rounded-full bg-trust-green/80" />
         </div>
-        <span className="text-[10px] uppercase text-light-grey/62">mac26i-system.log</span>
+        <span className="text-[10px] uppercase text-light-grey/62">draf-system.log</span>
         <span className={`text-[10px] ${running ? "text-trust-green" : "text-light-grey/40"}`}>
           {running ? "LIVE" : "IDLE"}
         </span>
@@ -72,7 +74,7 @@ export function SystemLogTerminal({ logs, running }: { logs: LogLine[]; running:
         {logs.length === 0 && (
           <div className="text-light-grey/30">
             <div>[--:--:--]</div>
-            <div>MAC26i system waiting for query...</div>
+            <div>DRAF system waiting for query...</div>
           </div>
         )}
         {logs.map((line, index) => {
@@ -109,7 +111,7 @@ function Metric({ label, value, tone }: { label: string; value: string | number;
   );
 }
 
-export function PitBox({
+export function DrafOpsConsole({
   currentQuery,
   logs,
   running,
@@ -134,7 +136,7 @@ export function PitBox({
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/10 bg-black font-mono shadow-[0_18px_56px_rgba(0,0,0,0.35)]">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-        <span className="text-[10px] uppercase text-light-grey/62">MAC26i — PitBox</span>
+        <span className="text-[10px] uppercase text-light-grey/62">DRAF Ops Console</span>
         <span className={`text-[10px] ${running ? "text-trust-green" : "text-light-grey/40"}`}>
           {running ? "ACTIVE" : "STANDBY"}
         </span>

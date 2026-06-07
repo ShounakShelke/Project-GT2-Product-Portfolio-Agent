@@ -1,7 +1,7 @@
 [project]
-name = "project-mac-backend"
+name = "draf-backend"
 version = "0.1.0"
-description = "Project MAC product intelligence research agent backend"
+description = "DRAF product intelligence research agent backend"
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115.0",

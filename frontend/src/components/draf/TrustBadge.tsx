@@ -34,6 +34,7 @@ export interface TrustData {
 
 export function TrustAssessment({ data, compact = false }: { data: TrustData; compact?: boolean }) {
   const level = trustLevelFromScore(data.score);
+  const reason = trustReason(data);
   if (compact) {
     return (
       <span className="inline-flex items-center gap-2">
@@ -51,6 +52,7 @@ export function TrustAssessment({ data, compact = false }: { data: TrustData; co
       </div>
       <div className="space-y-2 text-sm">
         <Row label="Trust Score" value={`${data.score}%`} />
+        <Row label="Reason" value={reason} />
         <Row label="Evidence Count" value={String(data.evidenceCount)} />
         <Row label="Official Sources" value={String(data.officialSources)} />
         <Row label="Cross Verification" value={data.crossVerification} />
@@ -72,6 +74,19 @@ export function TrustAssessment({ data, compact = false }: { data: TrustData; co
       </div>
     </div>
   );
+}
+
+function trustReason(data: TrustData): string {
+  if (data.score >= 71) {
+    return "Strong official evidence with acceptable missing/conflict risk.";
+  }
+  if (data.score >= 50) {
+    return "Partial evidence; verify missing fields before procurement use.";
+  }
+  if (data.officialSources === 0 && data.evidenceCount === 0) {
+    return "No ingested verified evidence is available yet.";
+  }
+  return "Insufficient or conflicting evidence for a trusted answer.";
 }
 
 function Row({ label, value }: { label: string; value: string }) {

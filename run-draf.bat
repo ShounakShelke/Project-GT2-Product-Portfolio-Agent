@@ -8,11 +8,11 @@ set "BACKEND_RUNNING=0"
 set "BACKEND_PORT="
 set "FRONTEND_PORT="
 
-title Project MAC26i Launcher
+title DRAF Launcher
 
 echo.
 echo ==========================================
-echo  Project MAC26i One-Click Project Launcher
+echo  DRAF One-Click Project Launcher
 echo ==========================================
 echo.
 
@@ -82,12 +82,12 @@ if "%BACKEND_RUNNING%"=="1" (
   echo Reusing existing healthy backend at %API_URL% ...
 ) else (
   echo Starting backend at %API_URL% ...
-  start "Project MAC26i Backend API" /D "%BACKEND_DIR%" cmd /k "%PYTHON_CMD% -m uvicorn app.main:app --host 127.0.0.1 --port %BACKEND_PORT%"
+  start "DRAF Backend API" /D "%BACKEND_DIR%" cmd /k "%PYTHON_CMD% -m uvicorn app.main:app --host 127.0.0.1 --port %BACKEND_PORT%"
 )
 
 echo Starting frontend at %APP_URL% ...
-set "VITE_MAC_API_URL=%API_URL%"
-start "Project MAC26i Frontend" /D "%FRONTEND_DIR%" cmd /k "npm run dev -- --host 127.0.0.1 --port %FRONTEND_PORT%"
+set "VITE_DRAF_API_URL=%API_URL%"
+start "DRAF Frontend" /D "%FRONTEND_DIR%" cmd /k "npm run dev -- --host 127.0.0.1 --port %FRONTEND_PORT%"
 
 echo Waiting for servers to start...
 timeout /t 5 /nobreak >nul
@@ -96,7 +96,7 @@ echo Opening %APP_URL% ...
 start "" "%APP_URL%"
 
 echo.
-echo Project MAC26i is launching.
+echo DRAF is launching.
 echo Backend:  %API_URL%
 echo Frontend: %APP_URL%
 echo.

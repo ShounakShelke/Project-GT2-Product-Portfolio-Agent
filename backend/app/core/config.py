@@ -5,10 +5,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "Project MAC26i API"
+    app_name: str = "DRAF API"
     environment: str = "development"
-    database_url: str = "sqlite+aiosqlite:///./mac_local.db"
-    sqlite_fallback_url: str = "sqlite+aiosqlite:///./mac_local.db"
+    database_url: str = "sqlite+aiosqlite:///./draf_local.db"
+    sqlite_fallback_url: str = "sqlite+aiosqlite:///./draf_local.db"
     qdrant_url: str = "http://localhost:6333"
     openai_api_key: str | None = None
     enable_live_fetch: bool = False

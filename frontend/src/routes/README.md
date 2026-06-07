@@ -19,7 +19,7 @@ src/routes/__root.tsx
 | File | URL | Purpose |
 |---|---|---|
 | `__root.tsx` | all routes | App shell, providers, document layout, error boundary. |
-| `index.tsx` | `/` | Renders the Project MAC26i workstation. |
+| `index.tsx` | `/` | Renders the DRAF workstation. |
 
 The workstation renders dynamic agent answers from the backend. Answer content may be short prose, long analysis, bullet lists, Markdown tables, or mixed layouts, followed by separate Sources and Trustability sections.
 

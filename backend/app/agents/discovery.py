@@ -1,6 +1,7 @@
 from app.schemas.enums import TrustLevel
-from app.schemas.research import DiscoveredSource, QueryPlan
+from app.schemas.research import DiscoveredSource, ExtractedProduct, OemCoverage, QueryPlan
 from app.services.catalog import PRODUCTS, SOURCE_TEXT, source_for
+from app.services.oem_registry import configured_oem_names
 
 
 class SourceDiscoveryService:
@@ -38,7 +39,73 @@ class SourceDiscoveryService:
 
         if "electric" in plan.filters:
             products = [p for p in products if "electric" in p["powertrain"].lower()]
-        return products or PRODUCTS
+        return products
+
+    def coverage(
+        self,
+        plan: QueryPlan,
+        products: list[ExtractedProduct],
+        sources: list[DiscoveredSource],
+    ) -> list[OemCoverage]:
+        requested = plan.requestedOems or plan.manufacturers
+        if not requested:
+            return []
+
+        configured = {name.lower() for name in configured_oem_names()}
+        sources_by_maker: dict[str, set[str]] = {}
+        for source in sources:
+            sources_by_maker.setdefault(source.manufacturer.lower(), set()).add(source.source_url)
+
+        products_by_maker: dict[str, list[ExtractedProduct]] = {}
+        for product in products:
+            products_by_maker.setdefault(product.manufacturer.lower(), []).append(product)
+            sources_by_maker.setdefault(product.manufacturer.lower(), set()).add(product.source_url)
+
+        coverage: list[OemCoverage] = []
+        for oem in dict.fromkeys(requested):
+            key = oem.lower()
+            maker_products = products_by_maker.get(key, [])
+            is_configured = key in configured
+            if maker_products:
+                coverage.append(
+                    OemCoverage(
+                        oem=oem,
+                        requested=True,
+                        configured=is_configured,
+                        evidenceStatus="Verified evidence available",
+                        productsEvaluated=[product.product_name for product in maker_products],
+                        sourcesFound=len(sources_by_maker.get(key, set())),
+                        procurementUse="Can be evaluated",
+                        notes="Verified seed evidence is available in the current DRAF knowledge base.",
+                    )
+                )
+            elif is_configured:
+                coverage.append(
+                    OemCoverage(
+                        oem=oem,
+                        requested=True,
+                        configured=True,
+                        evidenceStatus="Configured OEM, but no verified product evidence ingested yet.",
+                        productsEvaluated=[],
+                        sourcesFound=0,
+                        procurementUse="Cannot fairly evaluate yet",
+                        notes="Run ingestion for official webpages, brochures, PDFs, or catalog sources before procurement scoring.",
+                    )
+                )
+            else:
+                coverage.append(
+                    OemCoverage(
+                        oem=oem,
+                        requested=True,
+                        configured=False,
+                        evidenceStatus="Not configured in DRAF OEM registry",
+                        productsEvaluated=[],
+                        sourcesFound=0,
+                        procurementUse="Outside configured scope",
+                        notes="Add this OEM to the registry before ingestion and retrieval.",
+                    )
+                )
+        return coverage
 
     def validate_url(self, url: str) -> bool:
         rejected = ("forum", "blog", "review", "news")
