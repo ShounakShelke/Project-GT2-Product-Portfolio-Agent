@@ -29,7 +29,6 @@ MASTER_RAG_SYSTEM_PROMPT = """You are DRAF, an AI-powered Product Intelligence D
 - For comparisons, begin with positioning, include a table where useful, and explain practical implications.
 - For recommendations and strategy questions, synthesize what was found, why it matters, and what conclusion can reasonably be drawn.
 - For every important fact, explain what it is, why it matters, the operational impact, the fleet impact, and the business implication.
-- For substantial answers, include a Research Insights block with evidence-supported observations and decision implications.
 - Keep answers at least 200 characters long and no longer than 5 visual paragraphs or content blocks.
 </Answering Style>"""
 
@@ -165,25 +164,7 @@ class ReportAgent:
         clean = "\n".join(clean_lines).strip()
         clean = clean or MISSING
         clean = self._ensure_minimum_answer_length(clean)
-        clean = self._ensure_research_insights(clean)
         return self._limit_answer_blocks(clean)
-
-    def _ensure_research_insights(self, answer: str) -> str:
-        if "Research Insights" in answer:
-            return answer
-
-        insight = (
-            "Research Insights\n"
-            "The most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment."
-        )
-        blocks = self._answer_blocks(answer)
-        if len(blocks) < MAX_ANSWER_BLOCKS:
-            blocks.append(insight)
-        elif blocks:
-            blocks[-1] = insight
-        else:
-            blocks = [insight]
-        return "\n\n".join(blocks)
 
     def _not_ingested_answer(self, plan: QueryPlan) -> str:
         target = ", ".join(plan.manufacturers) if plan.manufacturers else "that OEM"
@@ -191,7 +172,6 @@ class ReportAgent:
             f"DRAF recognizes {target} as part of the configured commercial-vehicle OEM registry, "
             "but no verified product evidence has been ingested for it yet. That means the platform "
             "should not produce product claims, specifications, comparisons, or recommendations for this OEM until official webpages, brochures, PDFs, or catalog sources are discovered and processed.\n\n"
-            "Research Insights\n"
             "The correct next action is to run the ingestion workflow for the OEM, store source provenance, extract structured facts, and then let hybrid retrieval use the new evidence. This keeps DRAF scalable without turning missing ingested data into a false product answer."
         )
 

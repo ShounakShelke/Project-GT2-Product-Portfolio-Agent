@@ -163,12 +163,7 @@ export function DrafWorkstation() {
           <div ref={convoRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-7">
             {messages.length === 0 ? (
               <div className="mx-auto flex h-full max-w-[800px] flex-col items-center justify-center text-center">
-                <p className="max-w-2xl text-xl font-semibold leading-8 text-white md:text-2xl">
-                  I am your research agent for OEM portfolios, vehicle specs, brochures,
-                  comparisons, trust-scored answers, and product intelligence across the
-                  commercial vehicle ecosystem, with 34 configured OEMs ready for ingestion.
-                </p>
-                <div className="mt-9 w-full">
+                <div className="w-full">
                   <SearchBox
                     mode="hero"
                     input={input}

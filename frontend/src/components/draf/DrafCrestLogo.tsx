@@ -12,7 +12,7 @@ export function DrafCrestLogo({ className = "", ...props }: HTMLAttributes<HTMLD
       <img
         src={cadillacLogoUrl}
         alt=""
-        className="h-[58%] w-[82%] object-contain grayscale contrast-200"
+        className="h-[72%] w-[92%] object-contain grayscale contrast-200"
         draggable={false}
       />
     </div>
