@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "AI research workstation for commercial vehicle product intelligence, source discovery, fact extraction, cross-verification, and trust-scored reports.",
+          "AI research workstation for commercial vehicle product intelligence, source discovery, fact extraction, cross-verification, and structured reports.",
       },
       { property: "og:title", content: "DRAF (Deep Research Agent Flow)" },
       {

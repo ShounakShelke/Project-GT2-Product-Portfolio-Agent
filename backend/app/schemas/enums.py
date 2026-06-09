@@ -16,10 +16,10 @@ class SourceType(StrEnum):
     API = "API"
 
 
-class TrustLevel(StrEnum):
-    TRUSTED = "TRUSTED"
-    SOMEHOW_TRUSTED = "SOMEHOW_TRUSTED"
-    NOT_TRUSTED = "NOT_TRUSTED"
+class SourceLevel(StrEnum):
+    OFFICIAL = "OFFICIAL"
+    SECONDARY = "SECONDARY"
+    UNVERIFIED = "UNVERIFIED"
 
 
 class VerificationStatus(StrEnum):

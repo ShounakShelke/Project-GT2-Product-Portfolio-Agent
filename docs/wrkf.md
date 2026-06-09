@@ -9,7 +9,22 @@ User enters query
   -> POST /query/stream
   -> backend/app/api/routes.py
   -> backend/app/agents/research_agent.py
-  -> discovery / reader / ingestion / extraction / validation / graph / retrieval / report / trust
+  -> local discovery + Tavily/Firecrawl live search
+  -> reader / ingestion / extraction / validation / graph / retrieval
+  -> Gemini generation with Groq fallback
+  -> structured report
+```
+
+Portfolio generation is separate from chatbot:
+
+```text
+OEM name
+  -> frontend Portfolio Generator
+  -> column add/edit/delete controls
+  -> POST /portfolio/docx
+  -> backend discovery / reader / extraction / validation
+  -> DOCX product portfolio table using selected columns
+  -> View / Download actions in the right panel
 ```
 
 ## Important Runtime Files
@@ -25,6 +40,7 @@ User enters query
 | Official bootstrap evidence | `backend/app/services/registry_evidence.py` |
 | Seed fallback demo data | `backend/app/services/catalog.py` |
 | OEM coverage/maturity | `backend/app/services/oem_coverage.py` |
+| Portfolio DOCX builder | `backend/app/services/portfolio_docx.py` |
 | Knowledge graph | `backend/app/services/knowledge_graph.py` |
 | Hybrid retrieval | `backend/app/retrieval/hybrid_retrieval.py` |
 | Ingestion framework | `backend/app/ingestion/framework.py` |
@@ -32,9 +48,12 @@ User enters query
 | Ingestion scheduler | `backend/app/ingestion/scheduler.py` |
 | Ingestion CLI | `backend/scripts/draf_ingestion_pipeline.py` |
 | Frontend workstation | `frontend/src/components/draf/DrafWorkstation.tsx` |
+| Portfolio Generator UI | `frontend/src/components/draf/AgentTerminal.tsx` |
 | Streaming API client | `frontend/src/lib/draf-api.ts` |
 
 ## Visible Workflow Steps
+
+These still run inside the chatbot backend stream. The right panel no longer renders them as a workflow tracker; it shows the Portfolio Generator document workspace instead.
 
 ```text
 Analyzing Query
@@ -48,7 +67,7 @@ Cross-validating Evidence
 Updating Knowledge Graph
 Assembling Hybrid Retrieval Context
 Generating Answer
-Calculating Trust Score
+Preparing Source Summary
 Research Complete
 ```
 

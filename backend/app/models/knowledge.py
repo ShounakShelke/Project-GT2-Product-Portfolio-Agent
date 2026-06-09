@@ -1,4 +1,4 @@
-from datetime import datetime
+﻿from datetime import datetime
 from uuid import uuid4
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, func
@@ -50,7 +50,7 @@ class ProductAttribute(Base):
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
     label: Mapped[str] = mapped_column(String(255))
     value: Mapped[str] = mapped_column(Text)
-    confidence: Mapped[float] = mapped_column(Float)
+    evidence_weight: Mapped[float] = mapped_column(Float)
     source_url: Mapped[str] = mapped_column(Text)
 
 
@@ -62,7 +62,7 @@ class ExtractedFact(Base):
     field_name: Mapped[str] = mapped_column(String(255))
     value: Mapped[str] = mapped_column(Text)
     source_url: Mapped[str] = mapped_column(Text)
-    confidence: Mapped[int] = mapped_column(Integer)
+    evidence_weight: Mapped[int] = mapped_column(Integer)
     evidence_text: Mapped[str] = mapped_column(Text, default="")
     verification_status: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -95,19 +95,6 @@ class ResearchSession(Base):
     query: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(64), default="completed")
     report_json: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-
-
-class TrustAssessment(Base):
-    __tablename__ = "trust_assessments"
-
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
-    research_session_id: Mapped[str | None] = mapped_column(ForeignKey("research_sessions.id"), nullable=True)
-    score: Mapped[int] = mapped_column(Integer)
-    evidence_count: Mapped[int] = mapped_column(Integer)
-    official_sources: Mapped[int] = mapped_column(Integer)
-    cross_verification: Mapped[str] = mapped_column(String(64))
-    level: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
@@ -181,5 +168,6 @@ class KnowledgeRelationship(Base):
     relationship: Mapped[str] = mapped_column(String(64), index=True)
     object_key: Mapped[str] = mapped_column(String(255), index=True)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
-    confidence: Mapped[int] = mapped_column(Integer, default=80)
+    evidence_weight: Mapped[int] = mapped_column(Integer, default=80)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+

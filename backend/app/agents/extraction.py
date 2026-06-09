@@ -1,4 +1,4 @@
-from app.schemas.research import ExtractedProduct, FactValue, QueryPlan, RawDocument
+﻿from app.schemas.research import ExtractedProduct, FactValue, QueryPlan, RawDocument
 from app.services.catalog import PRODUCTS
 
 
@@ -41,7 +41,7 @@ class ExtractionAgent:
             use_cases=product["use_cases"],
             features=product["features"],
             source_url=product["source_url"],
-            extraction_confidence=max((f.confidence for f in product["attributes"].values()), default=75),
+            extraction_evidence_weight=max((f.evidence_weight for f in product["attributes"].values()), default=75),
         )
 
     def _extract_from_documents(self, plan: QueryPlan, documents: list[RawDocument]) -> list[ExtractedProduct]:
@@ -64,7 +64,7 @@ class ExtractionAgent:
                             use_cases=use_cases,
                             features=self._features_from_text(text),
                             source_url=doc.source_url,
-                            extraction_confidence=82,
+                            extraction_evidence_weight=82,
                         )
                     )
         return self._dedupe_products(extracted)
@@ -137,11 +137,12 @@ class ExtractionAgent:
                 return sentence[:220]
         return None
 
-    def _fact(self, value: str, source: str, confidence: int, evidence: str) -> FactValue:
-        return FactValue(value=value, source=source, confidence=confidence, evidence_text=evidence)
+    def _fact(self, value: str, source: str, evidence_weight: int, evidence: str) -> FactValue:
+        return FactValue(value=value, source=source, evidence_weight=evidence_weight, evidence_text=evidence)
 
     def _dedupe_products(self, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
         unique: dict[str, ExtractedProduct] = {}
         for product in products:
             unique.setdefault(product.product_name, product)
         return list(unique.values())
+

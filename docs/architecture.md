@@ -16,7 +16,6 @@ User Query
   -> Knowledge Graph
   -> Hybrid Retrieval Layer
   -> Report Agent
-  -> Trust Engine
   -> Frontend
 ```
 
@@ -27,6 +26,10 @@ User Query
 - Ashok Leyland and Daimler India/BharatBenz have official evidence bootstrap sources.
 - All query reports include `oemCoverage` and `retrievalDiagnostics`.
 - Admin endpoints expose coverage, discovery status, ingestion schedule, ingestion runner, discovery plan, and retrieval diagnostics.
+- The frontend has a three-panel workspace: `draf-system.log`, chatbot, and Portfolio Generator.
+- The Portfolio Generator calls a separate DOCX endpoint and does not post generated prompts into the chatbot.
+- Vahan Dashboard is included as a government source alongside official OEM evidence.
+- Tavily/Firecrawl search keys and Gemini/Groq LLM keys are loaded from ignored environment files; `/health` exposes readiness booleans only.
 
 ## Runtime Agents
 
@@ -41,8 +44,8 @@ User Query
 | Validation Agent | Marks facts as verified, partial, or rejected. |
 | Knowledge Graph | Builds OEM, vehicle, use-case, powertrain, range, charging, payload, and segment relationships. |
 | Hybrid Retrieval | Combines structured, exact, graph, and vector retrieval. |
-| Report Agent | Generates dynamic research answers with Research Insights. |
-| Trust Engine | Scores answer trust using evidence count, source count, missing data, and coverage. |
+| Report Agent | Generates structured research answers, portfolio summaries, source-backed specs, and recommendations. |
+| Portfolio DOCX Builder | Generates downloadable Word portfolio reports with image, name, application, price, payload, GVW, passengers, and range columns. |
 
 ## Durable Layers
 
@@ -54,7 +57,7 @@ Retrieval Units
 Vector Index
 Knowledge Graph
 Research Reports
-Trust Assessments
+Portfolio DOCX Reports
 ```
 
 ## Databases And Storage

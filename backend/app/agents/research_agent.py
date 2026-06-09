@@ -16,10 +16,10 @@ from app.ingestion.framework import IngestionFramework
 from app.repositories.knowledge_repository import KnowledgeRepository
 from app.retrieval.hybrid_retrieval import HybridRetrievalService
 from app.schemas.enums import SourceType
-from app.schemas.research import AgentReport, QueryRequest, RetrievalDiagnostics
+from app.schemas.research import AgentReport, QueryRequest, RetrievalDiagnostics, SourceRef
 from app.services.knowledge_graph import KnowledgeGraphService
+from app.services.live_research import LiveResearchService
 from app.services.storage_service import StorageService
-from app.services.trust_engine import TrustEngine
 from app.vector.vector_service import VectorService
 
 
@@ -32,12 +32,12 @@ class ResearchAgent:
         self.pdf_reader = PDFReader()
         self.extractor = ExtractionAgent()
         self.validator = FactValidator()
-        self.trust = TrustEngine()
         self.reporter = ReportAgent()
         self.storage = StorageService()
         self.vector = VectorService()
         self.ingestion = IngestionFramework()
         self.graph = KnowledgeGraphService()
+        self.live = LiveResearchService()
         self.retrieval = HybridRetrievalService(self.vector, self.graph)
         self.repository = KnowledgeRepository(session) if session else None
 
@@ -83,6 +83,11 @@ class ResearchAgent:
         await pause()
 
         sources = self.discovery.discover(plan)
+        live_sources = await self.live.search(plan.query, plan.manufacturers[0] if plan.manufacturers else None)
+        if live_sources:
+            existing_urls = {source.source_url for source in sources}
+            sources.extend(source for source in live_sources if source.source_url not in existing_urls)
+            yield log(f"Live web search added {len(live_sources)} source candidate(s)", "ok")
         if not sources:
             yield log("No verified official sources matched this question", "warn")
         else:
@@ -163,15 +168,32 @@ class ResearchAgent:
         yield {"type": "step", "payload": {"activeStep": 10}}
         await pause()
 
-        yield log("Generating answer...")
-        trust = self.trust.assess(products, official_source_count=len(sources), oem_coverage=plan.oemCoverage)
-        report = self.reporter.generate(plan, products, trust, diagnostics)
+        yield log("Generating structured answer...")
+        report = self.reporter.generate(plan, products, diagnostics)
+        known_source_urls = {source.url for source in report.sources}
+        for source in sources:
+            if source.source_url not in known_source_urls:
+                report.sources.append(
+                    SourceRef(
+                        title=source.title,
+                        url=source.source_url,
+                        official=source.manufacturer != "Live Web",
+                        type=source.source_type,
+                        evidenceCount=1,
+                    )
+                )
+                known_source_urls.add(source.source_url)
+        live_answer = await self.live.generate_answer(plan.query, report.answer, documents, products, report.sources)
+        if live_answer:
+            report.answer = live_answer
+            report.executiveSummary = live_answer
+            yield log("LLM synthesis completed with provider fallback enabled", "ok")
         yield log("Answer generated with citations", "ok")
         yield {"type": "step", "payload": {"activeStep": 11}}
         await pause()
 
-        yield log("Calculating trust score...")
-        yield log(f"Trust score computed: {trust.score}%", "ok" if trust.score >= 80 else "warn")
+        yield log("Preparing source summary...")
+        yield log(f"Source summary ready: {len(sources)} source(s), {len(products)} product record(s)", "ok")
         self.storage.store_report(report)
         if self.repository:
             await self.repository.save_research(report, products, sources)

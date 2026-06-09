@@ -16,7 +16,7 @@ class PlannerAgent:
             "Updating Knowledge Graph",
             "Assembling Hybrid Retrieval Context",
             "Generating Answer",
-            "Calculating Trust Score",
+            "Preparing Source Summary",
             "Research Complete",
         ]
         if "portfolio_analysis" in plan.filters:

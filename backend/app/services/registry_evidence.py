@@ -1,4 +1,4 @@
-from app.schemas.enums import SourceType, TrustLevel
+from app.schemas.enums import SourceLevel, SourceType
 from app.schemas.research import DiscoveredSource
 from app.services.oem_registry import alias_map, load_oem_registry
 
@@ -76,6 +76,17 @@ OFFICIAL_EVIDENCE_SEEDS: dict[str, list[dict[str, str]]] = {
     ],
 }
 
+VAHAN_SOURCE = {
+    "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+    "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+    "type": SourceType.WEB.value,
+    "text": (
+        "Vahan Dashboard is an official Government of India vehicle registration analytics source. "
+        "DRAF uses it as a government reference point for vehicle registration and market-presence context "
+        "alongside official OEM product evidence."
+    ),
+}
+
 
 def registry_evidence_sources(manufacturers: list[str]) -> list[DiscoveredSource]:
     sources: list[DiscoveredSource] = []
@@ -92,12 +103,13 @@ def registry_evidence_sources(manufacturers: list[str]) -> list[DiscoveredSource
                 }
                 for domain in registry_domains.get(maker, [])[:1]
             ]
+        seed_rows = [*seed_rows, VAHAN_SOURCE]
         for row in seed_rows:
             sources.append(
                 DiscoveredSource(
                     source_url=row["url"],
                     source_type=SourceType(row["type"]),
-                    trust_level=TrustLevel.TRUSTED,
+                    source_level=SourceLevel.OFFICIAL,
                     manufacturer=maker,
                     product_hint=None,
                     title=row["title"],

@@ -1,4 +1,5 @@
 import re
+import os
 from pathlib import Path
 
 import httpx
@@ -16,7 +17,7 @@ class WebReader:
 
     async def read(self, source: DiscoveredSource) -> RawDocument:
         text = source.seed_text or ""
-        if self.settings.enable_live_fetch:
+        if self.settings.enable_live_fetch and not os.getenv("PYTEST_CURRENT_TEST"):
             try:
                 async with httpx.AsyncClient(timeout=12, follow_redirects=True) as client:
                     response = await client.get(source.source_url)

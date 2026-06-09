@@ -46,7 +46,6 @@ COMMERCIAL_VEHICLE_TERMS = {
     "market",
     "strategy",
     "source",
-    "trust",
 }
 
 RECOMMENDATION_TERMS = (

@@ -1,4 +1,4 @@
-@import "tailwindcss" source(none);
+﻿@import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
@@ -33,9 +33,9 @@
   --color-dark-grey: var(--dark-grey);
   --color-grey: var(--grey);
   --color-light-grey: var(--light-grey);
-  --color-trust-green: var(--trust-green);
-  --color-trust-orange: var(--trust-orange);
-  --color-trust-red: var(--trust-red);
+  --color-signal-green: var(--signal-green);
+  --color-signal-orange: var(--signal-orange);
+  --color-signal-red: var(--signal-red);
   --font-sans: "Open Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
@@ -49,9 +49,9 @@
   --grey: oklch(0.32 0 0);
   --light-grey: oklch(0.86 0 0);
 
-  --trust-green: oklch(0.72 0.17 150);
-  --trust-orange: oklch(0.76 0.15 60);
-  --trust-red: oklch(0.62 0.22 25);
+  --signal-green: oklch(0.72 0.17 150);
+  --signal-orange: oklch(0.76 0.15 60);
+  --signal-red: oklch(0.62 0.22 25);
 
   --background: var(--pure-black);
   --foreground: oklch(1 0 0);
@@ -67,7 +67,7 @@
   --muted-foreground: var(--light-grey);
   --accent: var(--grey);
   --accent-foreground: oklch(1 0 0);
-  --destructive: var(--trust-red);
+  --destructive: var(--signal-red);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 12%);
@@ -125,3 +125,4 @@
 .fade-up {
   animation: fade-up 0.3s ease-out;
 }
+

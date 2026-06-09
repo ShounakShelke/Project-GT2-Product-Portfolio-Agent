@@ -1,7 +1,7 @@
 from collections.abc import AsyncGenerator
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.research_agent import ResearchAgent, encode_event
@@ -16,7 +16,9 @@ from app.ingestion.scheduler import ContinuousIngestionScheduler
 from app.repositories.knowledge_repository import KnowledgeRepository
 from app.retrieval.hybrid_retrieval import HybridRetrievalService
 from app.schemas.enums import SourceType
-from app.schemas.research import QueryRequest
+from app.schemas.research import PortfolioRequest, QueryRequest
+from app.core.config import get_settings
+from app.services.portfolio_docx import PortfolioDocxBuilder
 from app.services.catalog import PRODUCTS, all_sources
 from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.oem_coverage import OemCoverageService
@@ -28,11 +30,22 @@ router = APIRouter()
 
 @router.get("/health")
 async def health() -> dict:
+    settings = get_settings()
     return {
         "status": "ok",
         "database": "configured",
         "vector": "hybrid-local-ready",
         "platform": "DRAF",
+        "providers": {
+            "searchPrimary": settings.search_primary_provider,
+            "searchSecondary": settings.search_secondary_provider,
+            "llmPrimary": settings.llm_primary_provider,
+            "llmFallback": settings.llm_fallback_provider,
+            "tavilyConfigured": bool(settings.tavily_api_key),
+            "firecrawlConfigured": bool(settings.firecrawl_api_key),
+            "geminiConfigured": bool(settings.gemini_api_key),
+            "groqConfigured": bool(settings.groq_api_key),
+        },
         "scope": [oem["name"] for oem in all_oems()],
     }
 
@@ -99,12 +112,23 @@ async def oem_coverage() -> list[dict]:
             "factsExtracted": row.factsExtracted,
             "coveragePercent": row.coveragePercent,
             "coverage": row.coveragePercent,
-            "trustPercent": row.trustPercent,
+            "evidencePercent": row.evidencePercent,
             "lastCrawl": row.lastCrawl,
             "nextAction": row.nextAction,
         }
         for row in OemCoverageService().snapshots()
     ]
+
+
+@router.post("/portfolio/docx")
+async def portfolio_docx(request: PortfolioRequest) -> FileResponse:
+    builder = PortfolioDocxBuilder()
+    path = await builder.generate(request.oem, request.columns)
+    return FileResponse(
+        path,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        filename=path.name,
+    )
 
 
 @router.get("/admin/discovery-status")

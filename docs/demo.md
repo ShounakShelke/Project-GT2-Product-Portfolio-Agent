@@ -8,7 +8,7 @@ Use `run-draf.bat`, then open `http://127.0.0.1:5173`.
 - Compare Volvo FM Electric and Scania 45R Electric.
 - What are the key specifications of Tata Signa 5530.S?
 - Recommend an electric truck for urban logistics operations and explain why.
-- Why should I trust this answer?
+- Show the source support for this answer.
 - Analyze Ashok Leyland commercial vehicle portfolio.
 - Analyze Daimler India Commercial Vehicles commercial vehicle portfolio.
 - Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and Daimler India commercial vehicle platforms.

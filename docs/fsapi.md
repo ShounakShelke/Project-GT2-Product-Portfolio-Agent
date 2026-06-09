@@ -16,9 +16,10 @@ VITE_DRAF_API_URL
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/health` | Returns API readiness, DRAF branding, hybrid retrieval status, and the 34-OEM scope. |
+| `GET` | `/health` | Returns API readiness, DRAF branding, hybrid retrieval status, provider readiness booleans, and the 34-OEM scope. |
 | `POST` | `/query` | Runs the full research pipeline and returns one `AgentReport`. |
 | `POST` | `/query/stream` | Streams NDJSON research events and the final `AgentReport`. |
+| `POST` | `/portfolio/docx` | Runs backend portfolio discovery/extraction and returns a downloadable DOCX report. |
 | `GET` | `/products` | Returns current fallback/demo product records from seed knowledge. |
 | `GET` | `/manufacturers` | Returns all 34 configured OEMs from `backend/app/config/oem_registry.json`. |
 | `GET` | `/research/{research_id}` | Returns a stored research session by ID. |
@@ -28,7 +29,7 @@ VITE_DRAF_API_URL
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/admin/oem-coverage` | Returns OEM support level, products discovered/extracted, PDF/page counts, facts extracted, last crawl, coverage percent, trust percent, and next action. |
+| `GET` | `/admin/oem-coverage` | Returns OEM support level, products discovered/extracted, PDF/page counts, facts extracted, last crawl, coverage percent, evidence percent, and next action. |
 | `GET` | `/admin/discovery-status` | Returns counts for configured, discovered, ingested, extracted, and research-ready OEMs. |
 | `GET` | `/admin/discovery-plan` | Returns seed URLs, PDF search queries, domain boundary settings, and crawl depth for each OEM. |
 | `GET` | `/admin/ingestion-schedule` | Returns daily ingestion jobs for every configured OEM. |
@@ -57,7 +58,6 @@ advantages
 disadvantages
 recommendation
 sources
-trust
 oemCoverage
 retrievalDiagnostics
 researchId
@@ -67,9 +67,52 @@ The frontend primarily renders:
 
 - `answer`
 - `sources`
-- `trust`
 
 Legacy report fields remain for compatibility.
+
+## `POST /portfolio/docx`
+
+Request:
+
+```json
+{
+  "oem": "Ashok Leyland",
+  "columns": ["Image", "Name", "Application", "Price", "Payload", "GVW", "Passengers", "Range"]
+}
+```
+
+Response:
+
+```text
+application/vnd.openxmlformats-officedocument.wordprocessingml.document
+```
+
+The generated Word document includes a product portfolio table with these columns:
+
+```text
+IMAGE | NAME | APPLICATION | PRICE | PAYLOAD | GVW | PASSENGERS | RANGE
+```
+
+## `GET /health`
+
+Provider readiness is exposed without secret values:
+
+```json
+{
+  "status": "ok",
+  "platform": "DRAF",
+  "providers": {
+    "searchPrimary": "tavily",
+    "searchSecondary": "firecrawl",
+    "llmPrimary": "gemini",
+    "llmFallback": "groq",
+    "tavilyConfigured": true,
+    "firecrawlConfigured": true,
+    "geminiConfigured": true,
+    "groqConfigured": true
+  }
+}
+```
 
 ## `POST /query/stream`
 
@@ -88,15 +131,8 @@ Important response fields:
 
 ```json
 {
-  "answer": "Markdown answer with Research Insights",
+  "answer": "Markdown answer",
   "sources": [],
-  "trust": {
-    "score": 95,
-    "evidenceCount": 18,
-    "officialSources": 3,
-    "crossVerification": "Passed",
-    "status": "TRUSTED"
-  },
   "oemCoverage": [
     {
       "oem": "ASHOK LEYLAND LIMITED",
@@ -117,6 +153,11 @@ Important response fields:
 
 ## Current Capability Notes
 
+- `/health` never returns provider secret values; it only reports whether each provider is configured.
+- The Portfolio Generator uses `/portfolio/docx`, not the chatbot stream.
+- The Portfolio Generator can add, edit, and delete DOCX columns before generation.
+- Chatbot answers use Tavily/Firecrawl live search and Gemini/Groq synthesis when `ENABLE_LIVE_FETCH=true`; local evidence remains the fallback path.
+- Vahan Dashboard is included as a government source for market/registration context.
 - Volvo, Scania, and Tata remain verified demo seed knowledge.
 - Ashok Leyland and Daimler India/BharatBenz now have official evidence bootstrap sources and can produce portfolio analysis from product-family evidence.
 - Other configured OEMs have official crawl seeds and appear in discovery/coverage dashboards; deeper product extraction depends on ingestion.

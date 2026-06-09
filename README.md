@@ -5,13 +5,22 @@ DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product inte
 ## Current Status
 
 - The frontend is branded as DRAF and renders a chat-style research answer.
-- Final response flow is Answer, Research Insights, Sources, Trustability.
+- The main workstation now uses the requested three-zone layout: `draf-system.log`, chatbot, and Portfolio Generator.
+- The right panel accepts an OEM name and triggers a separate DOCX portfolio endpoint, with view/download actions shown in the panel.
+- The right panel includes DOCX column CRUD controls, and the selected columns are used when the Word report is generated.
+- Chatbot output is structured into Answer, Conclusion, and Sources sections.
+- Chatbot research can use Tavily and Firecrawl for live source discovery, then Gemini for answer synthesis with Groq fallback.
+- Score-based report sections have been removed from the app and API report payload.
+- Final response flow is structured Answer plus Sources; the report payload also retains findings, specs, recommendation, coverage, and diagnostics fields for portfolio/report surfaces.
+- The Portfolio Generator is separate from chatbot and returns a DOCX file through `/portfolio/docx`.
 - The backend supports a 34-OEM registry from `backend/app/config/oem_registry.json`.
 - All 34 OEMs have official crawl seed domains and appear in coverage/discovery dashboards.
 - Volvo, Scania, and Tata remain verified fallback/demo seed knowledge.
 - Ashok Leyland and Daimler India/BharatBenz now have official evidence bootstrap sources, so portfolio analysis produces product-family evidence instead of a registry-only response.
+- Vahan Dashboard is included as a government source for market/registration context.
 - Query responses include `oemCoverage` and `retrievalDiagnostics`.
 - Admin endpoints expose coverage, discovery status, discovery plans, ingestion schedule, ingestion runner, and retrieval diagnostics.
+- Tavily, Firecrawl, Gemini, and Groq provider keys are read from the ignored root `.env`; `/health` reports only configured/not-configured provider readiness.
 - `catalog.py` is fallback demo data only; platform growth is through source documents, SQLite, vector retrieval, and the knowledge graph.
 
 ## One-Click Run
@@ -41,7 +50,6 @@ User Query
   -> Knowledge Graph
   -> Hybrid Retrieval
   -> Report Agent
-  -> Trust Engine
   -> Frontend
 ```
 
@@ -51,6 +59,7 @@ User Query
 GET  /health
 POST /query
 POST /query/stream
+POST /portfolio/docx
 GET  /manufacturers
 GET  /admin/oem-coverage
 GET  /admin/discovery-status
@@ -61,6 +70,26 @@ GET  /admin/retrieval-diagnostics?query=Analyze Ashok Leyland commercial vehicle
 ```
 
 Full API details are in `docs/fsapi.md`.
+
+## Provider Environment
+
+Create or maintain the ignored project-root `.env` with these variables:
+
+```text
+TAVILY_API_KEY
+FIRECRAWL_API_KEY
+GEMINI_API_KEY
+GROQ_API_KEY
+GEMINI_MODEL=gemini-2.0-flash
+GROQ_MODEL=llama-3.3-70b-versatile
+SEARCH_PRIMARY_PROVIDER=tavily
+SEARCH_SECONDARY_PROVIDER=firecrawl
+LLM_PRIMARY_PROVIDER=gemini
+LLM_FALLBACK_PROVIDER=groq
+ENABLE_LIVE_FETCH=true
+```
+
+`backend/app/core/config.py` reads both `.env` and `../.env`, so the one-click launcher can start the backend from `backend/` while keeping secrets in the project root.
 
 ## Storage
 
@@ -147,10 +176,7 @@ Latest local run: backend `27 passed`; frontend build passed after allowing Vite
 - `docs/fsapi.md`
 - `docs/architecture.md`
 - `docs/agent_architecture.md`
-- `docs/ingestion_pipeline.md`
-- `docs/retrieval_architecture.md`
-- `docs/knowledge_graph.md`
-- `docs/trust_engine.md`
-- `docs/evaluation.md`
 - `docs/demo.md`
 - `docs/runguide.md`
+- `docs/wrkf.md`
+- `CHANGELOG.md`

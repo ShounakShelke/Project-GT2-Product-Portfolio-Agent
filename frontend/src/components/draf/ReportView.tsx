@@ -1,6 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { ChevronDown, ExternalLink } from "lucide-react";
-import { TrustAssessment, type TrustData } from "./TrustBadge";
+import type { ReactNode } from "react";
+import { ExternalLink } from "lucide-react";
 
 export interface SourceRef {
   title: string;
@@ -8,7 +7,6 @@ export interface SourceRef {
   official: boolean;
   snippet?: string;
   accessedAt?: string;
-  confidence?: number;
   type?: "Web" | "PDF" | "API";
   evidenceCount: number;
 }
@@ -44,7 +42,6 @@ export interface AgentReport {
   disadvantages: { entity: string; points: string[] }[];
   recommendation: string;
   sources: SourceRef[];
-  trust: TrustData;
   oemCoverage?: OemCoverage[];
   retrievalDiagnostics?: RetrievalDiagnostics;
 }
@@ -269,8 +266,6 @@ function Sources({ sources }: { sources: SourceRef[] }) {
 }
 
 export function ReportView({ report }: { report: AgentReport }) {
-  const [expanded, setExpanded] = useState(false);
-
   return (
     <article className="fade-up max-w-[800px] space-y-2">
       <section>
@@ -278,25 +273,6 @@ export function ReportView({ report }: { report: AgentReport }) {
       </section>
 
       <Sources sources={report.sources} />
-
-      <section className="pt-4">
-        <button
-          type="button"
-          onClick={() => setExpanded((value) => !value)}
-          className="inline-flex items-center gap-2 rounded-full bg-white/[0.045] px-2 py-1 transition hover:bg-white/[0.075]"
-          aria-expanded={expanded}
-        >
-          <TrustAssessment data={report.trust} compact />
-          <ChevronDown
-            className={`h-4 w-4 text-white/45 transition ${expanded ? "rotate-180" : ""}`}
-          />
-        </button>
-        {expanded && (
-          <div className="mt-3 max-w-md rounded-[8px] bg-white/[0.04] p-4">
-            <TrustAssessment data={report.trust} />
-          </div>
-        )}
-      </section>
     </article>
   );
 }

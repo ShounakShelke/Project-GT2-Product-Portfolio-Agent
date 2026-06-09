@@ -1,4 +1,4 @@
-from app.schemas.enums import TrustLevel
+from app.schemas.enums import SourceLevel
 from app.schemas.research import DiscoveredSource, ExtractedProduct, OemCoverage, QueryPlan
 from app.services.catalog import PRODUCTS, SOURCE_TEXT, source_for
 from app.services.oem_registry import configured_oem_names
@@ -16,7 +16,7 @@ class SourceDiscoveryService:
             urls[source.url] = DiscoveredSource(
                 source_url=source.url,
                 source_type=source.type,
-                trust_level=TrustLevel.TRUSTED,
+                source_level=SourceLevel.OFFICIAL,
                 manufacturer=product["manufacturer"],
                 product_hint=product["product_name"],
                 title=source.title,

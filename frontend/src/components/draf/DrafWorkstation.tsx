@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Search } from "lucide-react";
-import { DrafOpsConsole, SystemLogTerminal, type LogLine } from "./AgentTerminal";
+import { PortfolioGenerator, SystemLogTerminal, type LogLine } from "./AgentTerminal";
 import { DrafCrestLogo } from "./DrafCrestLogo";
 import { ReportView, type AgentReport } from "./ReportView";
 import { streamResearchQuery } from "@/lib/draf-api";
@@ -68,9 +68,6 @@ export function DrafWorkstation() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [logs, setLogs] = useState<LogLine[]>([]);
-  const [activeStep, setActiveStep] = useState(0);
-  const [currentQuery, setCurrentQuery] = useState("");
-  const [latestReport, setLatestReport] = useState<AgentReport | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const convoRef = useRef<HTMLDivElement>(null);
@@ -87,8 +84,6 @@ export function DrafWorkstation() {
     if (!q.trim() || running) return;
     const userMsg: Message = { id: crypto.randomUUID(), role: "user", text: q };
     setMessages((m) => [...m, userMsg]);
-    setCurrentQuery(q);
-    setLatestReport(null);
     setInput("");
     setLogs((current) => [
       ...current,
@@ -99,7 +94,6 @@ export function DrafWorkstation() {
       },
     ]);
     setError(null);
-    setActiveStep(0);
     setRunning(true);
 
     try {
@@ -108,10 +102,9 @@ export function DrafWorkstation() {
           setLogs((current) => [...current, event.payload]);
         }
         if (event.type === "step") {
-          setActiveStep(event.payload.activeStep);
+          return;
         }
         if (event.type === "report") {
-          setLatestReport(event.payload);
           setMessages((current) => [
             ...current,
             { id: crypto.randomUUID(), role: "agent", report: event.payload },
@@ -191,14 +184,14 @@ export function DrafWorkstation() {
                 {running && (
                   <div className="flex justify-start">
                     <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.045] px-4 py-2 text-sm text-white/60">
-                      <span className="h-2 w-2 animate-pulse rounded-full bg-trust-green" />
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-signal-green" />
                       DRAF is researching
                       <span className="cursor-blink" />
                     </div>
                   </div>
                 )}
                 {error && (
-                  <div className="rounded-[18px] border border-trust-orange/30 bg-trust-orange/10 px-4 py-3 text-sm text-trust-orange">
+                  <div className="rounded-[18px] border border-signal-orange/30 bg-signal-orange/10 px-4 py-3 text-sm text-signal-orange">
                     {error}
                   </div>
                 )}
@@ -220,15 +213,10 @@ export function DrafWorkstation() {
         </section>
 
         <aside className="hidden min-h-0 overflow-hidden xl:block">
-          <DrafOpsConsole
-            currentQuery={currentQuery}
-            logs={logs}
-            running={running}
-            activeStep={activeStep}
-            report={latestReport}
-          />
+          <PortfolioGenerator />
         </aside>
       </main>
     </div>
   );
 }
+

@@ -43,3 +43,17 @@ export async function streamResearchQuery(
     onEvent(JSON.parse(buffer) as DrafStreamEvent);
   }
 }
+
+export async function generatePortfolioDocx(oem: string, columns: string[]): Promise<Blob> {
+  const response = await fetch(`${API_BASE}/portfolio/docx`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ oem, columns }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Portfolio document failed with status ${response.status}`);
+  }
+
+  return response.blob();
+}

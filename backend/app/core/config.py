@@ -11,11 +11,26 @@ class Settings(BaseSettings):
     sqlite_fallback_url: str = "sqlite+aiosqlite:///./draf_local.db"
     qdrant_url: str = "http://localhost:6333"
     openai_api_key: str | None = None
+    tavily_api_key: str | None = None
+    firecrawl_api_key: str | None = None
+    gemini_api_key: str | None = None
+    groq_api_key: str | None = None
+    search_primary_provider: str = "tavily"
+    search_secondary_provider: str = "firecrawl"
+    llm_primary_provider: str = "gemini"
+    llm_fallback_provider: str = "groq"
+    gemini_model: str = "gemini-2.0-flash"
+    groq_model: str = "llama-3.3-70b-versatile"
+    live_provider_timeout: float = 10.0
     enable_live_fetch: bool = False
     frontend_origin: str = "http://127.0.0.1:5173"
     storage_root: str = Field(default="app/storage")
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     @property
     def effective_database_url(self) -> str:

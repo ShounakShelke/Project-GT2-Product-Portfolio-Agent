@@ -39,11 +39,10 @@ The final streamed report can contain:
 
 - `answer`
 - `sources`
-- `trust`
 - `oemCoverage`
 - `retrievalDiagnostics`
 
-The UI renders the user-facing Answer, Sources, and Trustability flow. Diagnostics and coverage are part of the API contract for debugging/export and future UI panels.
+The UI renders the user-facing Answer and Sources flow. Diagnostics and coverage are part of the API contract for debugging/export and future UI panels.
 
 ## Route Rules
 

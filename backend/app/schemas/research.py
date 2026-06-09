@@ -1,14 +1,21 @@
-from datetime import datetime, timezone
+﻿from datetime import datetime, timezone
 from typing import Any, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, Field, HttpUrl
 
-from app.schemas.enums import QueryType, SourceType, TrustLevel, VerificationStatus
+from app.schemas.enums import QueryType, SourceLevel, SourceType, VerificationStatus
 
 
 class QueryRequest(BaseModel):
     query: str = Field(min_length=2, max_length=500)
+
+
+class PortfolioRequest(BaseModel):
+    oem: str = Field(min_length=2, max_length=120)
+    columns: list[str] = Field(
+        default_factory=lambda: ["Image", "Name", "Application", "Price", "Payload", "GVW", "Passengers", "Range"]
+    )
 
 
 class QueryPlan(BaseModel):
@@ -28,7 +35,6 @@ class SourceRef(BaseModel):
     official: bool = True
     snippet: str | None = None
     accessedAt: str | None = None
-    confidence: int | None = None
     type: SourceType = SourceType.WEB
     evidenceCount: int = 0
 
@@ -36,7 +42,7 @@ class SourceRef(BaseModel):
 class DiscoveredSource(BaseModel):
     source_url: str
     source_type: SourceType
-    trust_level: TrustLevel
+    source_level: SourceLevel
     manufacturer: str
     product_hint: str | None = None
     title: str
@@ -52,7 +58,7 @@ class RawDocument(BaseModel):
 class FactValue(BaseModel):
     value: str
     source: str
-    confidence: int = Field(ge=0, le=100)
+    evidence_weight: int = Field(ge=0, le=100)
     evidence_text: str = ""
     verification_status: VerificationStatus = VerificationStatus.VERIFIED
 
@@ -67,7 +73,7 @@ class ExtractedProduct(BaseModel):
     features: list[str] = Field(default_factory=list)
     source_url: str
     extraction_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    extraction_confidence: int = Field(default=80, ge=0, le=100)
+    extraction_evidence_weight: int = Field(default=80, ge=0, le=100)
 
 
 class OemCoverage(BaseModel):
@@ -90,18 +96,6 @@ class RetrievalDiagnostics(BaseModel):
     productCount: int = 0
 
 
-class TrustData(BaseModel):
-    score: int = Field(ge=0, le=100)
-    evidenceCount: int
-    officialSources: int
-    crossVerification: Literal["Passed", "Partial", "Failed"]
-    level: TrustLevel
-    missingInformation: int = 0
-    conflictingInformation: int = 0
-    status: str = ""
-    badge: Literal["GREEN", "ORANGE", "RED"] = "RED"
-
-
 class AgentReport(BaseModel):
     query: str
     answer: str
@@ -113,7 +107,6 @@ class AgentReport(BaseModel):
     disadvantages: list[dict[str, Any]]
     recommendation: str
     sources: list[SourceRef]
-    trust: TrustData
     oemCoverage: list[OemCoverage] = Field(default_factory=list)
     retrievalDiagnostics: RetrievalDiagnostics = Field(default_factory=RetrievalDiagnostics)
     researchId: str = Field(default_factory=lambda: str(uuid4()))
@@ -122,3 +115,4 @@ class AgentReport(BaseModel):
 class StreamEvent(BaseModel):
     type: Literal["log", "step", "report", "error"]
     payload: dict[str, Any]
+

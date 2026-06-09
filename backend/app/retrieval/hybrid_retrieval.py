@@ -1,4 +1,4 @@
-import re
+﻿import re
 from dataclasses import dataclass
 
 from app.schemas.enums import VerificationStatus
@@ -40,7 +40,7 @@ class HybridRetrievalService:
                 if fact.verification_status == VerificationStatus.REJECT:
                     continue
                 if label.lower() in q or product.product_name.lower() in q or product.manufacturer.lower() in q:
-                    hits.append(RetrievalHit("structured", f"{product.product_name}:{label}", f"{product.product_name} {label}: {fact.value}", fact.confidence / 100))
+                    hits.append(RetrievalHit("structured", f"{product.product_name}:{label}", f"{product.product_name} {label}: {fact.value}", fact.evidence_weight / 100))
         return hits
 
     def _exact_model_hits(self, query: str, products: list[ExtractedProduct]) -> list[RetrievalHit]:
@@ -67,3 +67,4 @@ class HybridRetrievalService:
             if key not in best or hit.score > best[key].score:
                 best[key] = hit
         return sorted(best.values(), key=lambda hit: hit.score, reverse=True)
+

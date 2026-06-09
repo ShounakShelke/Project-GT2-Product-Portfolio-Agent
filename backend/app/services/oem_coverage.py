@@ -41,7 +41,7 @@ class OemSupportSnapshot:
     pagesCrawled: int = 0
     factsExtracted: int = 0
     coveragePercent: int = 0
-    trustPercent: int = 0
+    evidencePercent: int = 0
     lastCrawl: str | None = None
     nextAction: str = ""
 
@@ -125,7 +125,7 @@ class OemCoverageService:
             pagesCrawled=len(source_urls) if source_urls else len(discovered_urls),
             factsExtracted=fact_count,
             coveragePercent=self._coverage_percent(level, fact_count, source_urls),
-            trustPercent=self._trust_percent(level, fact_count, source_urls),
+            evidencePercent=self._evidence_percent(level, fact_count, source_urls),
             lastCrawl=now,
             nextAction=self._next_action(level),
         )
@@ -178,7 +178,7 @@ class OemCoverageService:
             return 20
         return min(100, 20 + level * 12 + len(source_urls) * 2 + fact_count)
 
-    def _trust_percent(self, level: int, fact_count: int, source_urls: set[str]) -> int:
+    def _evidence_percent(self, level: int, fact_count: int, source_urls: set[str]) -> int:
         if level <= 1:
             return 35 if level == 1 else 0
         return min(100, 45 + level * 8 + len(source_urls) * 2 + fact_count)

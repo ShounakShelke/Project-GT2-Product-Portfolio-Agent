@@ -31,7 +31,6 @@ async def init_db() -> None:
         QueryHistory,
         ResearchSession,
         SourcePage,
-        TrustAssessment,
         IngestionSource,
         KnowledgeEntity,
         KnowledgeRelationship,

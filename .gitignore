@@ -1,6 +1,15 @@
 /app/
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
 *.db
 backend/*.db
+backend/app/storage/**/*
+!backend/app/storage/**/
+!backend/app/storage/**/.gitkeep
 backend/*.egg-info/
 backend/.pytest_cache/
 backend/.coverage

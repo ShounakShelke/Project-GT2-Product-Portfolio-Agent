@@ -1,13 +1,13 @@
 from collections import Counter
 
 from app.schemas.enums import QueryType, VerificationStatus
-from app.schemas.research import AgentReport, ExtractedProduct, OemCoverage, QueryPlan, RetrievalDiagnostics, SourceRef, TrustData
+from app.schemas.research import AgentReport, ExtractedProduct, OemCoverage, QueryPlan, RetrievalDiagnostics, SourceRef
 from app.services.catalog import source_for
 
 
 MISSING = "That information was not found in the verified sources reviewed."
 MIN_ANSWER_CHARS = 200
-MAX_ANSWER_BLOCKS = 5
+MAX_ANSWER_BLOCKS = 8
 MINIMUM_ANSWER_CONTEXT = (
     "The answer is limited to the current DRAF verified evidence set, so unsupported details "
     "are intentionally left out instead of guessed."
@@ -69,13 +69,12 @@ class ReportAgent:
         self,
         plan: QueryPlan,
         products: list[ExtractedProduct],
-        trust: TrustData,
         diagnostics: RetrievalDiagnostics | None = None,
     ) -> AgentReport:
         products = self._rank_products(plan, products)
         answer_products = self._products_used_for_answer(plan, products)
         sources = self._sources_for(answer_products)
-        answer = self._enforce_generation_policy(self._answer(plan, answer_products, trust))
+        answer = self._enforce_generation_policy(self._answer(plan, answer_products))
 
         return AgentReport(
             query=plan.query,
@@ -88,20 +87,17 @@ class ReportAgent:
             disadvantages=self._missing_sections(answer_products),
             recommendation=self._recommendation(plan, answer_products),
             sources=sources,
-            trust=trust,
             oemCoverage=plan.oemCoverage,
             retrievalDiagnostics=diagnostics or RetrievalDiagnostics(),
         )
 
-    def _answer(self, plan: QueryPlan, products: list[ExtractedProduct], trust: TrustData) -> str:
+    def _answer(self, plan: QueryPlan, products: list[ExtractedProduct]) -> str:
         if not products:
             if "configured_oem" in plan.filters:
                 return self._not_ingested_answer(plan)
             return MISSING
 
         query = plan.query.lower()
-        if self._asks_why_trusted(query):
-            return self._trust_answer(trust)
         if self._asks_source_support(query):
             return self._source_support_answer(products)
         if self._asks_unavailable(query):
@@ -163,8 +159,20 @@ class ReportAgent:
             clean_lines.append(line)
         clean = "\n".join(clean_lines).strip()
         clean = clean or MISSING
+        clean = self._structure_answer(clean)
         clean = self._ensure_minimum_answer_length(clean)
         return self._limit_answer_blocks(clean)
+
+    def _structure_answer(self, answer: str) -> str:
+        if answer.startswith(MISSING) or answer.startswith("### "):
+            return answer
+        return "\n\n".join(
+            [
+                f"### Answer\n{answer}",
+                "### Conclusion\nUse this as a structured product-intelligence view, then confirm current market configuration, pricing, availability, homologation, and route fit directly with the OEM before procurement.",
+                "### Sources\nSource links used for this answer are listed below.",
+            ]
+        )
 
     def _not_ingested_answer(self, plan: QueryPlan) -> str:
         target = ", ".join(plan.manufacturers) if plan.manufacturers else "that OEM"
@@ -289,7 +297,7 @@ class ReportAgent:
                 "Those factors decide whether the available weight class translates into useful revenue movement or unnecessary operating cost."
             )
             lines.append(
-                "From a business perspective, the vehicle is most relevant where high-capacity movement, route reliability, and service network confidence matter more than electrification benefits."
+                "From a business perspective, the vehicle is most relevant where high-capacity movement, route reliability, and service-network certainty matter more than electrification benefits."
             )
             lines.append(
                 f"Conclusion: {product.product_name} is best treated as a heavy commercial workhorse in the current verified evidence set, with final suitability depending on route economics and configuration."
@@ -357,7 +365,7 @@ class ReportAgent:
                     f"| Payload Suitability | {self._factor_assessment(best, 'Payload')} |\n"
                     f"| Infrastructure Fit | {self._infrastructure_fit(best)} |\n"
                     f"| Fleet Scalability | {self._fleet_scalability(best)} |\n"
-                    f"| Data Confidence | {best.extraction_confidence}% extraction confidence |"
+                    f"| Evidence Completeness | {self._evidence_completeness(best)} |"
                 ),
                 (
                     f"The operational implication is that {best.product_name} should be tested against actual route length, loading pattern, depot dwell time, and charger access. "
@@ -381,7 +389,7 @@ class ReportAgent:
         if missing:
             caveat = (
                 f"Among currently verified ingested evidence, {best.product_name} is the strongest recommendation for {duty}. "
-                f"However, the full requested-OEM recommendation is only partially trusted because {', '.join(missing)} have not been ingested."
+                f"However, the full requested-OEM recommendation is incomplete because {', '.join(missing)} have not been ingested."
             )
         else:
             caveat = (
@@ -518,7 +526,8 @@ class ReportAgent:
         for label in ("Range", "Battery Capacity", "Payload", "Charging", "GVW/GTW"):
             if self._has_value(product, label):
                 score += 1
-        return (score, -self._missing_count(product), product.extraction_confidence, product.product_name)
+        accepted = sum(1 for fact in product.attributes.values() if fact.value != "REJECT")
+        return (score, -self._missing_count(product), accepted, product.product_name)
 
     def _strategy_answer(self, products: list[ExtractedProduct]) -> str:
         makers: dict[str, list[ExtractedProduct]] = {}
@@ -556,15 +565,6 @@ class ReportAgent:
                 source = fact.source if fact and fact.verification_status != VerificationStatus.REJECT else MISSING
                 lines.append(f"  - {label}: {value} | Source: {source}")
         return "\n".join(lines)
-
-    def _trust_answer(self, trust: TrustData) -> str:
-        return "\n\n".join(
-            [
-                f"The answer currently carries a trust score of {trust.score}% and a status of {trust.status}. This score reflects the amount of accepted evidence, the number of official sources, missing information, and whether cross-verification passed.",
-                f"The evidence base contains {trust.evidenceCount} accepted facts from {trust.officialSources} official source(s). Cross-verification is marked {trust.crossVerification}, with {trust.missingInformation} missing information item(s) and {trust.conflictingInformation} conflict(s).",
-                "Operationally, this means the answer is suitable for product intelligence screening, but procurement decisions should still confirm final market configuration, homologation, pricing, and route-specific performance directly with the OEM.",
-            ]
-        )
 
     def _unavailable_answer(self, products: list[ExtractedProduct]) -> str:
         lines = []
@@ -744,6 +744,11 @@ class ReportAgent:
     def _missing_count(self, product: ExtractedProduct) -> int:
         return sum(1 for fact in product.attributes.values() if fact.value == "REJECT")
 
+    def _evidence_completeness(self, product: ExtractedProduct) -> str:
+        accepted = sum(1 for fact in product.attributes.values() if fact.value != "REJECT")
+        total = len(product.attributes)
+        return f"{accepted} of {total} fields found" if total else "No structured fields found"
+
     def _coverage_table(self, coverage: list[OemCoverage]) -> str:
         lines = [
             "| OEM | Evidence Status | Products Evaluated | Procurement Use |",
@@ -802,9 +807,6 @@ class ReportAgent:
                 "show supporting evidence",
             )
         )
-
-    def _asks_why_trusted(self, query: str) -> bool:
-        return ("why" in query and "trust" in query) or "marked as trusted" in query
 
     def _asks_unavailable(self, query: str) -> bool:
         return "unavailable" in query or "missing information" in query

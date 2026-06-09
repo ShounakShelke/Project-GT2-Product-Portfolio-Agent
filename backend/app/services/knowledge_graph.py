@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+﻿from dataclasses import dataclass
 
 from app.schemas.enums import VerificationStatus
 from app.schemas.research import ExtractedProduct
@@ -17,7 +17,7 @@ class GraphRelationship:
     relationship: str
     object_key: str
     source_url: str
-    confidence: int
+    evidence_weight: int
 
 
 class KnowledgeGraphService:
@@ -33,14 +33,14 @@ class KnowledgeGraphService:
         for product in products:
             oem_key = add("OEM", product.manufacturer)
             vehicle_key = add("Vehicle", product.product_name)
-            relationships.append(self._rel(oem_key, "owns", vehicle_key, product.source_url, product.extraction_confidence))
+            relationships.append(self._rel(oem_key, "owns", vehicle_key, product.source_url, product.extraction_evidence_weight))
 
             segment_key = add("Market Segment", product.category)
-            relationships.append(self._rel(vehicle_key, "belongs_to", segment_key, product.source_url, product.extraction_confidence))
+            relationships.append(self._rel(vehicle_key, "belongs_to", segment_key, product.source_url, product.extraction_evidence_weight))
 
             for use_case in product.use_cases:
                 use_case_key = add("Use Case", use_case)
-                relationships.append(self._rel(vehicle_key, "supports", use_case_key, product.source_url, product.extraction_confidence))
+                relationships.append(self._rel(vehicle_key, "supports", use_case_key, product.source_url, product.extraction_evidence_weight))
 
             field_map = {
                 "Battery Capacity": "Battery",
@@ -54,7 +54,7 @@ class KnowledgeGraphService:
                 if not fact or fact.verification_status == VerificationStatus.REJECT:
                     continue
                 object_key = add(entity_type, fact.value)
-                relationships.append(self._rel(vehicle_key, "uses" if entity_type in {"Battery", "Powertrain", "Charging System"} else "has", object_key, fact.source, fact.confidence))
+                relationships.append(self._rel(vehicle_key, "uses" if entity_type in {"Battery", "Powertrain", "Charging System"} else "has", object_key, fact.source, fact.evidence_weight))
 
         return list(entities.values()), relationships
 
@@ -62,11 +62,12 @@ class KnowledgeGraphService:
         _, relationships = self.build(products)
         return [f"{rel.subject_key} {rel.relationship} {rel.object_key}" for rel in relationships]
 
-    def _rel(self, subject: str, relationship: str, object_key: str, source_url: str, confidence: int) -> GraphRelationship:
+    def _rel(self, subject: str, relationship: str, object_key: str, source_url: str, evidence_weight: int) -> GraphRelationship:
         return GraphRelationship(
             subject_key=subject,
             relationship=relationship,
             object_key=object_key,
             source_url=source_url,
-            confidence=confidence,
+            evidence_weight=evidence_weight,
         )
+

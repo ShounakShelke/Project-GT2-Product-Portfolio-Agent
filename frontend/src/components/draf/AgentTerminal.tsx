@@ -1,6 +1,19 @@
-import { Check, Circle, Loader2 } from "lucide-react";
-import { useEffect, useRef } from "react";
-import type { AgentReport } from "./ReportView";
+import {
+  Building2,
+  Check,
+  Circle,
+  Download,
+  Eye,
+  FileText,
+  Loader2,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { generatePortfolioDocx } from "@/lib/draf-api";
 
 export interface LogLine {
   ts: string;
@@ -8,45 +21,19 @@ export interface LogLine {
   kind?: "info" | "ok" | "warn";
 }
 
-export const AGENT_WORKFLOW = [
-  { agent: "Query Router", phase: "Analysis", task: "Analyzing query" },
-  { agent: "Planner Agent", phase: "Planning", task: "Planning research strategy" },
-  { agent: "Discovery Agent", phase: "Discovery", task: "Searching official sources" },
-  { agent: "Discovery Agent", phase: "Discovery", task: "Discovering product pages" },
-  { agent: "Web Reader", phase: "Reading", task: "Reading webpages" },
-  { agent: "PDF Reader", phase: "Reading", task: "Reading brochures/PDFs" },
-  { agent: "Extraction Agent", phase: "Extraction", task: "Extracting facts" },
-  { agent: "Validation Agent", phase: "Validation", task: "Cross-validating evidence" },
-  { agent: "Knowledge Agent", phase: "Knowledge", task: "Updating knowledge graph" },
-  { agent: "Retrieval Agent", phase: "Retrieval", task: "Assembling hybrid context" },
-  { agent: "Report Agent", phase: "Generation", task: "Generating answer" },
-  { agent: "Trust Engine", phase: "Trust", task: "Calculating trust score" },
-  { agent: "Research Agent", phase: "Complete", task: "Research complete" },
-] as const;
-
-function trustStatus(score: number) {
-  if (score >= 71) return "TRUSTED";
-  if (score >= 50) return "SOMEHOW TRUSTED";
-  return "NOT TRUSTED";
+function logToneClass(line: LogLine) {
+  const msg = line.msg.toLowerCase();
+  if (line.kind === "warn" || msg.includes("error") || msg.includes("failed")) return "text-signal-red";
+  if (msg.includes("search")) return "text-sky-300";
+  if (msg.includes("discover") || msg.includes("source")) return "text-yellow-300";
+  if (msg.includes("extract") || msg.includes("validat") || msg.includes("normalized")) return "text-signal-green";
+  if (msg.includes("report") || msg.includes("portfolio") || msg.includes("answer generated")) return "text-purple-300";
+  if (line.kind === "ok") return "text-signal-green";
+  return "text-light-grey";
 }
 
-function trustColor(score: number) {
-  if (score >= 71) return "text-trust-green";
-  if (score >= 50) return "text-trust-orange";
-  return "text-trust-red";
-}
-
-function extractNumber(logs: LogLine[], pattern: RegExp) {
-  for (const log of [...logs].reverse()) {
-    const match = log.msg.match(pattern);
-    if (match?.[1]) return Number(match[1]);
-  }
-  return 0;
-}
-
-function latestReadSource(logs: LogLine[]) {
-  const read = [...logs].reverse().find((log) => log.msg.startsWith("Read "));
-  return read?.msg.replace(/^Read\s+[^:]+:\s*/, "") ?? "Waiting for source activity";
+function slug(value: string) {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "portfolio";
 }
 
 export function SystemLogTerminal({ logs, running }: { logs: LogLine[]; running: boolean }) {
@@ -60,12 +47,12 @@ export function SystemLogTerminal({ logs, running }: { logs: LogLine[]; running:
     <div className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/10 bg-black font-mono shadow-[0_18px_56px_rgba(0,0,0,0.35)]">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-trust-red/80" />
-          <span className="h-2 w-2 rounded-full bg-trust-orange/80" />
-          <span className="h-2 w-2 rounded-full bg-trust-green/80" />
+          <span className="h-2 w-2 rounded-full bg-signal-red/80" />
+          <span className="h-2 w-2 rounded-full bg-signal-orange/80" />
+          <span className="h-2 w-2 rounded-full bg-signal-green/80" />
         </div>
         <span className="text-[10px] uppercase text-light-grey/62">draf-system.log</span>
-        <span className={`text-[10px] ${running ? "text-trust-green" : "text-light-grey/40"}`}>
+        <span className={`text-[10px] ${running ? "text-signal-green" : "text-light-grey/40"}`}>
           {running ? "LIVE" : "IDLE"}
         </span>
       </div>
@@ -82,15 +69,7 @@ export function SystemLogTerminal({ logs, running }: { logs: LogLine[]; running:
           return (
             <div key={`${line.ts}-${index}`} className="fade-up mb-3">
               <div className="text-grey">[{line.ts}]</div>
-              <div
-                className={
-                  line.kind === "ok"
-                    ? "text-trust-green"
-                    : line.kind === "warn"
-                    ? "text-trust-orange"
-                    : "text-light-grey"
-                }
-              >
+              <div className={logToneClass(line)}>
                 {line.msg}
                 {isLast && <span className="cursor-blink" />}
               </div>
@@ -102,115 +81,215 @@ export function SystemLogTerminal({ logs, running }: { logs: LogLine[]; running:
   );
 }
 
-function Metric({ label, value, tone }: { label: string; value: string | number; tone?: string }) {
-  return (
-    <div className="rounded-[8px] bg-white/[0.04] px-3 py-2">
-      <div className="text-[9px] uppercase text-light-grey/42">{label}</div>
-      <div className={`mt-1 truncate text-sm font-semibold ${tone ?? "text-white/86"}`}>{value}</div>
-    </div>
-  );
-}
+export function PortfolioGenerator() {
+  const [oem, setOem] = useState("Ashok Leyland");
+  const [columns, setColumns] = useState(["Image", "Name", "Application", "Price", "Payload", "GVW", "Passengers", "Range"]);
+  const [newColumn, setNewColumn] = useState("");
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editingValue, setEditingValue] = useState("");
+  const [running, setRunning] = useState(false);
+  const [status, setStatus] = useState("Enter an OEM and generate a Word portfolio.");
+  const [docUrl, setDocUrl] = useState<string | null>(null);
+  const [fileName, setFileName] = useState("portfolio.docx");
+  const [error, setError] = useState<string | null>(null);
 
-export function DrafOpsConsole({
-  currentQuery,
-  logs,
-  running,
-  activeStep,
-  report,
-}: {
-  currentQuery: string;
-  logs: LogLine[];
-  running: boolean;
-  activeStep: number;
-  report?: AgentReport | null;
-}) {
-  const current = AGENT_WORKFLOW[Math.min(activeStep, AGENT_WORKFLOW.length - 1)];
-  const sourcesProcessed = report?.sources.length ?? extractNumber(logs, /Discovered\s+(\d+)/i);
-  const pagesRead = logs.filter((log) => log.msg.startsWith("Read ")).length;
-  const productRecords = extractNumber(logs, /Extracted\s+(\d+)/i);
-  const factsExtracted = report?.trust.evidenceCount ?? productRecords;
-  const confidence = report?.trust.score ?? Math.min(70, Math.max(5, activeStep * 8));
-  const activeSource = latestReadSource(logs);
-  const status = report?.trust.status?.replaceAll("_", " ") ?? trustStatus(confidence);
+  useEffect(() => {
+    return () => {
+      if (docUrl) URL.revokeObjectURL(docUrl);
+    };
+  }, [docUrl]);
+
+  const submit = async () => {
+    const name = oem.trim();
+    if (!name || running) return;
+    setRunning(true);
+    setError(null);
+    setStatus("Running backend discovery, extraction, and document generation...");
+    if (docUrl) URL.revokeObjectURL(docUrl);
+    setDocUrl(null);
+
+    try {
+      const blob = await generatePortfolioDocx(name, columns);
+      const url = URL.createObjectURL(blob);
+      const nextName = `${slug(name)}_portfolio.docx`;
+      setDocUrl(url);
+      setFileName(nextName);
+      setStatus("Portfolio document ready.");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Portfolio document failed";
+      setError(message);
+      setStatus("Document generation failed.");
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const addColumn = () => {
+    const value = newColumn.trim();
+    if (!value || columns.some((column) => column.toLowerCase() === value.toLowerCase())) return;
+    setColumns((current) => [...current, value]);
+    setNewColumn("");
+  };
+
+  const startEdit = (index: number) => {
+    setEditingIndex(index);
+    setEditingValue(columns[index]);
+  };
+
+  const saveEdit = () => {
+    const value = editingValue.trim();
+    if (editingIndex === null || !value) return;
+    setColumns((current) => current.map((column, index) => (index === editingIndex ? value : column)));
+    setEditingIndex(null);
+    setEditingValue("");
+  };
+
+  const deleteColumn = (index: number) => {
+    setColumns((current) => current.filter((_, columnIndex) => columnIndex !== index));
+    if (editingIndex === index) {
+      setEditingIndex(null);
+      setEditingValue("");
+    }
+  };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/10 bg-black font-mono shadow-[0_18px_56px_rgba(0,0,0,0.35)]">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-        <span className="text-[10px] uppercase text-light-grey/62">DRAF Ops Console</span>
-        <span className={`text-[10px] ${running ? "text-trust-green" : "text-light-grey/40"}`}>
-          {running ? "ACTIVE" : "STANDBY"}
-        </span>
+    <div className="flex h-full flex-col overflow-hidden rounded-[18px] border border-white/10 bg-black shadow-[0_18px_56px_rgba(0,0,0,0.35)]">
+      <div className="border-b border-white/10 px-4 py-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] uppercase text-light-grey/62">Portfolio Generator</span>
+          <span className={`text-[10px] ${running ? "text-signal-green" : "text-light-grey/40"}`}>
+            {running ? "RUNNING" : "READY"}
+          </span>
+        </div>
+        <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-white">
+          <FileText className="h-4 w-4 text-white/70" />
+          DOCX report workspace
+        </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        <div className="rounded-[8px] border border-trust-green/25 bg-trust-green/8 px-3 py-3">
-          <div className="text-[9px] uppercase text-trust-green/80">Agent State</div>
-          <div className="mt-1 flex items-center gap-2 text-sm font-semibold text-white">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+        <div className="rounded-[8px] border border-white/12 bg-white/[0.04] p-3">
+          <label htmlFor="portfolio-oem" className="text-[9px] uppercase text-light-grey/42">
+            OEM Name
+          </label>
+          <div className="mt-2 flex items-center gap-2 rounded-[8px] border border-white/12 bg-black px-3 py-2">
+            <Building2 className="h-4 w-4 shrink-0 text-white/42" />
+            <input
+              id="portfolio-oem"
+              value={oem}
+              onChange={(event) => setOem(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") submit();
+              }}
+              disabled={running}
+              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/32 disabled:opacity-60"
+              placeholder="Ashok Leyland"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={submit}
+            disabled={running || !oem.trim() || columns.length === 0}
+            className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[8px] bg-white px-3 text-sm font-semibold text-black transition hover:bg-light-grey disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+            Generate Portfolio
+          </button>
+        </div>
+
+        <div className="rounded-[8px] border border-white/12 bg-white/[0.04] px-3 py-3">
+          <div className="text-[9px] uppercase text-light-grey/42">Document State</div>
+          <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-white">
             {running ? (
-              <Loader2 className="h-4 w-4 animate-spin text-trust-green" />
+              <Loader2 className="h-4 w-4 animate-spin text-signal-green" />
             ) : (
               <Circle className="h-4 w-4 text-white/34" />
             )}
-            {running ? current.agent : "Ready"}
+            {docUrl ? fileName : running ? "Generating document" : "Waiting"}
           </div>
-          <div className="mt-1 text-[11px] text-light-grey/58">{running ? current.task : "Awaiting research task"}</div>
+          <div className="mt-2 text-xs leading-5 text-white/62">{status}</div>
+          {error && <div className="mt-2 text-xs leading-5 text-signal-red">{error}</div>}
+          {docUrl && (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <a
+                href={docUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-[8px] border border-white/12 bg-white/[0.06] text-xs font-semibold text-white transition hover:bg-white/[0.1]"
+              >
+                <Eye className="h-4 w-4" />
+                View
+              </a>
+              <a
+                href={docUrl}
+                download={fileName}
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-[8px] bg-white text-xs font-semibold text-black transition hover:bg-light-grey"
+              >
+                <Download className="h-4 w-4" />
+                Download
+              </a>
+            </div>
+          )}
         </div>
 
-        <div className="mt-3 rounded-[8px] bg-white/[0.04] px-3 py-3">
-          <div className="text-[9px] uppercase text-light-grey/42">Current Query</div>
-          <div className="mt-1 text-xs leading-5 text-white/82">{currentQuery || "No active query"}</div>
-        </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Metric label="Current Phase" value={running ? current.phase : report ? "Complete" : "Idle"} />
-          <Metric label="Sources Processed" value={sourcesProcessed} />
-          <Metric label="Pages Read" value={pagesRead} />
-          <Metric label="Facts Extracted" value={factsExtracted} />
-          <Metric label="Current Confidence" value={`${confidence}%`} tone={trustColor(confidence)} />
-          <Metric label="Trust Projection" value={status} tone={trustColor(confidence)} />
-        </div>
-
-        <div className="mt-3 rounded-[8px] bg-white/[0.04] px-3 py-3">
-          <div className="text-[9px] uppercase text-light-grey/42">Active Source</div>
-          <div className="mt-1 text-xs leading-5 text-white/72">{activeSource}</div>
-        </div>
-
-        <div className="mt-4">
-          <div className="mb-2 text-[10px] uppercase text-light-grey/50">Research Progress</div>
-          <ol className="space-y-1.5">
-            {AGENT_WORKFLOW.map((step, index) => {
-              const done = index < activeStep || (!running && report && index <= activeStep);
-              const active = running && index === activeStep;
-              return (
-                <li
-                  key={`${step.agent}-${step.task}`}
-                  className={`grid grid-cols-[18px_1fr] gap-2 rounded-[8px] px-2 py-1.5 ${
-                    active
-                      ? "bg-white/[0.08] text-white"
-                      : done
-                      ? "text-light-grey/72"
-                      : "text-white/28"
-                  }`}
-                >
-                  <span className="mt-0.5 flex h-4 w-4 items-center justify-center">
-                    {done && !active ? (
-                      <Check className="h-3.5 w-3.5 text-trust-green" />
-                    ) : active ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-trust-green" />
-                    ) : (
-                      <Circle className="h-2.5 w-2.5" />
-                    )}
-                  </span>
-                  <span className="min-w-0">
-                    <span className={`block truncate text-[10px] ${active ? "text-trust-green" : ""}`}>
-                      {step.phase}
-                    </span>
-                    <span className="block truncate text-[9px] text-current/70">{step.task}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+        <div className="flex min-h-0 flex-1 flex-col rounded-[8px] bg-white/[0.04] p-3">
+          <div className="mb-2 text-[9px] uppercase text-light-grey/42">DOCX Column CRUD</div>
+          <div className="flex items-center gap-2">
+            <input
+              value={newColumn}
+              onChange={(event) => setNewColumn(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") addColumn();
+              }}
+              className="h-9 min-w-0 flex-1 rounded-[8px] border border-white/10 bg-black px-2 text-xs text-white outline-none placeholder:text-white/30"
+              placeholder="Add column"
+            />
+            <button
+              type="button"
+              onClick={addColumn}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-white text-black transition hover:bg-light-grey"
+              aria-label="Add column"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+            {columns.map((label, index) => (
+              <div key={`${label}-${index}`} className="grid h-10 grid-cols-[1fr_28px_28px] items-center gap-1 rounded-[8px] border border-white/8 px-2">
+                {editingIndex === index ? (
+                  <input
+                    value={editingValue}
+                    onChange={(event) => setEditingValue(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") saveEdit();
+                      if (event.key === "Escape") setEditingIndex(null);
+                    }}
+                    className="min-w-0 bg-transparent text-xs text-white outline-none"
+                  />
+                ) : (
+                  <span className="truncate text-xs text-white/72">{label}</span>
+                )}
+                {editingIndex === index ? (
+                  <button type="button" onClick={saveEdit} className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white text-black" aria-label="Save column">
+                    <Check className="h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => startEdit(index)} className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white/[0.06] text-white hover:bg-white/[0.1]" aria-label="Edit column">
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {editingIndex === index ? (
+                  <button type="button" onClick={() => setEditingIndex(null)} className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white/[0.06] text-white hover:bg-white/[0.1]" aria-label="Cancel edit">
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => deleteColumn(index)} className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white/[0.06] text-signal-red hover:bg-white/[0.1]" aria-label="Delete column">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

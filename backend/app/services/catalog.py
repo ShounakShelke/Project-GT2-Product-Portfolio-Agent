@@ -1,9 +1,9 @@
-from app.schemas.enums import SourceType
+﻿from app.schemas.enums import SourceType
 from app.schemas.research import FactValue, SourceRef
 
 
-def fact(value: str, source: str, confidence: int, evidence: str) -> FactValue:
-    return FactValue(value=value, source=source, confidence=confidence, evidence_text=evidence)
+def fact(value: str, source: str, evidence_weight: int, evidence: str) -> FactValue:
+    return FactValue(value=value, source=source, evidence_weight=evidence_weight, evidence_text=evidence)
 
 
 VOLVO_FM_URL = "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
@@ -22,7 +22,7 @@ OFFICIAL_SOURCES: dict[str, SourceRef] = {
         url=VOLVO_FM_URL,
         official=True,
         type=SourceType.WEB,
-        confidence=96,
+        evidence_weight=96,
         accessedAt="2026-06-05",
         snippet="Volvo FM Electric specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh, range up to 470 km, and CCS charging at 350 kW from 20-80% in around 65 minutes.",
     ),
@@ -31,7 +31,7 @@ OFFICIAL_SOURCES: dict[str, SourceRef] = {
         url=SCANIA_BEV_URL,
         official=True,
         type=SourceType.WEB,
-        confidence=96,
+        evidence_weight=96,
         accessedAt="2026-06-05",
         snippet="Scania lists battery-electric truck technical specifications including power, batteries, charging, range and GTW.",
     ),
@@ -40,7 +40,7 @@ OFFICIAL_SOURCES: dict[str, SourceRef] = {
         url=TATA_CV_URL,
         official=True,
         type=SourceType.WEB,
-        confidence=90,
+        evidence_weight=90,
         accessedAt="2026-06-05",
         snippet="Tata Motors describes its commercial vehicle portfolio and zero-emission commercial mobility focus.",
     ),
@@ -49,7 +49,7 @@ OFFICIAL_SOURCES: dict[str, SourceRef] = {
         url=TATA_SIGNA_URL,
         official=True,
         type=SourceType.WEB,
-        confidence=92,
+        evidence_weight=92,
         accessedAt="2026-06-05",
         snippet="Official Tata Trucks product page for Tata Signa 5530.S tractor-trailer.",
     ),
@@ -58,7 +58,7 @@ OFFICIAL_SOURCES: dict[str, SourceRef] = {
         url=TATA_SIGNA_PDF,
         official=True,
         type=SourceType.PDF,
-        confidence=94,
+        evidence_weight=94,
         accessedAt="2026-06-05",
         snippet="Tata Signa leaflet lists model Signa 5530.S and gross vehicle weight of 55,000 kg.",
     ),
@@ -67,7 +67,7 @@ OFFICIAL_SOURCES: dict[str, SourceRef] = {
         url=TATA_TRUCKS_LAUNCH_URL,
         official=True,
         type=SourceType.WEB,
-        confidence=88,
+        evidence_weight=88,
         accessedAt="2026-06-05",
         snippet="Tata launched Tata Trucks.ev, India's widest electric truck range based on I-MOEV architecture.",
     ),
@@ -76,7 +76,7 @@ OFFICIAL_SOURCES: dict[str, SourceRef] = {
         url=TATA_ACE_EV_PDF,
         official=True,
         type=SourceType.PDF,
-        confidence=94,
+        evidence_weight=94,
         accessedAt="2026-06-05",
         snippet="Official Tata Ace EV product note lists certified range, GVW, payload and EVOGEN powertrain details.",
     ),
@@ -85,7 +85,7 @@ OFFICIAL_SOURCES: dict[str, SourceRef] = {
         url=TATA_ACE_EV_BROCHURE,
         official=True,
         type=SourceType.PDF,
-        confidence=90,
+        evidence_weight=90,
         accessedAt="2026-06-05",
         snippet="Official Tata Ace EV brochure lists battery capacity as 21.3 kWh and payload as 600 kg.",
     ),
@@ -331,7 +331,7 @@ def source_for(url: str) -> SourceRef:
                     url=url,
                     official=True,
                     type=SourceType(row["type"]),
-                    confidence=84,
+                    evidence_weight=84,
                     accessedAt="2026-06-08",
                     snippet=row["text"][:280],
                 )
@@ -340,6 +340,7 @@ def source_for(url: str) -> SourceRef:
         url=url,
         official=True,
         type=SourceType.WEB,
-        confidence=75,
+        evidence_weight=75,
         accessedAt="2026-06-05",
     )
+

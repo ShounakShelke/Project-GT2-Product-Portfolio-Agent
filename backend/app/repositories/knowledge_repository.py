@@ -3,7 +3,7 @@ import json
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.knowledge import Manufacturer, Product, ResearchSession, SourcePage, TrustAssessment
+from app.models.knowledge import Manufacturer, Product, ResearchSession, SourcePage
 from app.schemas.research import AgentReport, DiscoveredSource, ExtractedProduct
 
 
@@ -42,16 +42,6 @@ class KnowledgeRepository:
             report_json=json.dumps(report.model_dump(mode="json")),
         )
         self.session.add(research)
-        self.session.add(
-            TrustAssessment(
-                research_session_id=report.researchId,
-                score=report.trust.score,
-                evidence_count=report.trust.evidenceCount,
-                official_sources=report.trust.officialSources,
-                cross_verification=report.trust.crossVerification,
-                level=report.trust.level.value,
-            )
-        )
         await self.session.commit()
 
     async def list_manufacturers(self) -> list[Manufacturer]:
