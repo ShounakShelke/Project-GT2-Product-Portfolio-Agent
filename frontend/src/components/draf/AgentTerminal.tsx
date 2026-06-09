@@ -19,10 +19,27 @@ export interface LogLine {
   ts: string;
   msg: string;
   kind?: "info" | "ok" | "warn";
+  channel?: "chatbot" | "portfolio" | "system";
 }
 
 function logToneClass(line: LogLine) {
   const msg = line.msg.toLowerCase();
+  if (line.channel === "portfolio") {
+    if (line.kind === "warn" || msg.includes("error") || msg.includes("failed")) return "text-signal-red";
+    if (msg.includes("docx") || msg.includes("document") || msg.includes("portfolio")) return "text-purple-300";
+    if (msg.includes("backend") || msg.includes("running")) return "text-cyan-300";
+    if (msg.includes("ready") || line.kind === "ok") return "text-signal-green";
+    return "text-fuchsia-200";
+  }
+  if (line.channel === "chatbot") {
+    if (line.kind === "warn" || msg.includes("error") || msg.includes("failed")) return "text-signal-orange";
+    if (msg.includes("search")) return "text-sky-300";
+    if (msg.includes("discover") || msg.includes("source")) return "text-yellow-300";
+    if (msg.includes("extract") || msg.includes("validat") || msg.includes("normalized")) return "text-signal-green";
+    if (msg.includes("answer") || msg.includes("synthesis")) return "text-blue-200";
+    if (line.kind === "ok") return "text-signal-green";
+    return "text-light-grey";
+  }
   if (line.kind === "warn" || msg.includes("error") || msg.includes("failed")) return "text-signal-red";
   if (msg.includes("search")) return "text-sky-300";
   if (msg.includes("discover") || msg.includes("source")) return "text-yellow-300";
@@ -70,6 +87,11 @@ export function SystemLogTerminal({ logs, running }: { logs: LogLine[]; running:
             <div key={`${line.ts}-${index}`} className="fade-up mb-3">
               <div className="text-grey">[{line.ts}]</div>
               <div className={logToneClass(line)}>
+                {line.channel && (
+                  <span className="mr-2 text-[9px] uppercase tracking-wider text-white/35">
+                    {line.channel}
+                  </span>
+                )}
                 {line.msg}
                 {isLast && <span className="cursor-blink" />}
               </div>
@@ -81,7 +103,13 @@ export function SystemLogTerminal({ logs, running }: { logs: LogLine[]; running:
   );
 }
 
-export function PortfolioGenerator() {
+export function PortfolioGenerator({
+  onLog,
+  onRunningChange,
+}: {
+  onLog?: (line: LogLine) => void;
+  onRunningChange?: (running: boolean) => void;
+}) {
   const [oem, setOem] = useState("Ashok Leyland");
   const [columns, setColumns] = useState(["Image", "Name", "Application", "Price", "Payload", "GVW", "Passengers", "Range"]);
   const [newColumn, setNewColumn] = useState("");
@@ -102,11 +130,23 @@ export function PortfolioGenerator() {
   const submit = async () => {
     const name = oem.trim();
     if (!name || running) return;
+    const pushLog = (msg: string, kind: LogLine["kind"] = "info") =>
+      onLog?.({
+        ts: new Date().toLocaleTimeString(),
+        msg,
+        kind,
+        channel: "portfolio",
+      });
     setRunning(true);
+    onRunningChange?.(true);
     setError(null);
     setStatus("Running backend discovery, extraction, and document generation...");
     if (docUrl) URL.revokeObjectURL(docUrl);
     setDocUrl(null);
+    pushLog(`Portfolio request queued for ${name}`);
+    pushLog(`Backend running /portfolio/docx with ${columns.length} DOCX column(s)`);
+    pushLog("Backend process: source discovery, Vahan/OEM evidence merge, extraction, and DOCX table generation");
+    let stoppedWithError = false;
 
     try {
       const blob = await generatePortfolioDocx(name, columns);
@@ -115,12 +155,17 @@ export function PortfolioGenerator() {
       setDocUrl(url);
       setFileName(nextName);
       setStatus("Portfolio document ready.");
+      pushLog(`DOCX ready: ${nextName}`, "ok");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Portfolio document failed";
+      stoppedWithError = true;
       setError(message);
       setStatus("Document generation failed.");
+      pushLog(`Portfolio generation failed: ${message}`, "warn");
     } finally {
+      pushLog(stoppedWithError ? "Portfolio backend process stopped with an error" : "Portfolio backend process stopped", stoppedWithError ? "warn" : "ok");
       setRunning(false);
+      onRunningChange?.(false);
     }
   };
 

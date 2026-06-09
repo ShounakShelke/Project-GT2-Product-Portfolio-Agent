@@ -5,6 +5,7 @@
 ```text
 User enters query
   -> frontend/src/components/draf/DrafWorkstation.tsx
+  -> draf-system.log chatbot channel
   -> frontend/src/lib/draf-api.ts
   -> POST /query/stream
   -> backend/app/api/routes.py
@@ -21,6 +22,7 @@ Portfolio generation is separate from chatbot:
 OEM name
   -> frontend Portfolio Generator
   -> column add/edit/delete controls
+  -> draf-system.log portfolio channel
   -> POST /portfolio/docx
   -> backend discovery / reader / extraction / validation
   -> DOCX product portfolio table using selected columns

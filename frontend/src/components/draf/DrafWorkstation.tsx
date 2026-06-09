@@ -69,6 +69,7 @@ export function DrafWorkstation() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [logs, setLogs] = useState<LogLine[]>([]);
   const [running, setRunning] = useState(false);
+  const [portfolioRunning, setPortfolioRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const convoRef = useRef<HTMLDivElement>(null);
 
@@ -91,15 +92,17 @@ export function DrafWorkstation() {
         ts: new Date().toLocaleTimeString(),
         msg: current.length ? "---- next query ----" : "---- research session started ----",
         kind: "info",
+        channel: "chatbot",
       },
     ]);
     setError(null);
     setRunning(true);
+    let stoppedWithError = false;
 
     try {
       await streamResearchQuery(q, (event) => {
         if (event.type === "log") {
-          setLogs((current) => [...current, event.payload]);
+          setLogs((current) => [...current, { ...event.payload, channel: "chatbot" }]);
         }
         if (event.type === "step") {
           return;
@@ -111,17 +114,37 @@ export function DrafWorkstation() {
           ]);
         }
         if (event.type === "error") {
+          stoppedWithError = true;
           setError(event.payload.message);
+          setLogs((current) => [
+            ...current,
+            {
+              ts: new Date().toLocaleTimeString(),
+              msg: `Chatbot stopped: ${event.payload.message}`,
+              kind: "warn",
+              channel: "chatbot",
+            },
+          ]);
         }
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Backend unavailable";
+      stoppedWithError = true;
       setError(message);
       setLogs((current) => [
         ...current,
-        { ts: new Date().toLocaleTimeString(), msg: message, kind: "warn" },
+        { ts: new Date().toLocaleTimeString(), msg: `Chatbot request failed: ${message}`, kind: "warn", channel: "chatbot" },
       ]);
     } finally {
+      setLogs((current) => [
+        ...current,
+        {
+          ts: new Date().toLocaleTimeString(),
+          msg: stoppedWithError ? "Chatbot process stopped with an error" : "Chatbot process stopped",
+          kind: stoppedWithError ? "warn" : "ok",
+          channel: "chatbot",
+        },
+      ]);
       setRunning(false);
     }
   };
@@ -149,7 +172,7 @@ export function DrafWorkstation() {
 
       <main className="grid h-full min-h-0 grid-cols-1 gap-3 overflow-hidden px-4 pb-4 pt-[92px] xl:grid-cols-[310px_minmax(0,1fr)_330px]">
         <aside className="hidden min-h-0 overflow-hidden xl:block">
-          <SystemLogTerminal logs={logs} running={running} />
+          <SystemLogTerminal logs={logs} running={running || portfolioRunning} />
         </aside>
 
         <section className="flex min-h-0 flex-col overflow-hidden bg-black">
@@ -213,7 +236,10 @@ export function DrafWorkstation() {
         </section>
 
         <aside className="hidden min-h-0 overflow-hidden xl:block">
-          <PortfolioGenerator />
+          <PortfolioGenerator
+            onLog={(line) => setLogs((current) => [...current, line])}
+            onRunningChange={setPortfolioRunning}
+          />
         </aside>
       </main>
     </div>

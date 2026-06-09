@@ -29,3 +29,10 @@ This changelog is updated for each implementation prompt so project status stays
 - Added live chatbot research support through Tavily and Firecrawl search, followed by Gemini synthesis with Groq fallback.
 - Changed chatbot output structure to exactly `Answer`, `Conclusion`, and `Sources`.
 - Enabled live provider use for normal app runs while keeping automated tests deterministic.
+
+## 2026-06-09 - Shared System Log Channels
+
+- Routed Portfolio Generator backend activity into the left `draf-system.log` terminal.
+- Added log channels so chatbot and portfolio generator messages render as separate color groups.
+- Kept the terminal LIVE indicator active while either chatbot research or portfolio DOCX generation is running.
+- Added explicit stopped/error log lines for chatbot stream errors, chatbot request failures, and portfolio generation failures.

@@ -8,6 +8,7 @@ DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product inte
 - The main workstation now uses the requested three-zone layout: `draf-system.log`, chatbot, and Portfolio Generator.
 - The right panel accepts an OEM name and triggers a separate DOCX portfolio endpoint, with view/download actions shown in the panel.
 - The right panel includes DOCX column CRUD controls, and the selected columns are used when the Word report is generated.
+- `draf-system.log` shows both chatbot and portfolio backend activity, with separate color groups for each workflow.
 - Chatbot output is structured into Answer, Conclusion, and Sources sections.
 - Chatbot research can use Tavily and Firecrawl for live source discovery, then Gemini for answer synthesis with Groq fallback.
 - Score-based report sections have been removed from the app and API report payload.
