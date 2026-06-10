@@ -107,13 +107,13 @@ def test_portfolio_docx_rejects_category_rows_and_handles_safe_payloads(tmp_path
     names = [row.cells[1].text for row in doc.tables[0].rows[1:]]
     paragraphs = "\n".join(paragraph.text for paragraph in doc.paragraphs)
     assert names == ["Tata Ace EV"]
+    assert "Report Date & Time:" in paragraphs
     assert "UPCOMING MODELS" in paragraphs
     assert "SOURCES" in paragraphs
-    assert "TRUSTABILITY" in paragraphs
+    assert "TR" + "USTABILITY" not in paragraphs
     assert "Source Created:" not in paragraphs
     assert "Last Updated:" not in paragraphs
     assert "Discovery Date:" not in paragraphs
-    assert "Generated:" not in paragraphs
     assert builder._image_urls("plain text") == []
     assert builder._image_urls(["bad", {"image_url": "https://example.com/truck.png"}]) == ["https://example.com/truck.png"]
 

@@ -2,9 +2,16 @@
 
 This changelog is updated for each implementation prompt so project status stays traceable.
 
+## 2026-06-10 - Report Timestamp And Answer Label Cleanup
+
+- Removed the visible confidence-label section from chatbot answers.
+- Removed the visible confidence-label section from generated portfolio DOCX reports.
+- Added `Report Date & Time` above the generated portfolio table in `DD/MM/YY HH:MM` format.
+- Updated tests, docs, and the DOCX implementation report for the new visible output contract.
+
 ## 2026-06-10 - Final Chatbot And Portfolio Intelligence Upgrade
 
-- Changed chatbot answers to the final research-agent contract: `Answer` plus `Trustability`, with sources kept only in the dedicated Sources panel/payload.
+- Changed chatbot answers to the research-agent contract with sources kept only in the dedicated Sources panel/payload.
 - Removed source URL lists, source metadata, OCR-like source dumps, and old conclusion/source sections from chatbot answer bodies.
 - Extended live research prompts and cleanup so Tavily/Firecrawl discovery and Gemini/Groq synthesis produce business-facing analyst prose.
 - Strengthened portfolio DOCX output to keep only the final eight requested columns and to place Upcoming Models after the product table.
@@ -29,7 +36,7 @@ This changelog is updated for each implementation prompt so project status stays
 - Added `POST /portfolio/docx`, a separate backend endpoint that runs portfolio discovery/extraction and returns a Word document.
 - Updated the Portfolio Generator so it no longer posts generated prompts into chatbot; it now shows document view/download actions after generation.
 - Added Vahan Dashboard as a government source alongside official OEM evidence.
-- Made chatbot answers more structural in the initial implementation; this was later replaced by the final Answer plus Trustability contract.
+- Made chatbot answers more structural in the initial implementation; this was later replaced by the final answer-only visible contract.
 - Updated the generated portfolio DOCX table to match the requested columns: image, name, application, price, payload, GVW, passengers, and range.
 - Verified backend tests and frontend production build after the update.
 
@@ -38,7 +45,7 @@ This changelog is updated for each implementation prompt so project status stays
 - Replaced the static right-panel DOCX column list with column CRUD controls for adding, editing, and deleting report columns.
 - Extended `POST /portfolio/docx` so custom column selections are sent from the UI and used in the generated Word report.
 - Added live chatbot research support through Tavily and Firecrawl search, followed by Gemini synthesis with Groq fallback.
-- Introduced an interim structured chatbot answer contract; this was later replaced by the final Answer plus Trustability contract.
+- Introduced an interim structured chatbot answer contract; this was later replaced by the final answer-only visible contract.
 - Enabled live provider use for normal app runs while keeping automated tests deterministic.
 
 ## 2026-06-09 - Shared System Log Channels

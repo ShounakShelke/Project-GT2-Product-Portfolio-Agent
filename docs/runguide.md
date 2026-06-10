@@ -89,9 +89,9 @@ curl -X POST "http://127.0.0.1:8000/portfolio/docx" `
 
 Portfolio DOCX generation runs independently from chatbot. The generated table embeds product image
 media only when a validated vehicle image is discovered, filters out category/portfolio/company rows,
-uses only the fixed eight business-facing columns, keeps price/payload cells clean, adds Upcoming
-Models, Sources, and Trustability sections after the table, and deletes temporary image files after
-the document is saved.
+uses only the fixed eight business-facing columns, shows report date/time above the portfolio, keeps
+price/payload cells clean, adds Upcoming Models and Sources sections after the table, and deletes
+temporary image files after the document is saved.
 
 ## CLI Ingestion Utility
 

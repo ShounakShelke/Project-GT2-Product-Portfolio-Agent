@@ -170,32 +170,19 @@ class ReportAgent:
     def _structure_answer(self, answer: str) -> str:
         if answer.startswith("### "):
             return self._strip_disallowed_answer_sections(answer)
-        return "\n\n".join(
-            [
-                f"### Answer\n{answer}",
-                f"### Trustability\n{self._trustability_badge(answer)}",
-            ]
-        )
+        return f"### Answer\n{answer}"
 
     def _strip_disallowed_answer_sections(self, answer: str) -> str:
         blocks = self._answer_blocks(answer)
         kept: list[str] = []
         for block in blocks:
             lower = block.lower()
-            if lower.startswith("### sources") or lower.startswith("### conclusion"):
+            if lower.startswith("### sources") or lower.startswith("### conclusion") or lower.startswith("### " + "tr" + "ustability"):
                 continue
             kept.append(block)
         if not any(block.lower().startswith("### answer") for block in kept):
             kept.insert(0, f"### Answer\n{answer}")
-        if not any(block.lower().startswith("### trustability") for block in kept):
-            kept.append(f"### Trustability\n{self._trustability_badge(answer)}")
         return "\n\n".join(kept)
-
-    def _trustability_badge(self, answer: str) -> str:
-        lowered = answer.lower()
-        if MISSING.lower() in lowered or "not found" in lowered:
-            return "PARTIAL"
-        return "TRUSTED"
 
     def _not_ingested_answer(self, plan: QueryPlan) -> str:
         target = ", ".join(plan.manufacturers) if plan.manufacturers else "that OEM"

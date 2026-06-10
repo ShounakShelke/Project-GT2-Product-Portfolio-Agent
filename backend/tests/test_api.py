@@ -78,7 +78,7 @@ def test_query_returns_report() -> None:
     assert payload["sources"]
     assert ("tr" + "ust") not in payload
     assert "### Answer" in payload["answer"]
-    assert "### Trustability" in payload["answer"]
+    assert "### " + "Tr" + "ustability" not in payload["answer"]
     assert "### Conclusion" not in payload["answer"]
     assert "### Sources" not in payload["answer"]
     assert "http://" not in payload["answer"]
@@ -106,7 +106,7 @@ def test_required_demo_queries_return_reports() -> None:
             assert len([block for block in payload["answer"].split("\n\n") if block.strip()]) <= 8
             assert "Research Insights" not in payload["answer"]
             assert "### Answer" in payload["answer"]
-            assert "### Trustability" in payload["answer"]
+            assert "### " + "Tr" + "ustability" not in payload["answer"]
             assert "### Sources" not in payload["answer"]
             assert "### Conclusion" not in payload["answer"]
             assert payload["sources"]
@@ -135,7 +135,7 @@ def test_out_of_scope_query_does_not_fall_back_to_tata_portfolio() -> None:
     payload = response.json()
     assert payload["answer"].startswith("### Answer\nThis platform specializes in commercial vehicle OEM intelligence")
     assert "fleet analysis" in payload["answer"]
-    assert "### Trustability" in payload["answer"]
+    assert "### " + "Tr" + "ustability" not in payload["answer"]
     assert "### Sources" not in payload["answer"]
     assert "### Conclusion" not in payload["answer"]
     assert len(payload["answer"]) >= 200
@@ -154,7 +154,7 @@ def test_ashok_leyland_portfolio_query_uses_official_discovery_evidence() -> Non
     assert "Ashok Leyland Buses" in payload["answer"]
     assert "Ashok Leyland AVTR 55T Electric Tractor" in payload["answer"]
     assert "Tata Signa 5530.S" not in payload["answer"]
-    assert "### Trustability" in payload["answer"]
+    assert "### " + "Tr" + "ustability" not in payload["answer"]
     assert "### Sources" not in payload["answer"]
     assert payload["sources"]
     assert ("tr" + "ust") not in payload

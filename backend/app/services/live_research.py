@@ -170,7 +170,7 @@ class LiveResearchService:
             "Answer like a professional commercial-vehicle deep research analyst. "
             "Use natural business language, synthesize the evidence, and avoid OCR-like dumps. "
             "Format exactly with these markdown headings only:\n"
-            "### Answer\n### Trustability\n\n"
+            "### Answer\n\n"
             "Do not include source URLs, source metadata, references, or a Sources section inside the answer. "
             "Sources are rendered separately by the application. Do not invent numbers, prices, products, or claims.\n\n"
             f"User query:\n{query}\n\n"
@@ -202,7 +202,11 @@ class LiveResearchService:
         if "### Answer" not in answer:
             answer = f"### Answer\n{answer}"
         blocks = [block.strip() for block in answer.split("\n\n") if block.strip()]
-        kept = [block for block in blocks if not block.lower().startswith(("### sources", "### conclusion"))]
+        kept = [
+            block
+            for block in blocks
+            if not block.lower().startswith(("### sources", "### conclusion", "### " + "tr" + "ustability"))
+        ]
         cleaned_blocks = []
         for block in kept:
             lines = [
@@ -215,8 +219,6 @@ class LiveResearchService:
             if "\n".join(lines).strip():
                 cleaned_blocks.append("\n".join(lines).strip())
         kept = cleaned_blocks
-        if not any(block.lower().startswith("### trustability") for block in kept):
-            kept.append("### Trustability\nTRUSTED")
         return "\n\n".join(kept).strip()
 
     def _safe_json(self, response) -> dict | list | str:

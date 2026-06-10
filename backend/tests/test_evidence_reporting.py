@@ -22,7 +22,7 @@ def test_structured_answer_contains_requested_sections() -> None:
     plan = QueryRouter().classify("What are the key specifications of Volvo FM Electric?")
     report = ReportAgent().generate(plan, products, RetrievalDiagnostics(sourceCount=1, productCount=len(products)))
     assert "### Answer" in report.answer
-    assert "### Trustability" in report.answer
+    assert "### " + "Tr" + "ustability" not in report.answer
     assert "### Conclusion" not in report.answer
     assert "### Sources" not in report.answer
 

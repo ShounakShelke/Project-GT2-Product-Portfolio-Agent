@@ -635,13 +635,13 @@ def synthesize_answer(
         lines.append("- No verified local source found.")
 
     score = 90 if structured_rows and chunk_hits else 70 if structured_rows or chunk_hits else 0
-    status = "TRUSTED" if score >= 71 else "SOMEHOW TRUSTED" if score >= 50 else "NOT TRUSTED"
+    status = "HIGH" if score >= 71 else "MEDIUM" if score >= 50 else "LOW"
     lines.extend(
         [
             "",
-            "3. TRUSTABILITY",
+            "3. EVIDENCE SUMMARY",
             "",
-            f"Trust Score: {score}%",
+            f"Evidence Score: {score}%",
             f"Structured Evidence Count: {len(structured_rows)}",
             f"Retrieved Chunk Count: {len(chunk_hits)}",
             f"Status: {status}",

@@ -96,6 +96,9 @@ class PortfolioDocxBuilder:
         subtitle_run.bold = True
         subtitle_run.font.size = Pt(8)
 
+        report_time = doc.add_paragraph()
+        report_time.add_run(f"Report Date & Time: {datetime.now().strftime('%d/%m/%y %H:%M')}").font.size = Pt(7)
+
         portfolio_heading = doc.add_paragraph()
         portfolio_heading.add_run("PRODUCT PORTFOLIO").bold = True
         table = doc.add_table(rows=1, cols=len(columns))
@@ -143,10 +146,6 @@ class PortfolioDocxBuilder:
                 doc.add_paragraph(f"{source.title}: {source.source_url}")
         else:
             doc.add_paragraph(UNAVAILABLE)
-
-        trust_heading = doc.add_paragraph()
-        trust_heading.add_run("TRUSTABILITY").bold = True
-        doc.add_paragraph(self._portfolio_trustability(rows, sources))
 
         doc.save(path)
         self._write_report_metadata(path, field_metadata)
@@ -574,10 +573,3 @@ class PortfolioDocxBuilder:
                 "description": "Upcoming model details require confirmation from OEM announcements, media-center updates, investor presentations, or launch pages.",
             }
         ]
-
-    def _portfolio_trustability(self, products: list[ExtractedProduct], sources: list[DiscoveredSource]) -> str:
-        if products and sources:
-            return "TRUSTED"
-        if products or sources:
-            return "PARTIAL"
-        return "LOW"

@@ -97,7 +97,8 @@ The backend enforces these eight business-facing columns even if a caller sends 
 list. Portfolio/category/company rows are filtered out before the table is written. Price cells show
 only a price such as `₹39.03 Lakh` or `Not Publicly Available`; payload cells show only the final
 payload value. Image cells are reserved for validated vehicle image media and never show placeholder
-debug text. Temporary image files are removed after the DOCX is saved.
+debug text. A report-generation date/time appears above the portfolio table in `DD/MM/YY HH:MM`
+format. Temporary image files are removed after the DOCX is saved.
 
 ## `GET /health`
 
@@ -165,7 +166,7 @@ The chatbot answer body does not duplicate source URLs, source metadata, or sour
 - `/health` never returns provider secret values; it only reports whether each provider is configured.
 - The Portfolio Generator uses `/portfolio/docx`, not the chatbot stream.
 - The Portfolio Generator can add, edit, and delete DOCX columns before generation.
-- Generated portfolio DOCX files use only the fixed eight-column business table, followed by Upcoming Models, Sources, and Trustability sections.
+- Generated portfolio DOCX files show report date/time above the fixed eight-column business table, followed by Upcoming Models and Sources sections.
 - Chatbot answers use Tavily/Firecrawl live search and Gemini/Groq synthesis when `ENABLE_LIVE_FETCH=true`; local evidence remains the fallback path.
 - Vahan Dashboard is included as a government source for market/registration context.
 - Volvo, Scania, and Tata remain verified demo seed knowledge.

@@ -17,7 +17,7 @@ DRAF uses a staged agent workflow coordinated by `ResearchAgent`.
 | Validation Agent | `backend/app/agents/validation.py` | Validates facts and rejects unsupported values. |
 | Knowledge Agent | `backend/app/services/knowledge_graph.py` | Builds graph entities and relationships. |
 | Retrieval Agent | `backend/app/retrieval/hybrid_retrieval.py` | Merges structured, exact, graph, and vector retrieval hits. |
-| Report Agent | `backend/app/agents/report_agent.py` | Generates analyst-style answers with a Trustability badge while keeping source URLs in the dedicated source payload. |
+| Report Agent | `backend/app/agents/report_agent.py` | Generates analyst-style answers while keeping source URLs in the dedicated source payload. |
 | Portfolio DOCX Builder | `backend/app/services/portfolio_docx.py` | Generates Word portfolio tables with embedded image media from backend discovery, reading, extraction, and validation. |
 
 ## Query-Time Pipeline
@@ -35,7 +35,7 @@ validate facts
 build OEM coverage
 build graph
 retrieve context
-generate Answer / Trustability
+generate Answer
 prepare source summary
 store report
 ```
@@ -53,7 +53,7 @@ store report
 - Portfolio DOCX image cells use live image discovery when enabled and never print placeholder image text in the report.
 - Portfolio DOCX tables keep price and payload cells free of internal source/debug labels.
 - Portfolio DOCX generation derives payload from GVW and kerb/unladen/tare weight when explicit payload evidence is unavailable, while showing only the final value.
-- Portfolio DOCX output places Upcoming Models after the product table, then Sources, then Trustability.
+- Portfolio DOCX output places the report date/time above the product table, then Upcoming Models and Sources after the table.
 - Chatbot answer bodies contain no duplicate source URL lists; source references stay in the frontend Sources panel.
 
 Comparison and recommendation logic currently lives in report synthesis and can be split into dedicated agents later without changing the API contract.
