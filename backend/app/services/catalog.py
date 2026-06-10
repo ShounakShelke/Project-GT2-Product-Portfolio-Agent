@@ -18,11 +18,13 @@ TATA_ACE_EV_BROCHURE = "https://smalltrucks.tatamotors.com/assets/smalltrucks/fi
 
 OFFICIAL_SOURCES: dict[str, SourceRef] = {
     VOLVO_FM_URL: SourceRef(
-        title="Volvo Trucks - Volvo FM Electric",
+        title="Volvo FM Electric Product Page",
         url=VOLVO_FM_URL,
         official=True,
         type=SourceType.WEB,
         evidence_weight=96,
+        publishedAt="11/10/24",
+        lastUpdatedAt="30/05/25",
         accessedAt="2026-06-05",
         snippet="Volvo FM Electric specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh, range up to 470 km, and CCS charging at 350 kW from 20-80% in around 65 minutes.",
     ),

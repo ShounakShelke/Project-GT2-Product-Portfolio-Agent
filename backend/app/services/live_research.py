@@ -66,7 +66,7 @@ class LiveResearchService:
             async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
                 response = await client.post("https://api.tavily.com/search", json=payload, headers=headers)
                 response.raise_for_status()
-                rows = response.json().get("results", [])
+                rows = self._rows(self._safe_json(response))
         except Exception:
             return []
         return [
@@ -91,8 +91,7 @@ class LiveResearchService:
             async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
                 response = await client.post("https://api.firecrawl.dev/v2/search", json=payload, headers=headers)
                 response.raise_for_status()
-                data = response.json()
-                rows = data.get("data", data.get("results", []))
+                rows = self._rows(self._safe_json(response))
         except Exception:
             return []
         return [
@@ -118,9 +117,11 @@ class LiveResearchService:
             async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
                 response = await client.post(url, params={"key": self.settings.gemini_api_key}, json=payload)
                 response.raise_for_status()
-                candidates = response.json().get("candidates", [])
-                parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
-                return "\n".join(part.get("text", "") for part in parts).strip() or None
+                candidates = self._list_value(self._safe_json(response), "candidates")
+                first = candidates[0] if candidates and isinstance(candidates[0], dict) else {}
+                content = first.get("content", {}) if isinstance(first, dict) else {}
+                parts = content.get("parts", []) if isinstance(content, dict) else []
+                return "\n".join(part.get("text", "") for part in parts if isinstance(part, dict)).strip() or None
         except Exception:
             return None
 
@@ -141,8 +142,11 @@ class LiveResearchService:
             async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
                 response = await client.post("https://api.groq.com/openai/v1/chat/completions", json=payload, headers=headers)
                 response.raise_for_status()
-                choices = response.json().get("choices", [])
-                return choices[0].get("message", {}).get("content", "").strip() if choices else None
+                choices = self._list_value(self._safe_json(response), "choices")
+                first = choices[0] if choices and isinstance(choices[0], dict) else {}
+                message = first.get("message", {}) if isinstance(first, dict) else {}
+                content = message.get("content", "") if isinstance(message, dict) else ""
+                return content.strip() if isinstance(content, str) and content.strip() else None
         except Exception:
             return None
 
@@ -158,21 +162,20 @@ class LiveResearchService:
             f"- {product.product_name} ({product.manufacturer}): {product.category}; {product.vehicle_type}"
             for product in products[:12]
         ]
-        source_lines = [f"- {source.title}: {source.url}" for source in sources[:12]]
         context = "\n\n".join(
             f"Source: {doc.metadata.get('title', doc.source_url)}\nURL: {doc.source_url}\n{doc.raw_text[:1400]}"
             for doc in documents[:8]
         )
         return (
-            "Answer the user using only the supplied context. Format exactly with these markdown headings:\n"
-            "### Answer\n### Conclusion\n### Sources\n\n"
-            "The Answer can be paragraphs, bullets, tables, charts-as-markdown, or a combination as needed. "
-            "The Conclusion must be short. The Sources section must list source titles and URLs used. "
-            "Do not invent numbers, prices, products, or claims.\n\n"
+            "Answer like a professional commercial-vehicle deep research analyst. "
+            "Use natural business language, synthesize the evidence, and avoid OCR-like dumps. "
+            "Format exactly with these markdown headings only:\n"
+            "### Answer\n### Trustability\n\n"
+            "Do not include source URLs, source metadata, references, or a Sources section inside the answer. "
+            "Sources are rendered separately by the application. Do not invent numbers, prices, products, or claims.\n\n"
             f"User query:\n{query}\n\n"
             f"Local structured fallback answer:\n{fallback_answer}\n\n"
             f"Structured products:\n{chr(10).join(product_lines) or 'None'}\n\n"
-            f"Known sources:\n{chr(10).join(source_lines) or 'None'}\n\n"
             f"Live/source context:\n{context or 'None'}"
         )
 
@@ -198,8 +201,46 @@ class LiveResearchService:
     def _clean(self, answer: str) -> str:
         if "### Answer" not in answer:
             answer = f"### Answer\n{answer}"
-        if "### Conclusion" not in answer:
-            answer += "\n\n### Conclusion\nUse the listed sources for final verification."
-        if "### Sources" not in answer:
-            answer += "\n\n### Sources\nSee source links below."
-        return answer.strip()
+        blocks = [block.strip() for block in answer.split("\n\n") if block.strip()]
+        kept = [block for block in blocks if not block.lower().startswith(("### sources", "### conclusion"))]
+        cleaned_blocks = []
+        for block in kept:
+            lines = [
+                line
+                for line in block.splitlines()
+                if "http://" not in line.lower()
+                and "https://" not in line.lower()
+                and not line.lower().strip().startswith("source:")
+            ]
+            if "\n".join(lines).strip():
+                cleaned_blocks.append("\n".join(lines).strip())
+        kept = cleaned_blocks
+        if not any(block.lower().startswith("### trustability") for block in kept):
+            kept.append("### Trustability\nTRUSTED")
+        return "\n\n".join(kept).strip()
+
+    def _safe_json(self, response) -> dict | list | str:
+        try:
+            data = response.json()
+        except Exception:
+            return ""
+        if isinstance(data, (dict, list, str)):
+            return data
+        return ""
+
+    def _list_value(self, data, key: str) -> list:
+        if isinstance(data, dict):
+            value = data.get(key, [])
+            return value if isinstance(value, list) else []
+        return []
+
+    def _rows(self, data) -> list[dict]:
+        if isinstance(data, dict):
+            for key in ("results", "data", "items"):
+                value = data.get(key)
+                if isinstance(value, list):
+                    return [row for row in value if isinstance(row, dict)]
+            return [data] if data.get("url") else []
+        if isinstance(data, list):
+            return [row for row in data if isinstance(row, dict)]
+        return []

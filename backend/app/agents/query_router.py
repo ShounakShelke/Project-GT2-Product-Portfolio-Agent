@@ -51,6 +51,8 @@ COMMERCIAL_VEHICLE_TERMS = {
 RECOMMENDATION_TERMS = (
     "recommend",
     "recommendation",
+    "best",
+    "good",
     "procurement",
     "choosing between",
     "shortlist",

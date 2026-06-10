@@ -37,3 +37,11 @@ def test_explicit_product_comparison_stays_product_comparison() -> None:
     plan = router.classify("Compare Volvo FM Electric and Scania 45R Electric")
     assert plan.query_type == QueryType.PRODUCT_COMPARISON
     assert plan.products == ["Volvo FM Electric", "Scania 45R Electric"]
+
+
+def test_loose_commercial_vehicle_queries_keep_researching() -> None:
+    router = QueryRouter()
+    plan = router.classify("best tata truck")
+    assert plan.query_type == QueryType.RESEARCH_QUERY
+    assert "out_of_scope" not in plan.filters
+    assert "procurement_recommendation" in plan.filters

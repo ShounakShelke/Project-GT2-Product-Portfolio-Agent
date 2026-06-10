@@ -77,8 +77,22 @@ def test_query_returns_report() -> None:
     assert payload["query"]
     assert payload["sources"]
     assert ("tr" + "ust") not in payload
-    assert "### Conclusion" in payload["answer"]
-    assert "### Sources" in payload["answer"]
+    assert "### Answer" in payload["answer"]
+    assert "### Trustability" in payload["answer"]
+    assert "### Conclusion" not in payload["answer"]
+    assert "### Sources" not in payload["answer"]
+    assert "http://" not in payload["answer"]
+    assert "https://" not in payload["answer"]
+
+
+def test_volvo_source_metadata_uses_dd_mm_yy_dates() -> None:
+    with TestClient(app) as client:
+        response = client.post("/query", json={"query": "What are the key specifications of Volvo FM Electric?"})
+    assert response.status_code == 200
+    source = next(item for item in response.json()["sources"] if "volvotrucks.com" in item["url"])
+    assert source["title"] == "Volvo FM Electric Product Page"
+    assert source["publishedAt"] == "11/10/24"
+    assert source["lastUpdatedAt"] == "30/05/25"
 
 
 def test_required_demo_queries_return_reports() -> None:
@@ -91,6 +105,10 @@ def test_required_demo_queries_return_reports() -> None:
             assert len(payload["answer"]) >= 200
             assert len([block for block in payload["answer"].split("\n\n") if block.strip()]) <= 8
             assert "Research Insights" not in payload["answer"]
+            assert "### Answer" in payload["answer"]
+            assert "### Trustability" in payload["answer"]
+            assert "### Sources" not in payload["answer"]
+            assert "### Conclusion" not in payload["answer"]
             assert payload["sources"]
             assert ("tr" + "ust") not in payload
 
@@ -112,10 +130,14 @@ def test_explicit_product_queries_do_not_fall_back_to_neighbor_products() -> Non
 
 def test_out_of_scope_query_does_not_fall_back_to_tata_portfolio() -> None:
     with TestClient(app) as client:
-        response = client.post("/query", json={"query": "describe tata nano"})
+        response = client.post("/query", json={"query": "What is Ronaldo's age?"})
     assert response.status_code == 200
     payload = response.json()
-    assert payload["answer"].startswith("That information was not found in the verified sources reviewed.")
+    assert payload["answer"].startswith("### Answer\nThis platform specializes in commercial vehicle OEM intelligence")
+    assert "fleet analysis" in payload["answer"]
+    assert "### Trustability" in payload["answer"]
+    assert "### Sources" not in payload["answer"]
+    assert "### Conclusion" not in payload["answer"]
     assert len(payload["answer"]) >= 200
     assert len([block for block in payload["answer"].split("\n\n") if block.strip()]) <= 8
     assert "Tata Signa 5530.S" not in payload["answer"]
@@ -132,6 +154,8 @@ def test_ashok_leyland_portfolio_query_uses_official_discovery_evidence() -> Non
     assert "Ashok Leyland Buses" in payload["answer"]
     assert "Ashok Leyland AVTR 55T Electric Tractor" in payload["answer"]
     assert "Tata Signa 5530.S" not in payload["answer"]
+    assert "### Trustability" in payload["answer"]
+    assert "### Sources" not in payload["answer"]
     assert payload["sources"]
     assert ("tr" + "ust") not in payload
     assert payload["retrievalDiagnostics"]["sourceCount"] >= 1
@@ -151,6 +175,9 @@ def test_generation_prompt_policy_is_enforced() -> None:
     answer = response.json()["answer"]
     assert "| Specification | Volvo FM Electric | Scania 45R Electric |" in answer
     assert "Research Insights" not in answer
+    assert "### Sources" not in answer
+    assert "http://" not in answer
+    assert "https://" not in answer
     assert all(phrase.lower() not in answer.lower() for phrase in banned_phrases)
 
 

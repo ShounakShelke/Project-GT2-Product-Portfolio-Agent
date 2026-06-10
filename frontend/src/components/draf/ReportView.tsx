@@ -6,6 +6,8 @@ export interface SourceRef {
   url: string;
   official: boolean;
   snippet?: string;
+  publishedAt?: string;
+  lastUpdatedAt?: string;
   accessedAt?: string;
   type?: "Web" | "PDF" | "API";
   evidenceCount: number;

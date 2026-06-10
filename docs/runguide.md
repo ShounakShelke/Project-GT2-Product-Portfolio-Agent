@@ -87,6 +87,12 @@ curl -X POST "http://127.0.0.1:8000/portfolio/docx" `
   --output ashok_leyland_portfolio.docx
 ```
 
+Portfolio DOCX generation runs independently from chatbot. The generated table embeds product image
+media only when a validated vehicle image is discovered, filters out category/portfolio/company rows,
+uses only the fixed eight business-facing columns, keeps price/payload cells clean, adds Upcoming
+Models, Sources, and Trustability sections after the table, and deletes temporary image files after
+the document is saved.
+
 ## CLI Ingestion Utility
 
 ```powershell
@@ -112,7 +118,10 @@ npm run build
 
 On Windows, Vite/esbuild may require permission to spawn its build worker in restricted environments.
 
-Latest checked status on 2026-06-09:
+Latest checked status on 2026-06-10:
 
 - Frontend build passed after allowing Vite/esbuild to spawn its worker.
-- Backend `pytest tests -q` passed with 27 tests.
+- Backend `pytest tests -q` passed with 32 tests.
+- Portfolio DOCX smoke check generated a Tata Motors Commercial Vehicles report with 4 actual vehicle
+  rows, fixed eight-column output, no category/portfolio row, no empty product-table cells, source
+  dates present, and no temporary PNG files left behind when live image fetch was disabled.

@@ -93,6 +93,12 @@ The generated Word document includes a product portfolio table with these column
 IMAGE | NAME | APPLICATION | PRICE | PAYLOAD | GVW | PASSENGERS | RANGE
 ```
 
+The backend enforces these eight business-facing columns even if a caller sends a different column
+list. Portfolio/category/company rows are filtered out before the table is written. Price cells show
+only a price such as `₹39.03 Lakh` or `Not Publicly Available`; payload cells show only the final
+payload value. Image cells are reserved for validated vehicle image media and never show placeholder
+debug text. Temporary image files are removed after the DOCX is saved.
+
 ## `GET /health`
 
 Provider readiness is exposed without secret values:
@@ -151,11 +157,15 @@ Important response fields:
 }
 ```
 
+Source references are returned in the dedicated `sources` payload and rendered in the Sources panel.
+The chatbot answer body does not duplicate source URLs, source metadata, or source lists.
+
 ## Current Capability Notes
 
 - `/health` never returns provider secret values; it only reports whether each provider is configured.
 - The Portfolio Generator uses `/portfolio/docx`, not the chatbot stream.
 - The Portfolio Generator can add, edit, and delete DOCX columns before generation.
+- Generated portfolio DOCX files use only the fixed eight-column business table, followed by Upcoming Models, Sources, and Trustability sections.
 - Chatbot answers use Tavily/Firecrawl live search and Gemini/Groq synthesis when `ENABLE_LIVE_FETCH=true`; local evidence remains the fallback path.
 - Vahan Dashboard is included as a government source for market/registration context.
 - Volvo, Scania, and Tata remain verified demo seed knowledge.

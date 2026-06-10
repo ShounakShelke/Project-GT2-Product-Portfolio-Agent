@@ -14,7 +14,6 @@ def test_report_contract_has_sources_without_score_section() -> None:
     report = ReportAgent().generate(plan, products, RetrievalDiagnostics(sourceCount=1, productCount=len(products)))
     payload = report.model_dump(mode="json")
     assert payload["sources"]
-    assert ("tr" + "ust") not in payload
     assert ("con" + "fidence") not in str(payload).lower()
 
 
@@ -23,8 +22,9 @@ def test_structured_answer_contains_requested_sections() -> None:
     plan = QueryRouter().classify("What are the key specifications of Volvo FM Electric?")
     report = ReportAgent().generate(plan, products, RetrievalDiagnostics(sourceCount=1, productCount=len(products)))
     assert "### Answer" in report.answer
-    assert "### Conclusion" in report.answer
-    assert "### Sources" in report.answer
+    assert "### Trustability" in report.answer
+    assert "### Conclusion" not in report.answer
+    assert "### Sources" not in report.answer
 
 
 async def _products_for(query: str, source_url: str):

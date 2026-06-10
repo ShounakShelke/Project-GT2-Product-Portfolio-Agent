@@ -1,0 +1,139 @@
+import json
+
+from docx import Document
+from PIL import Image
+
+from app.core.config import get_settings
+from app.schemas.research import ExtractedProduct, FactValue
+from app.services.portfolio_docx import FIXED_COLUMNS, NO_IMAGE, PortfolioDocxBuilder, PRICE_NOT_PUBLIC
+
+
+def test_portfolio_docx_embeds_downloaded_image_and_cleans_temp_files(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("ENABLE_LIVE_FETCH", "false")
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "storage"))
+    get_settings.cache_clear()
+    product = _product(
+        attributes={
+            "Payload": _fact("600 kg payload"),
+            "GVW/GTW": _fact("1,840 kg gross vehicle weight"),
+            "Range": _fact("154 km certified range"),
+        }
+    )
+    output = tmp_path / "portfolio.docx"
+    builder = PortfolioDocxBuilder()
+
+    def fake_download(_product, target):
+        Image.new("RGB", (320, 200), (180, 190, 205)).save(target, format="PNG")
+        return target, "https://www.tatamotors.com/vehicles/ace-ev.png"
+
+    monkeypatch.setattr(builder, "_download_search_image", fake_download)
+    builder._write_docx(
+        output,
+        "Tata Motors Commercial Vehicles",
+        [product],
+        [],
+        ["Image", "Name", "Application", "Price", "Payload", "GVW", "Passengers", "Range"],
+    )
+
+    doc = Document(output)
+    assert [cell.text for cell in doc.tables[0].rows[0].cells] == [column.upper() for column in FIXED_COLUMNS]
+    assert builder.has_embedded_media(output)
+    assert _has_drawing(doc.tables[0].rows[1].cells[0])
+    assert not list((tmp_path / "storage" / "temp").rglob("*.png"))
+    assert output.with_suffix(".metadata.json").exists()
+    metadata = json.loads(output.with_suffix(".metadata.json").read_text(encoding="utf-8"))
+    image_record = next(field for field in metadata["fields"] if field["field"] == "Image")
+    assert image_record["value"] == "Embedded image from temporary download"
+    assert image_record["source_url"] == "https://www.tatamotors.com/vehicles/ace-ev.png"
+    assert doc.tables[0].rows[1].cells[3].text == PRICE_NOT_PUBLIC
+
+
+def test_portfolio_docx_uses_clean_image_cell_and_derives_payload(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("ENABLE_LIVE_FETCH", "false")
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "storage"))
+    get_settings.cache_clear()
+    product = _product(
+        attributes={
+            "GVW/GTW": _fact("3,500 kg gross vehicle weight"),
+            "Kerb Weight": _fact("1,800 kg kerb weight"),
+            "Range": _fact("200 km range"),
+        }
+    )
+    output = tmp_path / "portfolio.docx"
+
+    builder = PortfolioDocxBuilder()
+    builder._write_docx(
+        output,
+        "Tata Motors Commercial Vehicles",
+        [product],
+        [],
+        ["Image", "Name", "Price", "Payload", "GVW", "Source Quality"],
+    )
+
+    doc = Document(output)
+    row = doc.tables[0].rows[1].cells
+    assert [cell.text for cell in doc.tables[0].rows[0].cells] == [column.upper() for column in FIXED_COLUMNS]
+    assert not builder.has_embedded_media(output)
+    assert row[0].text == NO_IMAGE
+    assert "No image available" not in "\n".join(cell.text for cell in row)
+    assert row[3].text == PRICE_NOT_PUBLIC
+    assert row[4].text == "1,700 kg"
+    assert "Derived Payload" not in row[4].text
+    assert "Source Type" not in "\n".join(cell.text for cell in row)
+    assert not list((tmp_path / "storage" / "temp").rglob("*.png"))
+
+
+def test_portfolio_docx_rejects_category_rows_and_handles_safe_payloads(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("ENABLE_LIVE_FETCH", "false")
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "storage"))
+    get_settings.cache_clear()
+    vehicle = _product(attributes={"GVW/GTW": _fact("1,840 kg gross vehicle weight")})
+    category = ExtractedProduct(
+        manufacturer="Tata Motors Commercial Vehicles",
+        product_name="Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+        category="OEM portfolio",
+        vehicle_type="Commercial vehicle portfolio",
+        attributes={},
+        use_cases=["Commercial mobility"],
+        features=[],
+        source_url="https://www.tatamotors.com/commercial-vehicles",
+    )
+    output = tmp_path / "portfolio.docx"
+
+    builder = PortfolioDocxBuilder()
+    builder._write_docx(output, "Tata Motors Commercial Vehicles", [vehicle, category], [], FIXED_COLUMNS)
+
+    doc = Document(output)
+    names = [row.cells[1].text for row in doc.tables[0].rows[1:]]
+    paragraphs = "\n".join(paragraph.text for paragraph in doc.paragraphs)
+    assert names == ["Tata Ace EV"]
+    assert "UPCOMING MODELS" in paragraphs
+    assert "SOURCES" in paragraphs
+    assert "TRUSTABILITY" in paragraphs
+    assert "Source Created:" not in paragraphs
+    assert "Last Updated:" not in paragraphs
+    assert "Discovery Date:" not in paragraphs
+    assert "Generated:" not in paragraphs
+    assert builder._image_urls("plain text") == []
+    assert builder._image_urls(["bad", {"image_url": "https://example.com/truck.png"}]) == ["https://example.com/truck.png"]
+
+
+def _product(attributes: dict[str, FactValue]) -> ExtractedProduct:
+    return ExtractedProduct(
+        manufacturer="Tata Motors Commercial Vehicles",
+        product_name="Tata Ace EV",
+        category="Small commercial vehicle",
+        vehicle_type="Battery electric last-mile truck",
+        attributes=attributes,
+        use_cases=["Last-mile delivery", "Urban logistics"],
+        features=[],
+        source_url="https://www.tatamotors.com/ace-ev",
+    )
+
+
+def _fact(value: str) -> FactValue:
+    return FactValue(value=value, source="https://www.tatamotors.com/ace-ev", evidence_weight=90, evidence_text=value)
+
+
+def _has_drawing(cell) -> bool:
+    return bool(cell._tc.xpath(".//w:drawing"))

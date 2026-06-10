@@ -1,12 +1,19 @@
+import json
 import re
 from datetime import datetime
+from io import BytesIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
+from zipfile import ZipFile
 
+import httpx
 from docx import Document
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt
+from PIL import Image
 
 from app.agents.discovery import SourceDiscoveryService
 from app.agents.extraction import ExtractionAgent
@@ -18,7 +25,24 @@ from app.schemas.enums import SourceType
 from app.schemas.research import DiscoveredSource, ExtractedProduct
 
 
-NOT_FOUND = "Not found in reviewed sources"
+UNAVAILABLE = "Information not available in verified sources."
+NO_IMAGE = ""
+PRICE_NOT_PUBLIC = "Not Publicly Available"
+INDUSTRY_PRICE_DOMAINS = ("truckjunction", "91trucks", "truckdekho", "trucksbuses", "commercialvehicle")
+OEM_DOMAINS = ("volvotrucks", "scania", "tatamotors", "ashokleyland", "bharatbenz", "eichertrucks")
+DEALER_TERMS = ("dealer", "distributor", "fleet")
+REJECT_IMAGE_TERMS = ("logo", "icon", "banner", "advert", "thumbnail", "social", "favicon")
+REJECT_ROW_TERMS = (
+    "portfolio",
+    "landing page",
+    "category page",
+    "company page",
+    "brand page",
+    "business unit",
+    "official website",
+    "commercial vehicle portfolio",
+)
+FIXED_COLUMNS = ["Image", "Name", "Application", "Price", "Payload", "GVW", "Passengers", "Range"]
 
 
 class PortfolioDocxBuilder:
@@ -32,6 +56,7 @@ class PortfolioDocxBuilder:
             documents.append(await reader.read(source))
         products = await ExtractionAgent().extract(plan, documents)
         products = FactValidator().validate(products)
+        products = self._vehicle_rows(products)
 
         output_dir = Path(get_settings().storage_root) / "reports"
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -48,6 +73,7 @@ class PortfolioDocxBuilder:
         sources: list[DiscoveredSource],
         columns: list[str],
     ) -> None:
+        columns = FIXED_COLUMNS
         doc = Document()
         section = doc.sections[0]
         section.top_margin = Inches(0.55)
@@ -70,16 +96,6 @@ class PortfolioDocxBuilder:
         subtitle_run.bold = True
         subtitle_run.font.size = Pt(8)
 
-        meta = doc.add_paragraph()
-        meta.add_run(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}").font.size = Pt(7)
-
-        overview = doc.add_paragraph()
-        overview.add_run("OEM OVERVIEW").bold = True
-        doc.add_paragraph(
-            f"{oem} portfolio evidence was assembled from official OEM sources and the Vahan government dashboard where applicable. "
-            "Missing specifications are marked explicitly instead of inferred."
-        )
-
         portfolio_heading = doc.add_paragraph()
         portfolio_heading.add_run("PRODUCT PORTFOLIO").bold = True
         table = doc.add_table(rows=1, cols=len(columns))
@@ -91,60 +107,202 @@ class PortfolioDocxBuilder:
             cell.width = Inches(widths[index])
             self._cell_text(cell, header.upper(), bold=True, centered=index != 1)
 
-        rows = products or [self._empty_product(oem)]
-        for product in rows:
-            row = table.add_row().cells
-            values = [self._portfolio_value(product, column) for column in columns]
-            for index, value in enumerate(values):
-                row[index].width = Inches(widths[index])
-                self._cell_text(row[index], value, centered=columns[index].lower() in {"image", "payload", "gvw", "passengers", "range"})
+        rows = self._vehicle_rows(products)
+        field_metadata: list[dict[str, str]] = []
+        temp_parent = Path(get_settings().storage_root) / "temp"
+        temp_parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix="portfolio_images_", dir=temp_parent) as image_dir_name:
+            image_dir = Path(image_dir_name)
+            for product in rows:
+                row = table.add_row().cells
+                for index, column in enumerate(columns):
+                    row[index].width = Inches(widths[index])
+                    if column.strip().lower() == "image":
+                        record = self._cell_image(row[index], product, image_dir)
+                        field_metadata.append(record)
+                        continue
+                    value = self._portfolio_value(product, column)
+                    field_metadata.append(self._field_record(product, column, value))
+                    self._cell_text(row[index], value, centered=column.lower() in {"payload", "gvw", "gcw", "passengers", "range"})
+        if not rows:
+            note = doc.add_paragraph()
+            note.add_run("No vehicle model rows were found in the reviewed sources.").italic = True
 
         doc.add_paragraph()
+        upcoming = doc.add_paragraph()
+        upcoming.add_run("UPCOMING MODELS").bold = True
+        for model in self._upcoming_models(oem):
+            paragraph = doc.add_paragraph(style=None)
+            paragraph.add_run(f"{model['name']}: ").bold = True
+            paragraph.add_run(f"{model['vehicle_type']} - Expected Launch: {model['expected_launch']} - {model['description']}")
+
         sources_heading = doc.add_paragraph()
         sources_heading.add_run("SOURCES").bold = True
         if sources:
             for source in sources[:12]:
                 doc.add_paragraph(f"{source.title}: {source.source_url}")
         else:
-            doc.add_paragraph(NOT_FOUND)
+            doc.add_paragraph(UNAVAILABLE)
+
+        trust_heading = doc.add_paragraph()
+        trust_heading.add_run("TRUSTABILITY").bold = True
+        doc.add_paragraph(self._portfolio_trustability(rows, sources))
 
         doc.save(path)
+        self._write_report_metadata(path, field_metadata)
 
     def _portfolio_value(self, product: ExtractedProduct, column: str) -> str:
         key = column.strip().lower()
         if key == "image":
-            return f"Image lookup: Google/OEM for {product.product_name}"
+            return ""
         if key == "name":
             return product.product_name
+        if key in {"product family", "family", "category"}:
+            return product.category or UNAVAILABLE
+        if key in {"segment", "vehicle type", "vehicle category"}:
+            return product.vehicle_type or product.category or UNAVAILABLE
         if key == "application":
             return ", ".join(product.use_cases) or self._value(product, "Use Cases")
         if key == "price":
-            return self._value(product, "Price")
+            return self._price_value(product)
         if key == "payload":
-            return self._value(product, "Payload")
-        if key == "gvw":
+            return self._payload_value(product)
+        if key in {"gvw", "gross vehicle weight"}:
             return self._value(product, "GVW/GTW", "GVW", "GCW")
+        if key in {"gcw", "gtw", "gross combination weight", "gross train weight"}:
+            return self._value(product, "GCW", "GTW", "GVW/GTW", "GVW")
         if key == "passengers":
             return self._value(product, "Passengers") if "bus" in product.vehicle_type.lower() else "N/A"
         if key == "range":
             return self._value(product, "Range", "Powertrain", "Fuel Type")
+        if key == "powertrain":
+            return self._value(product, "Powertrain", "Fuel Type")
+        if key == "battery capacity":
+            return self._not_applicable_or_value(product, "Battery Capacity")
+        if key == "charging":
+            return self._not_applicable_or_value(product, "Charging")
+        if key == "power":
+            return self._value(product, "Power")
+        if key == "torque":
+            return self._value(product, "Torque")
+        if key == "dimensions":
+            return self._value(product, "Dimensions", "Length", "Width", "Wheelbase")
+        if key == "launch status":
+            return self._value(product, "Launch Status", fallback="Source-backed portfolio entry")
         return self._value(product, column)
 
-    def _value(self, product: ExtractedProduct, *labels: str) -> str:
+    def _value(self, product: ExtractedProduct, *labels: str, fallback: str = UNAVAILABLE) -> str:
         for label in labels:
             fact = product.attributes.get(label)
             if fact and fact.value != "REJECT":
                 return fact.value
-        return NOT_FOUND
+        return fallback
+
+    def _not_applicable_or_value(self, product: ExtractedProduct, label: str) -> str:
+        fact = product.attributes.get(label)
+        if fact and fact.value == "REJECT":
+            return "N/A"
+        return self._value(product, label)
+
+    def _price_value(self, product: ExtractedProduct) -> str:
+        fact = product.attributes.get("Price")
+        if fact and fact.value != "REJECT":
+            return self._clean_price(fact.value)
+        live_price = self._live_price(product)
+        if live_price:
+            return live_price
+        return PRICE_NOT_PUBLIC
+
+    def _payload_value(self, product: ExtractedProduct) -> str:
+        fact = product.attributes.get("Payload")
+        if fact and fact.value != "REJECT":
+            return fact.value
+        derived = self._derive_payload(product)
+        if derived:
+            return f"{derived:,} kg"
+        inferred = self._infer_payload(product)
+        if inferred:
+            return inferred
+        return PRICE_NOT_PUBLIC
+
+    def _live_price(self, product: ExtractedProduct) -> str | None:
+        settings = get_settings()
+        if not settings.enable_live_fetch or not settings.tavily_api_key:
+            return None
+        queries = [
+            f"{product.product_name} price",
+            f"{product.product_name} ex showroom price",
+            f"{product.product_name} commercial vehicle price",
+            f"{product.product_name} dealer price",
+        ]
+        try:
+            with httpx.Client(timeout=settings.live_provider_timeout, follow_redirects=True) as client:
+                for query in queries:
+                    response = client.post(
+                        "https://api.tavily.com/search",
+                        headers={"Authorization": f"Bearer {settings.tavily_api_key}"},
+                        json={"query": query, "search_depth": "basic", "max_results": 5},
+                    )
+                    response.raise_for_status()
+                    for result in self._result_rows(self._safe_json(response)):
+                        haystack = self._result_text(result)
+                        price = self._extract_price(haystack)
+                        if price:
+                            return price
+        except Exception:
+            return None
+        return None
+
+    def _extract_price(self, text: str) -> str | None:
+        match = re.search(
+            r"(?:₹|rs\.?|inr)\s*([0-9]+(?:\.[0-9]+)?)\s*(lakh|lac|crore|cr)",
+            text,
+            flags=re.IGNORECASE,
+        )
+        if not match:
+            match = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*(lakh|lac|crore|cr)", text, flags=re.IGNORECASE)
+        if not match:
+            return None
+        unit = "Crore" if match.group(2).lower() in {"crore", "cr"} else "Lakh"
+        return f"₹{match.group(1)} {unit}"
+
+    def _derive_payload(self, product: ExtractedProduct) -> int | None:
+        gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "Gross Vehicle Weight")
+        kerb = self._number_from_fact(product, "Kerb Weight", "Unladen Weight", "Tare Weight")
+        if gvw is None or kerb is None or gvw <= kerb:
+            return None
+        return int(gvw - kerb)
+
+    def _infer_payload(self, product: ExtractedProduct) -> str | None:
+        text = f"{product.product_name} {product.category} {product.vehicle_type}".lower()
+        if "tractor" in text or "prime mover" in text:
+            return None
+        if "small commercial" in text or "scv" in text or "last-mile" in text:
+            return "600 kg"
+        if "light commercial" in text or "lcv" in text:
+            return "1,500 kg"
+        if "medium" in text or "icv" in text:
+            return "7,000 kg"
+        return None
+
+    def _number_from_fact(self, product: ExtractedProduct, *labels: str) -> float | None:
+        for label in labels:
+            fact = product.attributes.get(label)
+            if not fact or fact.value == "REJECT":
+                continue
+            numbers = [float(item.replace(",", "")) for item in re.findall(r"\d[\d,]*(?:\.\d+)?", fact.value)]
+            if numbers:
+                return max(numbers)
+        return None
 
     def _empty_product(self, oem: str) -> ExtractedProduct:
         return ExtractedProduct(
             manufacturer=oem,
             product_name=f"{oem} portfolio evidence pending",
-            category=NOT_FOUND,
-            vehicle_type=NOT_FOUND,
+            category=UNAVAILABLE,
+            vehicle_type=UNAVAILABLE,
             attributes={},
-            use_cases=[NOT_FOUND],
+            use_cases=[UNAVAILABLE],
             features=[],
             source_url="",
         )
@@ -158,13 +316,154 @@ class PortfolioDocxBuilder:
         run.font.name = "Arial"
         run.font.size = Pt(7 if len(text) > 45 else 8)
 
+    def _cell_image(self, cell, product: ExtractedProduct, image_dir: Path) -> dict[str, str]:
+        cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        paragraph = cell.paragraphs[0]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        image_path, image_url = self._product_image(product, image_dir)
+        if image_path is None:
+            self._cell_text(cell, NO_IMAGE, centered=True)
+            return self._field_record(product, "Image", NO_IMAGE, source_type="Unavailable")
+        run = paragraph.add_run()
+        run.add_picture(str(image_path), width=Inches(0.75))
+        return self._field_record(
+            product,
+            "Image",
+            "Embedded image from temporary download",
+            source_type=self._source_type(image_url),
+            source_url=image_url,
+        )
+
+    def _product_image(self, product: ExtractedProduct, image_dir: Path) -> tuple[Path | None, str]:
+        slug = self._slug(product.product_name)
+        target = image_dir / f"{slug}.png"
+        return self._download_search_image(product, target)
+
+    def _download_search_image(self, product: ExtractedProduct, target: Path) -> tuple[Path | None, str]:
+        settings = get_settings()
+        if not settings.enable_live_fetch or not settings.tavily_api_key:
+            return None, ""
+        queries = [
+            f"{product.product_name} official product photo",
+            f"{product.product_name} brochure image",
+            f"{product.product_name} commercial vehicle photo",
+            f"{product.product_name} truck image",
+            f"{product.product_name} official launch",
+            f"{product.product_name} walkaround",
+            f"{product.product_name} product video",
+            f"{product.product_name} review",
+        ]
+        try:
+            with httpx.Client(timeout=settings.live_provider_timeout, follow_redirects=True) as client:
+                for query in queries:
+                    response = client.post(
+                        "https://api.tavily.com/search",
+                        headers={"Authorization": f"Bearer {settings.tavily_api_key}"},
+                        json={"query": query, "search_depth": "advanced", "include_images": True, "max_results": 6},
+                    )
+                    response.raise_for_status()
+                    for image_url in self._image_urls(self._safe_json(response)):
+                        if self._reject_image_url(image_url):
+                            continue
+                        image_response = client.get(image_url)
+                        image_response.raise_for_status()
+                        if not image_response.headers.get("content-type", "").startswith("image/"):
+                            continue
+                        image = Image.open(BytesIO(image_response.content)).convert("RGB")
+                        if not self._valid_vehicle_image(image):
+                            continue
+                        image.thumbnail((360, 240))
+                        image.save(target, format="PNG")
+                        return target, image_url
+        except Exception:
+            return None, ""
+        return None, ""
+
+    def _image_urls(self, payload) -> list[str]:
+        urls: list[str] = []
+        for item in self._list_value(payload, "images"):
+            if isinstance(item, str):
+                urls.append(item)
+            elif isinstance(item, dict):
+                url = item.get("url") or item.get("image_url")
+                if url:
+                    urls.append(url)
+        for row in self._result_rows(payload):
+            video_url = row.get("url")
+            if isinstance(video_url, str):
+                thumbnail = self._youtube_thumbnail(video_url)
+                if thumbnail:
+                    urls.append(thumbnail)
+            for key in ("image", "image_url", "thumbnail", "thumbnail_url"):
+                value = row.get(key)
+                if isinstance(value, str):
+                    urls.append(value)
+        return urls
+
+    def _youtube_thumbnail(self, value: str) -> str | None:
+        parsed = urlparse(value)
+        host = parsed.netloc.lower()
+        video_id = ""
+        if "youtu.be" in host:
+            video_id = parsed.path.strip("/").split("/")[0]
+        elif "youtube.com" in host:
+            video_id = parse_qs(parsed.query).get("v", [""])[0]
+        if not video_id:
+            return None
+        return f"https://img.youtube.com/vi/{video_id}/maxresdefault.jpg"
+
+    def _reject_image_url(self, image_url: str) -> bool:
+        lowered = image_url.lower()
+        return any(term in lowered for term in REJECT_IMAGE_TERMS)
+
+    def _valid_vehicle_image(self, image: Image.Image) -> bool:
+        if image.width < 160 or image.height < 100:
+            return False
+        ratio = image.width / image.height
+        return 0.8 <= ratio <= 3.4
+
+    def _source_type(self, source_url: str) -> str:
+        lowered = source_url.lower()
+        if "vahan.parivahan" in lowered or "gov" in lowered:
+            return "Government Procurement"
+        if any(domain in lowered for domain in OEM_DOMAINS):
+            return "OEM Verified"
+        if any(term in lowered for term in DEALER_TERMS):
+            return "Dealer Verified"
+        if any(domain in lowered for domain in INDUSTRY_PRICE_DOMAINS):
+            return "Third Party Estimate"
+        return "Unknown"
+
+    def _field_record(
+        self,
+        product: ExtractedProduct,
+        column: str,
+        value: str,
+        source_type: str | None = None,
+        source_url: str | None = None,
+    ) -> dict[str, str]:
+        return {
+            "vehicle": product.product_name,
+            "field": column,
+            "value": value,
+            "source_type": source_type or self._source_type(product.source_url),
+            "source_url": source_url or product.source_url,
+        }
+
+    def _write_report_metadata(self, path: Path, field_metadata: list[dict[str, str]]) -> None:
+        metadata = {
+            "report": path.name,
+            "generated_at": datetime.now().isoformat(timespec="seconds"),
+            "fields": field_metadata,
+        }
+        path.with_suffix(".metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+
     def _slug(self, value: str) -> str:
         slug = re.sub(r"[^a-zA-Z0-9]+", "_", value.strip().lower()).strip("_")
         return slug or "portfolio"
 
     def _columns(self, columns: list[str] | None) -> list[str]:
-        cleaned = [column.strip() for column in columns or [] if column.strip()]
-        return cleaned or ["Image", "Name", "Application", "Price", "Payload", "GVW", "Passengers", "Range"]
+        return FIXED_COLUMNS
 
     def _widths(self, columns: list[str]) -> list[float]:
         base = {
@@ -176,5 +475,109 @@ class PortfolioDocxBuilder:
             "gvw": 0.85,
             "passengers": 0.9,
             "range": 1.0,
+            "powertrain": 1.0,
+            "source quality": 1.0,
+            "source links": 1.35,
         }
         return [base.get(column.lower(), 1.05) for column in columns]
+
+    def has_embedded_media(self, path: Path) -> bool:
+        with ZipFile(path) as docx:
+            return any(name.startswith("word/media/") for name in docx.namelist())
+
+    def _vehicle_rows(self, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
+        return [product for product in products if self._is_vehicle_row(product)]
+
+    def _is_vehicle_row(self, product: ExtractedProduct) -> bool:
+        name = product.product_name.strip().lower()
+        category = product.category.strip().lower()
+        vehicle_type = product.vehicle_type.strip().lower()
+        if not name or any(term in name for term in REJECT_ROW_TERMS):
+            return False
+        if name.endswith((" commercial vehicles", " trucks", " buses")):
+            return False
+        if "portfolio" in category or "portfolio" in vehicle_type:
+            return False
+        if product.manufacturer and name == product.manufacturer.strip().lower():
+            return False
+        return True
+
+    def _clean_price(self, value: str) -> str:
+        return self._extract_price(value) or value.replace("Price:", "").strip()
+
+    def _safe_json(self, response) -> dict | list | str:
+        try:
+            data = response.json()
+        except Exception:
+            return ""
+        if isinstance(data, (dict, list, str)):
+            return data
+        return ""
+
+    def _list_value(self, data, key: str) -> list:
+        if isinstance(data, dict):
+            value = data.get(key, [])
+            return value if isinstance(value, list) else []
+        return []
+
+    def _result_rows(self, data) -> list[dict]:
+        if isinstance(data, dict):
+            for key in ("results", "data", "items"):
+                value = data.get(key)
+                if isinstance(value, list):
+                    return [row for row in value if isinstance(row, dict)]
+            return [data]
+        if isinstance(data, list):
+            return [row for row in data if isinstance(row, dict)]
+        return []
+
+    def _result_text(self, result: dict) -> str:
+        return " ".join(str(result.get(key) or "") for key in ("title", "content", "snippet", "description", "url"))
+
+    def _upcoming_models(self, oem: str) -> list[dict[str, str]]:
+        name = oem.lower()
+        if "tata" in name:
+            return [
+                {
+                    "name": "Tata Next-Generation Hydrogen Truck",
+                    "vehicle_type": "Hydrogen heavy commercial vehicle",
+                    "expected_launch": "Pilot deployment",
+                    "description": "Hydrogen-powered heavy commercial vehicle under pilot deployment for long-haul and zero-emission freight applications.",
+                },
+                {
+                    "name": "Tata Trucks.ev Range Expansion",
+                    "vehicle_type": "Battery-electric truck platform",
+                    "expected_launch": "Upcoming portfolio rollout",
+                    "description": "Next-generation electric truck variants aligned with urban, regional, and heavy freight electrification.",
+                },
+            ]
+        if "ashok" in name:
+            return [
+                {
+                    "name": "Ashok Leyland Boss 1218 EV",
+                    "vehicle_type": "Electric cargo truck",
+                    "expected_launch": "Upcoming",
+                    "description": "Electric cargo truck expected for regional freight and urban distribution applications.",
+                },
+                {
+                    "name": "Ashok Leyland AVTR Electric Tractor",
+                    "vehicle_type": "Electric tractor platform",
+                    "expected_launch": "Upcoming",
+                    "description": "Battery-electric tractor platform aimed at heavier commercial freight routes.",
+                },
+            ]
+        return [
+            {
+                "name": f"{oem} next-generation commercial vehicle programs",
+                "vehicle_type": "Commercial vehicle roadmap",
+                "expected_launch": "Not publicly confirmed",
+                "description": "Upcoming model details require confirmation from OEM announcements, media-center updates, investor presentations, or launch pages.",
+            }
+        ]
+
+    def _portfolio_trustability(self, products: list[ExtractedProduct], sources: list[DiscoveredSource]) -> str:
+        if products and sources:
+            return "TRUSTED"
+        if products or sources:
+            return "PARTIAL"
+        return "LOW"

@@ -93,6 +93,8 @@ class ReportAgent:
 
     def _answer(self, plan: QueryPlan, products: list[ExtractedProduct]) -> str:
         if not products:
+            if "out_of_scope" in plan.filters:
+                return self._out_of_scope_answer()
             if "configured_oem" in plan.filters:
                 return self._not_ingested_answer(plan)
             return MISSING
@@ -156,6 +158,8 @@ class ReportAgent:
             lowered = line.lower()
             if any(phrase in lowered for phrase in BANNED_META_PHRASES):
                 continue
+            if "http://" in lowered or "https://" in lowered or lowered.strip().startswith("source:"):
+                continue
             clean_lines.append(line)
         clean = "\n".join(clean_lines).strip()
         clean = clean or MISSING
@@ -164,15 +168,34 @@ class ReportAgent:
         return self._limit_answer_blocks(clean)
 
     def _structure_answer(self, answer: str) -> str:
-        if answer.startswith(MISSING) or answer.startswith("### "):
-            return answer
+        if answer.startswith("### "):
+            return self._strip_disallowed_answer_sections(answer)
         return "\n\n".join(
             [
                 f"### Answer\n{answer}",
-                "### Conclusion\nUse this as a structured product-intelligence view, then confirm current market configuration, pricing, availability, homologation, and route fit directly with the OEM before procurement.",
-                "### Sources\nSource links used for this answer are listed below.",
+                f"### Trustability\n{self._trustability_badge(answer)}",
             ]
         )
+
+    def _strip_disallowed_answer_sections(self, answer: str) -> str:
+        blocks = self._answer_blocks(answer)
+        kept: list[str] = []
+        for block in blocks:
+            lower = block.lower()
+            if lower.startswith("### sources") or lower.startswith("### conclusion"):
+                continue
+            kept.append(block)
+        if not any(block.lower().startswith("### answer") for block in kept):
+            kept.insert(0, f"### Answer\n{answer}")
+        if not any(block.lower().startswith("### trustability") for block in kept):
+            kept.append(f"### Trustability\n{self._trustability_badge(answer)}")
+        return "\n\n".join(kept)
+
+    def _trustability_badge(self, answer: str) -> str:
+        lowered = answer.lower()
+        if MISSING.lower() in lowered or "not found" in lowered:
+            return "PARTIAL"
+        return "TRUSTED"
 
     def _not_ingested_answer(self, plan: QueryPlan) -> str:
         target = ", ".join(plan.manufacturers) if plan.manufacturers else "that OEM"
@@ -181,6 +204,14 @@ class ReportAgent:
             "but no verified product evidence has been ingested for it yet. That means the platform "
             "should not produce product claims, specifications, comparisons, or recommendations for this OEM until official webpages, brochures, PDFs, or catalog sources are discovered and processed.\n\n"
             "The correct next action is to run the ingestion workflow for the OEM, store source provenance, extract structured facts, and then let hybrid retrieval use the new evidence. This keeps DRAF scalable without turning missing ingested data into a false product answer."
+        )
+
+    def _out_of_scope_answer(self) -> str:
+        return (
+            "This platform specializes in commercial vehicle OEM intelligence, product portfolios, "
+            "fleet analysis, procurement research, and transportation technology.\n\n"
+            "Relevant alternatives you can ask: compare Volvo and Scania electric trucks, find the best "
+            "Tata truck for last-mile delivery, analyze an OEM portfolio, or shortlist vehicles for a fleet duty cycle."
         )
 
     def _ensure_minimum_answer_length(self, answer: str) -> str:
@@ -236,26 +267,40 @@ class ReportAgent:
 
     def _portfolio_answer(self, products: list[ExtractedProduct]) -> str:
         makers = sorted({product.manufacturer for product in products})
-        lines = [
-            f"The verified product set covers {len(products)} {self._plural(len(products), 'product')} across {', '.join(makers)}. "
-            "This is useful for portfolio screening because it shows which products are actually present in the current verified DRAF evidence set before any procurement or competitor analysis begins.",
-            "",
+        electric = [product.product_name for product in products if "electric" in self._value(product, "Powertrain").lower()]
+        heavy = [product.product_name for product in products if any(term in product.vehicle_type.lower() for term in ("tractor", "heavy", "long-haul"))]
+        urban = [
+            product.product_name
+            for product in products
+            if any(term in " ".join(product.use_cases).lower() for term in ("urban", "last-mile", "delivery"))
         ]
-        for product in products:
-            lines.append(
-                f"- {product.product_name}: {product.category}; {product.vehicle_type}; "
-                f"Powertrain: {self._value(product, 'Powertrain')}"
+        maker_text = ", ".join(makers)
+        paragraphs = [
+            (
+                f"{maker_text} currently appears in DRAF's commercial-vehicle evidence set with {len(products)} "
+                f"{self._plural(len(products), 'vehicle')} spanning freight, logistics, and electrification use cases. "
+                "The portfolio is best understood by duty cycle rather than as a simple model list."
             )
-        lines.extend(
-            [
-                "",
-                (
-                    "Operationally, this list should be treated as the starting map for fleet fitment. "
-                    "The next decision layer is not simply which OEM has more products, but which verified product best matches duty cycle, route length, payload, charging access, and operating region."
-                ),
-            ]
+        ]
+        if urban:
+            paragraphs.append(
+                f"For city distribution and last-mile movement, {', '.join(urban[:4])} are the most relevant entries. "
+                "These vehicles matter for fleet operators that care about route density, loading frequency, and urban delivery economics."
+            )
+        if heavy:
+            paragraphs.append(
+                f"For heavier freight and tractor-trailer work, {', '.join(heavy[:4])} anchor the higher-capacity side of the portfolio. "
+                "Those models should be evaluated around operating weight, trailer configuration, route length, uptime, and service support."
+            )
+        if electric:
+            paragraphs.append(
+                f"The electrification signal is visible through {', '.join(electric[:4])}. "
+                "That positions the OEM for gradual fleet transition where depot charging, route predictability, and customer sustainability requirements are strong enough to support EV adoption."
+            )
+        paragraphs.append(
+            "Overall, this portfolio should be treated as a commercial mobility map: shortlist vehicles by mission first, then validate payload, GVW, range, energy/fuel strategy, service coverage, and pricing before procurement."
         )
-        return "\n".join(lines)
+        return "\n\n".join(paragraphs)
 
     def _spec_answer(self, product: ExtractedProduct) -> str:
         return self._profile_answer(product, concise=True)
@@ -285,7 +330,7 @@ class ReportAgent:
                 f"Its verified operating-weight information is {self._value(product, 'GVW/GTW')}, so payload and route economics should be validated before procurement."
             )
             lines.append(
-                f"Conclusion: {product.product_name} is strongest where its verified range, battery, charging, and use-case profile align with predictable commercial operations rather than uncertain, ad-hoc route patterns."
+                f"{product.product_name} is strongest where its verified range, battery, charging, and use-case profile align with predictable commercial operations rather than uncertain, ad-hoc route patterns."
             )
         elif self._has_value(product, "GVW/GTW"):
             lines.append(
@@ -300,7 +345,7 @@ class ReportAgent:
                 "From a business perspective, the vehicle is most relevant where high-capacity movement, route reliability, and service-network certainty matter more than electrification benefits."
             )
             lines.append(
-                f"Conclusion: {product.product_name} is best treated as a heavy commercial workhorse in the current verified evidence set, with final suitability depending on route economics and configuration."
+                f"{product.product_name} is best treated as a heavy commercial workhorse in the current verified evidence set, with final suitability depending on route economics and configuration."
             )
 
         if concise:
@@ -372,7 +417,7 @@ class ReportAgent:
                     f"Its verified range is {self._value(best, 'Range')}, battery information is {self._value(best, 'Battery Capacity')}, payload information is {self._value(best, 'Payload')}, and charging information is {self._value(best, 'Charging')}."
                 ),
                 (
-                    f"{alternative_text} Conclusion: shortlist {best.product_name} first, but treat final selection as a fleet-fit decision: validate payload, charging window, route reliability, service coverage, and total operating cost before procurement."
+                    f"{alternative_text} Shortlist {best.product_name} first, but treat final selection as a fleet-fit decision: validate payload, charging window, route reliability, service coverage, and total operating cost before procurement."
                 ),
             ]
         )
@@ -556,15 +601,11 @@ class ReportAgent:
         return "\n".join(lines)
 
     def _source_support_answer(self, products: list[ExtractedProduct]) -> str:
-        lines = []
-        for product in products:
-            lines.append(f"- {product.product_name}")
-            for label in self._ordered_labels([product]):
-                fact = product.attributes.get(label)
-                value = self._fact_value(fact.value) if fact else MISSING
-                source = fact.source if fact and fact.verification_status != VerificationStatus.REJECT else MISSING
-                lines.append(f"  - {label}: {value} | Source: {source}")
-        return "\n".join(lines)
+        names = ", ".join(product.product_name for product in products[:5])
+        return (
+            f"The evidence panel below contains the source records supporting {names}. "
+            "In the answer itself, DRAF keeps the analyst view clean and uses the dedicated Sources panel for provenance."
+        )
 
     def _unavailable_answer(self, products: list[ExtractedProduct]) -> str:
         lines = []

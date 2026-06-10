@@ -45,7 +45,7 @@ User Query
 | Knowledge Graph | Builds OEM, vehicle, use-case, powertrain, range, charging, payload, and segment relationships. |
 | Hybrid Retrieval | Combines structured, exact, graph, and vector retrieval. |
 | Report Agent | Generates structured research answers, portfolio summaries, source-backed specs, and recommendations. |
-| Portfolio DOCX Builder | Generates downloadable Word portfolio reports with image, name, application, price, payload, GVW, passengers, and range columns. |
+| Portfolio DOCX Builder | Generates downloadable Word portfolio reports with the fixed business-facing columns: image, name, application, price, payload, GVW, passengers, and range. |
 
 ## Durable Layers
 

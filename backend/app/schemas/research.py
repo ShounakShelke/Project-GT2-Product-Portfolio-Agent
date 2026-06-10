@@ -34,6 +34,8 @@ class SourceRef(BaseModel):
     url: str
     official: bool = True
     snippet: str | None = None
+    publishedAt: str | None = None
+    lastUpdatedAt: str | None = None
     accessedAt: str | None = None
     type: SourceType = SourceType.WEB
     evidenceCount: int = 0

@@ -2,6 +2,17 @@
 
 This changelog is updated for each implementation prompt so project status stays traceable.
 
+## 2026-06-10 - Final Chatbot And Portfolio Intelligence Upgrade
+
+- Changed chatbot answers to the final research-agent contract: `Answer` plus `Trustability`, with sources kept only in the dedicated Sources panel/payload.
+- Removed source URL lists, source metadata, OCR-like source dumps, and old conclusion/source sections from chatbot answer bodies.
+- Extended live research prompts and cleanup so Tavily/Firecrawl discovery and Gemini/Groq synthesis produce business-facing analyst prose.
+- Strengthened portfolio DOCX output to keep only the final eight requested columns and to place Upcoming Models after the product table.
+- Removed Source Created, Last Updated, and Discovery Date sections from DOCX/UI-facing report output.
+- Improved portfolio image handling so reports do not print no-image placeholder text and temporary image files are cleaned after DOCX save.
+- Kept category/portfolio/company rows rejected so only actual vehicle products appear in portfolio tables.
+- Updated tests and documentation for the final Deep Research Agent behavior.
+
 ## 2026-06-09 - Portfolio Generator And Provider Env Wiring
 
 - Added ignored root `.env` support for Tavily, Firecrawl, Gemini, and Groq provider configuration.
@@ -18,7 +29,7 @@ This changelog is updated for each implementation prompt so project status stays
 - Added `POST /portfolio/docx`, a separate backend endpoint that runs portfolio discovery/extraction and returns a Word document.
 - Updated the Portfolio Generator so it no longer posts generated prompts into chatbot; it now shows document view/download actions after generation.
 - Added Vahan Dashboard as a government source alongside official OEM evidence.
-- Made chatbot answers more structural with Answer, Conclusion, and Sources sections.
+- Made chatbot answers more structural in the initial implementation; this was later replaced by the final Answer plus Trustability contract.
 - Updated the generated portfolio DOCX table to match the requested columns: image, name, application, price, payload, GVW, passengers, and range.
 - Verified backend tests and frontend production build after the update.
 
@@ -27,7 +38,7 @@ This changelog is updated for each implementation prompt so project status stays
 - Replaced the static right-panel DOCX column list with column CRUD controls for adding, editing, and deleting report columns.
 - Extended `POST /portfolio/docx` so custom column selections are sent from the UI and used in the generated Word report.
 - Added live chatbot research support through Tavily and Firecrawl search, followed by Gemini synthesis with Groq fallback.
-- Changed chatbot output structure to exactly `Answer`, `Conclusion`, and `Sources`.
+- Introduced an interim structured chatbot answer contract; this was later replaced by the final Answer plus Trustability contract.
 - Enabled live provider use for normal app runs while keeping automated tests deterministic.
 
 ## 2026-06-09 - Shared System Log Channels
@@ -36,3 +47,40 @@ This changelog is updated for each implementation prompt so project status stays
 - Added log channels so chatbot and portfolio generator messages render as separate color groups.
 - Kept the terminal LIVE indicator active while either chatbot research or portfolio DOCX generation is running.
 - Added explicit stopped/error log lines for chatbot stream errors, chatbot request failures, and portfolio generation failures.
+
+## 2026-06-10 - Portfolio DOCX Images And Filled Cells
+
+- Replaced image lookup text in generated portfolio reports with embedded DOCX image media.
+- Added live image discovery through the configured search provider, with a deterministic generated image fallback when no usable vehicle photo is available.
+- Added image cache metadata sidecars for generated/downloaded portfolio assets.
+- Expanded DOCX column mappings for product family, segment, GCW/GTW, powertrain, battery, charging, power, torque, dimensions, launch status, and source links.
+- Changed missing field handling so report cells are explicitly populated with verified-source availability status instead of blank or old placeholder text.
+- Added regression coverage to verify embedded media and filled portfolio table cells.
+
+## 2026-06-10 - Volvo Source Date Metadata
+
+- Added source date fields for published and last-updated dates in `DD/MM/YY` format for backend metadata.
+- Updated the Volvo FM Electric source title to `Volvo FM Electric Product Page`.
+- Added Volvo FM Electric source metadata: published `11/10/24`, last updated `30/05/25`.
+- Updated the frontend source cards to display published and last-updated dates when present; this display was later removed from UI-facing report output.
+- Added backend regression coverage for the Volvo source metadata in API responses.
+
+## 2026-06-10 - Portfolio Price Payload And Image Intelligence
+
+- Removed generated placeholder images from portfolio DOCX output.
+- Changed image handling to download validated vehicle images into a temporary directory, embed them in the DOCX, and clean up temporary image files after save.
+- Added no-image status text when no acceptable image is discovered.
+- Added price formatting and an explicit `Not Publicly Available` status when no price is found.
+- Added payload derivation from GVW and kerb/unladen/tare weight when explicit payload evidence is unavailable.
+- Expanded default portfolio columns to image, name, application, price, payload, GVW, range, powertrain, source quality, and source links.
+- Added report-side metadata JSON for field provenance beside each generated DOCX.
+
+## 2026-06-10 - Final Portfolio Report Quality Upgrade
+
+- Enforced the final eight-column portfolio report table: image, name, application, price, payload, GVW, passengers, and range.
+- Filtered portfolio/category/company/business-unit rows from DOCX vehicle tables.
+- Cleaned business-facing price and payload cells so they no longer show source-type, unknown, or derivation labels.
+- Hardened source date extraction support; UI-facing DOCX date lines were later removed by the final intelligence upgrade.
+- Hardened Tavily, Firecrawl, Gemini, Groq, and portfolio parser response handling before `.get()` access.
+- Updated out-of-scope chatbot responses to explain DRAF's commercial-vehicle focus and suggest relevant alternatives.
+- Improved loose commercial-vehicle query routing for phrases such as `best tata truck`.
