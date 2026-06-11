@@ -3,8 +3,9 @@ import json
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.knowledge import Manufacturer, Product, ResearchSession, SourcePage
+from app.models.knowledge import Manufacturer, Product, ResearchSession
 from app.schemas.research import AgentReport, DiscoveredSource, ExtractedProduct
+from app.services.product_registry import ProductRegistryService
 
 
 class KnowledgeRepository:
@@ -17,23 +18,7 @@ class KnowledgeRepository:
         products: list[ExtractedProduct],
         sources: list[DiscoveredSource],
     ) -> None:
-        manufacturers: dict[str, Manufacturer] = {}
-        for product in products:
-            maker = manufacturers.get(product.manufacturer)
-            if maker is None:
-                maker = await self._get_or_create_manufacturer(product.manufacturer)
-                manufacturers[product.manufacturer] = maker
-            existing_product = await self._get_or_create_product(product, maker.id)
-            for source in sources:
-                self.session.add(
-                    SourcePage(
-                        product_id=existing_product.id,
-                        source_url=source.source_url,
-                        source_type=source.source_type.value,
-                        title=source.title,
-                        official=True,
-                    )
-                )
+        await self.save_products(products, sources, commit=False)
 
         research = ResearchSession(
             id=report.researchId,
@@ -43,6 +28,14 @@ class KnowledgeRepository:
         )
         self.session.add(research)
         await self.session.commit()
+
+    async def save_products(
+        self,
+        products: list[ExtractedProduct],
+        sources: list[DiscoveredSource],
+        commit: bool = True,
+    ) -> None:
+        await ProductRegistryService(self.session).upsert_products(products, sources, commit=commit)
 
     async def list_manufacturers(self) -> list[Manufacturer]:
         result = await self.session.execute(select(Manufacturer).order_by(Manufacturer.name))

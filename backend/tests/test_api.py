@@ -174,6 +174,32 @@ def test_ashok_leyland_portfolio_query_uses_official_discovery_evidence() -> Non
     assert payload["retrievalDiagnostics"]["productCount"] >= 3
 
 
+def test_daimler_chatbot_and_portfolio_share_product_registry() -> None:
+    with TestClient(app) as client:
+        chat = client.post("/query", json={"query": "Describe Daimler India Commercial Vehicles portfolio"})
+        preview = client.post("/portfolio/preview", json={"oem": "Daimler India Commercial Vehicles"})
+
+    assert chat.status_code == 200
+    assert preview.status_code == 200
+    chat_payload = chat.json()
+    preview_payload = preview.json()
+    preview_names = {
+        vehicle["name"]
+        for group in preview_payload["categories"]
+        for vehicle in group["vehicles"]
+    }
+
+    assert chat_payload["retrievalDiagnostics"]["productCount"] == len(preview_names)
+    assert {
+        "BharatBenz MDT",
+        "BharatBenz HDT R",
+        "BharatBenz HDT RT",
+        "BharatBenz HDT C",
+        "BharatBenz HDT T",
+        "BharatBenz Bus Chassis Family",
+    }.issubset(preview_names)
+
+
 def test_generation_prompt_policy_is_enforced() -> None:
     banned_phrases = (
         "Based on the verified sources",

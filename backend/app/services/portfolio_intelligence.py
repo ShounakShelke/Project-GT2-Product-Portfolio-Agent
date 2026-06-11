@@ -3,6 +3,7 @@ import re
 from datetime import datetime
 
 import httpx
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.discovery import SourceDiscoveryService
 from app.agents.extraction import ExtractionAgent
@@ -26,6 +27,7 @@ from app.schemas.research import (
 )
 from app.services.catalog import source_for
 from app.services.knowledge_graph import KnowledgeGraphService
+from app.services.product_registry import ProductRegistryService
 
 
 VISIBLE_UNAVAILABLE = "Not Publicly Available"
@@ -65,7 +67,8 @@ UPCOMING_REJECT_RE = re.compile(
 
 
 class PortfolioIntelligenceService:
-    def __init__(self) -> None:
+    def __init__(self, session: AsyncSession | None = None) -> None:
+        self.session = session
         self.router = QueryRouter()
         self.discovery = SourceDiscoveryService()
         self.extractor = ExtractionAgent()
@@ -74,6 +77,35 @@ class PortfolioIntelligenceService:
         self.settings = get_settings()
 
     async def generate(self, oem: str) -> tuple[PortfolioReport, list[ExtractedProduct], list[DiscoveredSource]]:
+        if self.session:
+            registry = ProductRegistryService(self.session)
+            products = self._vehicle_rows(await registry.list_products_for_oem(oem))
+            sources = self._sources_from_products(oem, products)
+            documents = []
+            if not products:
+                products, sources, documents = await self._bootstrap_products(oem)
+                products = self._vehicle_rows(products)
+                if products:
+                    await registry.upsert_products(products, sources)
+                    products = self._vehicle_rows(await registry.list_products_for_oem(oem))
+                    sources = self._sources_from_products(oem, products) or sources
+            products = await self._recover_missing_fields(products)
+            if products:
+                await registry.upsert_products(products, sources)
+                products = self._vehicle_rows(await registry.list_products_for_oem(oem))
+            report = await self._assemble_report(oem, products, sources, documents)
+            return report, products, sources
+
+        products, sources, documents = await self._bootstrap_products(oem)
+        products = self._vehicle_rows(products)
+        products = await self._recover_missing_fields(products)
+        report = await self._assemble_report(oem, products, sources, documents)
+        return report, products, sources
+
+    async def _bootstrap_products(
+        self,
+        oem: str,
+    ) -> tuple[list[ExtractedProduct], list[DiscoveredSource], list]:
         plan = self.router.classify(f"Analyze {oem} commercial vehicle portfolio")
         sources = self._tiered_sources(plan, oem)
         documents = []
@@ -82,10 +114,7 @@ class PortfolioIntelligenceService:
             documents.append(await reader.read(source))
         products = await self.extractor.extract(plan, documents)
         products = self.validator.validate(products)
-        products = self._vehicle_rows(products)
-        products = await self._recover_missing_fields(products)
-        report = await self._assemble_report(oem, products, sources, documents)
-        return report, products, sources
+        return products, sources, documents
 
     def _tiered_sources(self, plan: QueryPlan, oem: str) -> list[DiscoveredSource]:
         sources: dict[str, DiscoveredSource] = {}
@@ -411,6 +440,26 @@ class PortfolioIntelligenceService:
                 refs.append(ref)
         return refs
 
+    def _sources_from_products(self, oem: str, products: list[ExtractedProduct]) -> list[DiscoveredSource]:
+        sources: dict[str, DiscoveredSource] = {}
+        for product in products:
+            urls = {product.source_url, *(fact.source for fact in product.attributes.values() if fact.source)}
+            for url in urls:
+                if not url:
+                    continue
+                sources.setdefault(
+                    url,
+                    DiscoveredSource(
+                        source_url=url,
+                        source_type=SourceType.WEB,
+                        source_level=SourceLevel.OFFICIAL if self._source_tier(url) == 1 else SourceLevel.SECONDARY,
+                        manufacturer=product.manufacturer or oem,
+                        product_hint=product.product_name,
+                        title=product.product_name,
+                    ),
+                )
+        return list(sources.values())
+
     async def _verified_upcoming_models(self, oem: str, documents) -> list[UpcomingModel]:
         candidates = self._upcoming_models(oem, documents)
         if not candidates:
@@ -574,31 +623,68 @@ class PortfolioIntelligenceService:
         return "The business value comes from matching vehicles to revenue duty cycles while reducing uncertainty around missing specifications, pricing, and deployment constraints."
 
     def _vehicle_rows(self, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
-        reject_terms = (
-            "portfolio",
+        rows = []
+        for product in products:
+            if self._is_vehicle_row(product):
+                rows.append(product)
+        return rows
+
+    def _is_vehicle_row(self, product: ExtractedProduct) -> bool:
+        name = product.product_name.strip().lower()
+        category = product.category.strip().lower()
+        vehicle_type = product.vehicle_type.strip().lower()
+        text = f"{name} {category} {vehicle_type} {' '.join(product.use_cases)}"
+        if not name:
+            return False
+        generic_reject_terms = (
             "landing page",
             "category page",
             "company page",
             "brand page",
             "business unit",
             "official website",
-            "commercial vehicle portfolio",
+            "source placeholder",
         )
-        rows = []
-        for product in products:
-            name = product.product_name.strip().lower()
-            category = product.category.strip().lower()
-            vehicle_type = product.vehicle_type.strip().lower()
-            if not name or any(term in name for term in reject_terms):
-                continue
-            if name.endswith((" commercial vehicles", " trucks", " buses")):
-                continue
-            if "portfolio" in category or "portfolio" in vehicle_type:
-                continue
-            if product.manufacturer and name == product.manufacturer.strip().lower():
-                continue
-            rows.append(product)
-        return rows
+        if any(term in name for term in generic_reject_terms):
+            return False
+        if product.manufacturer and name == product.manufacturer.strip().lower():
+            return False
+        if name.endswith((" official", " website")):
+            return False
+        if name.endswith(" commercial vehicle portfolio") or name.endswith(" commercial vehicles portfolio"):
+            return False
+        valid_terms = (
+            "vehicle",
+            "family",
+            "model",
+            "truck",
+            "bus",
+            "chassis",
+            "tractor",
+            "tipper",
+            "construction",
+            "medium duty",
+            "heavy duty",
+            "light commercial",
+            "electric",
+            "cargo",
+            "pickup",
+            "mdt",
+            "hdt",
+            "lcv",
+            "icv",
+            "mcv",
+            "hcv",
+        )
+        if any(term in text for term in valid_terms):
+            return True
+        model_code = re.search(r"\b[A-Z]{1,4}\d{2,5}[A-Z]?\b|\b\d{2,4}[A-Z]{1,3}\b", product.product_name)
+        if model_code:
+            return True
+        non_product_terms = ("commercial vehicle portfolio", "oem portfolio")
+        if any(term in text for term in non_product_terms):
+            return False
+        return False
 
     def _extract_price(self, text: str) -> str | None:
         match = re.search(r"(?:₹|rs\.?|inr)\s*([0-9]+(?:\.[0-9]+)?)\s*(lakh|lac|crore|cr)", text, flags=re.IGNORECASE)

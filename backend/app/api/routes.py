@@ -124,8 +124,8 @@ async def oem_coverage() -> list[dict]:
 
 
 @router.post("/portfolio/docx")
-async def portfolio_docx(request: PortfolioRequest) -> FileResponse:
-    builder = PortfolioDocxBuilder()
+async def portfolio_docx(request: PortfolioRequest, session: AsyncSession = Depends(get_session)) -> FileResponse:
+    builder = PortfolioDocxBuilder(session)
     path = await builder.generate(request.oem, request.columns)
     return FileResponse(
         path,
@@ -135,8 +135,8 @@ async def portfolio_docx(request: PortfolioRequest) -> FileResponse:
 
 
 @router.post("/portfolio/preview")
-async def portfolio_preview(request: PortfolioRequest) -> dict:
-    report, _, _ = await PortfolioIntelligenceService().generate(request.oem)
+async def portfolio_preview(request: PortfolioRequest, session: AsyncSession = Depends(get_session)) -> dict:
+    report, _, _ = await PortfolioIntelligenceService(session).generate(request.oem)
     return report.model_dump(mode="json")
 
 

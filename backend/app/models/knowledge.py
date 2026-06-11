@@ -50,7 +50,7 @@ class ProductAttribute(Base):
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
     label: Mapped[str] = mapped_column(String(255))
     value: Mapped[str] = mapped_column(Text)
-    evidence_weight: Mapped[float] = mapped_column(Float)
+    evidence_weight: Mapped[float] = mapped_column("confidence", Float)
     source_url: Mapped[str] = mapped_column(Text)
 
 
@@ -62,7 +62,7 @@ class ExtractedFact(Base):
     field_name: Mapped[str] = mapped_column(String(255))
     value: Mapped[str] = mapped_column(Text)
     source_url: Mapped[str] = mapped_column(Text)
-    evidence_weight: Mapped[int] = mapped_column(Integer)
+    evidence_weight: Mapped[int] = mapped_column("confidence", Integer)
     evidence_text: Mapped[str] = mapped_column(Text, default="")
     verification_status: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

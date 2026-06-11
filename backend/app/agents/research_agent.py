@@ -137,6 +137,9 @@ class ResearchAgent:
         yield log("Cross-validating information...")
         products = self.validator.validate(products)
         yield log("Validated extracted facts with source evidence", "ok")
+        if self.repository and products:
+            await self.repository.save_products(products, sources)
+            yield log("Product registry updated for shared chatbot and portfolio access", "ok")
         plan.oemCoverage = self.discovery.coverage(plan, products, sources)
         if plan.oemCoverage:
             uncovered = [row for row in plan.oemCoverage if row.configured and not row.productsEvaluated]

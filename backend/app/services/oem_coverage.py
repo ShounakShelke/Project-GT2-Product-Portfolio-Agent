@@ -212,7 +212,7 @@ class OemCoverageService:
                 "BharatBenz HDT RT",
                 "BharatBenz HDT C",
                 "BharatBenz HDT T",
-                "BharatBenz Bus Portfolio",
+                "BharatBenz Bus Chassis Family",
             ]
         return []
 

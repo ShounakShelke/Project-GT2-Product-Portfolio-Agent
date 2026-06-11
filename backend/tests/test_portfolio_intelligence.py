@@ -1,12 +1,16 @@
 import asyncio
+from uuid import uuid4
 
 import pytest
 from PIL import Image
 
+from app.core.database import SessionLocal, init_db
+from app.schemas.enums import SourceLevel, SourceType
 from app.agents.reader import PDFReader
-from app.schemas.research import ExtractedProduct, FactValue, RawDocument, UpcomingModel
+from app.schemas.research import DiscoveredSource, ExtractedProduct, FactValue, RawDocument, UpcomingModel
 from app.services.image_intelligence import ImageCandidate, ImageIntelligenceService
 from app.services.portfolio_intelligence import PortfolioIntelligenceService
+from app.services.product_registry import ProductRegistryService
 
 
 def test_portfolio_category_grouping_and_trust_scores() -> None:
@@ -90,6 +94,107 @@ def test_portfolio_preview_report_contains_grouped_categories() -> None:
     assert "SCV" in categories
     assert "HCV" in categories
     assert payload["fleetImplications"]
+
+
+def test_bharatbenz_family_rows_are_valid_portfolio_rows() -> None:
+    service = PortfolioIntelligenceService()
+    products = [
+        _product("BharatBenz MDT", "Truck portfolio", "Medium duty trucks", {}),
+        _product("BharatBenz HDT R", "Truck portfolio", "Heavy duty rigid trucks", {}),
+        _product("BharatBenz HDT RT", "Truck portfolio", "Heavy duty rigid tipper trucks", {}),
+        _product("BharatBenz HDT C", "Truck portfolio", "Heavy duty construction trucks", {}),
+        _product("BharatBenz HDT T", "Truck portfolio", "Heavy duty tractors", {}),
+        _product("BharatBenz Bus Chassis Family", "Bus family", "School, staff and heavy duty bus chassis", {}),
+        _product("BharatBenz Bus Portfolio", "Bus portfolio", "Bus chassis family", {}),
+    ]
+
+    names = {product.product_name for product in service._vehicle_rows(products)}
+
+    assert names == {product.product_name for product in products}
+
+
+async def _registry_persistence_roundtrip() -> tuple[list[str], str]:
+    await init_db()
+    suffix = uuid4().hex[:8]
+    oem = f"Registry Test OEM {suffix}"
+    source_url = f"https://example.com/{suffix}/truck"
+    product = ExtractedProduct(
+        manufacturer=oem,
+        product_name=f"Registry Test Truck {suffix}",
+        category="Truck model",
+        vehicle_type="Medium duty truck",
+        attributes={
+            "Payload": _fact("1,500 kg", source=source_url),
+            "GVW/GTW": _fact("7,200 kg", source=source_url),
+            "Powertrain": _fact("Diesel", source=source_url),
+        },
+        use_cases=["Regional logistics"],
+        features=[],
+        source_url=source_url,
+    )
+    source = DiscoveredSource(
+        source_url=source_url,
+        source_type=SourceType.WEB,
+        source_level=SourceLevel.OFFICIAL,
+        manufacturer=oem,
+        title="Registry Test Source",
+    )
+    async with SessionLocal() as session:
+        registry = ProductRegistryService(session)
+        await registry.upsert_products([product], [source])
+        rows = await registry.list_products_for_oem(oem)
+    return [row.product_name for row in rows], rows[0].attributes["Payload"].value
+
+
+def test_product_registry_persists_attributes_and_sources() -> None:
+    names, payload = asyncio.run(_registry_persistence_roundtrip())
+
+    assert len(names) == 1
+    assert names[0].startswith("Registry Test Truck")
+    assert payload == "1,500 kg"
+
+
+async def _empty_registry_bootstrap_roundtrip(monkeypatch) -> tuple[int, list[str]]:
+    await init_db()
+    suffix = uuid4().hex[:8]
+    oem = f"Bootstrap Test OEM {suffix}"
+    source_url = f"https://example.com/{suffix}/bootstrap"
+    calls = {"count": 0}
+
+    async def fake_bootstrap(self, requested_oem):
+        calls["count"] += 1
+        product = ExtractedProduct(
+            manufacturer=requested_oem,
+            product_name=f"Bootstrap Test Truck {suffix}",
+            category="Truck model",
+            vehicle_type="Medium duty truck",
+            attributes={"Payload": _fact("2,000 kg", source=source_url)},
+            use_cases=["Regional logistics"],
+            features=[],
+            source_url=source_url,
+        )
+        source = DiscoveredSource(
+            source_url=source_url,
+            source_type=SourceType.WEB,
+            source_level=SourceLevel.OFFICIAL,
+            manufacturer=requested_oem,
+            title="Bootstrap Test Source",
+        )
+        return [product], [source], []
+
+    monkeypatch.setattr(PortfolioIntelligenceService, "_bootstrap_products", fake_bootstrap)
+    async with SessionLocal() as session:
+        report, products, _ = await PortfolioIntelligenceService(session).generate(oem)
+    names = [vehicle.name for group in report.categories for vehicle in group.vehicles]
+    return calls["count"], names or [product.product_name for product in products]
+
+
+def test_empty_registry_portfolio_bootstraps_then_reads_registry(monkeypatch) -> None:
+    calls, names = asyncio.run(_empty_registry_bootstrap_roundtrip(monkeypatch))
+
+    assert calls == 1
+    assert len(names) == 1
+    assert names[0].startswith("Bootstrap Test Truck")
 
 
 def test_upcoming_models_rejects_generic_news_and_marketplace_text() -> None:

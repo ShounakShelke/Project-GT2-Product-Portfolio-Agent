@@ -14,6 +14,7 @@ from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt
 from PIL import Image
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.discovery import SourceDiscoveryService
 from app.agents.extraction import ExtractionAgent
@@ -48,8 +49,11 @@ FIXED_COLUMNS = ["Image", "Name", "Application", "Price", "Payload", "GVW", "Pas
 
 
 class PortfolioDocxBuilder:
+    def __init__(self, session: AsyncSession | None = None) -> None:
+        self.session = session
+
     async def generate(self, oem: str, columns: list[str] | None = None) -> Path:
-        report, products, sources = await PortfolioIntelligenceService().generate(oem)
+        report, products, sources = await PortfolioIntelligenceService(self.session).generate(oem)
 
         output_dir = Path(get_settings().storage_root) / "reports"
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -522,18 +526,7 @@ class PortfolioDocxBuilder:
         return [product for product in products if self._is_vehicle_row(product)]
 
     def _is_vehicle_row(self, product: ExtractedProduct) -> bool:
-        name = product.product_name.strip().lower()
-        category = product.category.strip().lower()
-        vehicle_type = product.vehicle_type.strip().lower()
-        if not name or any(term in name for term in REJECT_ROW_TERMS):
-            return False
-        if name.endswith((" commercial vehicles", " trucks", " buses")):
-            return False
-        if "portfolio" in category or "portfolio" in vehicle_type:
-            return False
-        if product.manufacturer and name == product.manufacturer.strip().lower():
-            return False
-        return True
+        return PortfolioIntelligenceService()._is_vehicle_row(product)
 
     def _clean_price(self, value: str) -> str:
         return self._extract_price(value) or value.replace("Price:", "").strip()

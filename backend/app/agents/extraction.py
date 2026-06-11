@@ -86,7 +86,7 @@ class ExtractionAgent:
                 ("BharatBenz HDT RT", "Truck portfolio", "Heavy duty rigid tipper trucks", ("hdt rt",), ["Construction", "Tipper operations"]),
                 ("BharatBenz HDT C", "Truck portfolio", "Heavy duty construction trucks", ("hdt c", "19-35 tonnes"), ["Construction", "Mining support"]),
                 ("BharatBenz HDT T", "Truck portfolio", "Heavy duty tractors", ("hdt t", "40-55 tonnes"), ["Long-haul transport", "Tractor-trailer operations"]),
-                ("BharatBenz Bus Portfolio", "Bus portfolio", "School, staff, medium duty and heavy duty bus chassis", ("school bus", "staff bus", "bus chassis"), ["School transport", "Staff transport", "Passenger mobility"]),
+                ("BharatBenz Bus Chassis Family", "Bus family", "School, staff, medium duty and heavy duty bus chassis", ("school bus", "staff bus", "bus chassis"), ["School transport", "Staff transport", "Passenger mobility"]),
             ]
         return [
             (f"{maker} Commercial Vehicle Portfolio", "OEM portfolio", "Commercial vehicle portfolio", ("truck", "bus", "vehicle", "commercial", "electric"), ["Commercial mobility"])
