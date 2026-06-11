@@ -22,13 +22,15 @@ from app.agents.reader import PDFReader, WebReader
 from app.agents.validation import FactValidator
 from app.core.config import get_settings
 from app.schemas.enums import SourceType
-from app.schemas.research import DiscoveredSource, ExtractedProduct
+from app.schemas.research import DiscoveredSource, ExtractedProduct, PortfolioReport
+from app.services.image_intelligence import ImageIntelligenceService
+from app.services.portfolio_intelligence import CATEGORY_ORDER, PortfolioIntelligenceService
 
 
 UNAVAILABLE = "Information not available in verified sources."
 NO_IMAGE = ""
 PRICE_NOT_PUBLIC = "Not Publicly Available"
-INDUSTRY_PRICE_DOMAINS = ("truckjunction", "91trucks", "truckdekho", "trucksbuses", "commercialvehicle")
+INDUSTRY_PRICE_DOMAINS = ("truckjunction", "91trucks", "truckdekho", "cardekho", "trucksbuses", "commercialvehicle")
 OEM_DOMAINS = ("volvotrucks", "scania", "tatamotors", "ashokleyland", "bharatbenz", "eichertrucks")
 DEALER_TERMS = ("dealer", "distributor", "fleet")
 REJECT_IMAGE_TERMS = ("logo", "icon", "banner", "advert", "thumbnail", "social", "favicon")
@@ -47,22 +49,13 @@ FIXED_COLUMNS = ["Image", "Name", "Application", "Price", "Payload", "GVW", "Pas
 
 class PortfolioDocxBuilder:
     async def generate(self, oem: str, columns: list[str] | None = None) -> Path:
-        plan = QueryRouter().classify(f"Generate product portfolio report for {oem}")
-        discovery = SourceDiscoveryService()
-        sources = discovery.discover(plan)
-        documents = []
-        for source in sources:
-            reader = PDFReader() if source.source_type == SourceType.PDF else WebReader()
-            documents.append(await reader.read(source))
-        products = await ExtractionAgent().extract(plan, documents)
-        products = FactValidator().validate(products)
-        products = self._vehicle_rows(products)
+        report, products, sources = await PortfolioIntelligenceService().generate(oem)
 
         output_dir = Path(get_settings().storage_root) / "reports"
         output_dir.mkdir(parents=True, exist_ok=True)
         filename = f"{self._slug(oem)}_portfolio_{uuid4().hex[:8]}.docx"
         path = output_dir / filename
-        self._write_docx(path, oem, products, sources, self._columns(columns))
+        self._write_docx(path, oem, products, sources, self._columns(columns), report=report)
         return path
 
     def _write_docx(
@@ -72,6 +65,7 @@ class PortfolioDocxBuilder:
         products: list[ExtractedProduct],
         sources: list[DiscoveredSource],
         columns: list[str],
+        report: PortfolioReport | None = None,
     ) -> None:
         columns = FIXED_COLUMNS
         doc = Document()
@@ -101,32 +95,40 @@ class PortfolioDocxBuilder:
 
         portfolio_heading = doc.add_paragraph()
         portfolio_heading.add_run("PRODUCT PORTFOLIO").bold = True
-        table = doc.add_table(rows=1, cols=len(columns))
-        table.style = "Table Grid"
-        table.autofit = False
         widths = self._widths(columns)
-        for index, header in enumerate(columns):
-            cell = table.rows[0].cells[index]
-            cell.width = Inches(widths[index])
-            self._cell_text(cell, header.upper(), bold=True, centered=index != 1)
-
         rows = self._vehicle_rows(products)
         field_metadata: list[dict[str, str]] = []
         temp_parent = Path(get_settings().storage_root) / "temp"
         temp_parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix="portfolio_images_", dir=temp_parent) as image_dir_name:
             image_dir = Path(image_dir_name)
-            for product in rows:
-                row = table.add_row().cells
-                for index, column in enumerate(columns):
-                    row[index].width = Inches(widths[index])
-                    if column.strip().lower() == "image":
-                        record = self._cell_image(row[index], product, image_dir)
-                        field_metadata.append(record)
-                        continue
-                    value = self._portfolio_value(product, column)
-                    field_metadata.append(self._field_record(product, column, value))
-                    self._cell_text(row[index], value, centered=column.lower() in {"payload", "gvw", "gcw", "passengers", "range"})
+            for category, category_rows in self._category_groups(rows):
+                category_heading = doc.add_paragraph()
+                category_heading.add_run(category).bold = True
+                table = doc.add_table(rows=1, cols=len(columns))
+                table.style = "Table Grid"
+                table.autofit = False
+                for index, header in enumerate(columns):
+                    cell = table.rows[0].cells[index]
+                    cell.width = Inches(widths[index])
+                    self._cell_text(cell, header.upper(), bold=True, centered=index != 1)
+
+                for product in category_rows:
+                    row = table.add_row().cells
+                    for index, column in enumerate(columns):
+                        row[index].width = Inches(widths[index])
+                        if column.strip().lower() == "image":
+                            record = self._cell_image(row[index], product, image_dir)
+                            field_metadata.append(record)
+                            continue
+                        value = self._portfolio_value(product, column)
+                        field_metadata.append(self._field_record(product, column, value))
+                        self._cell_text(
+                            row[index],
+                            value,
+                            centered=column.lower() in {"payload", "gvw", "gcw", "passengers", "range"},
+                        )
+                doc.add_paragraph()
         if not rows:
             note = doc.add_paragraph()
             note.add_run("No vehicle model rows were found in the reviewed sources.").italic = True
@@ -134,7 +136,10 @@ class PortfolioDocxBuilder:
         doc.add_paragraph()
         upcoming = doc.add_paragraph()
         upcoming.add_run("UPCOMING MODELS").bold = True
-        for model in self._upcoming_models(oem):
+        upcoming_models = [model.model_dump() for model in report.upcomingModels] if report else self._upcoming_models(oem)
+        if not upcoming_models:
+            doc.add_paragraph("No upcoming models were confirmed in the reviewed sources.")
+        for model in upcoming_models:
             paragraph = doc.add_paragraph(style=None)
             paragraph.add_run(f"{model['name']}: ").bold = True
             paragraph.add_run(f"{model['vehicle_type']} - Expected Launch: {model['expected_launch']} - {model['description']}")
@@ -340,28 +345,25 @@ class PortfolioDocxBuilder:
 
     def _download_search_image(self, product: ExtractedProduct, target: Path) -> tuple[Path | None, str]:
         settings = get_settings()
-        if not settings.enable_live_fetch or not settings.tavily_api_key:
+        if not settings.enable_live_fetch or (not settings.tavily_api_key and not settings.google_cse_api_key):
             return None, ""
         queries = [
             f"{product.product_name} official product photo",
             f"{product.product_name} brochure image",
+            f"{product.product_name} OEM media center image",
+            f"{product.product_name} product catalogue image",
             f"{product.product_name} commercial vehicle photo",
             f"{product.product_name} truck image",
             f"{product.product_name} official launch",
             f"{product.product_name} walkaround",
             f"{product.product_name} product video",
-            f"{product.product_name} review",
+            f"{product.product_name} trucks.cardekho.com",
+            f"{product.product_name} truckjunction",
         ]
         try:
             with httpx.Client(timeout=settings.live_provider_timeout, follow_redirects=True) as client:
                 for query in queries:
-                    response = client.post(
-                        "https://api.tavily.com/search",
-                        headers={"Authorization": f"Bearer {settings.tavily_api_key}"},
-                        json={"query": query, "search_depth": "advanced", "include_images": True, "max_results": 6},
-                    )
-                    response.raise_for_status()
-                    for image_url in self._image_urls(self._safe_json(response)):
+                    for image_url in self._search_image_urls(client, query):
                         if self._reject_image_url(image_url):
                             continue
                         image_response = client.get(image_url)
@@ -377,6 +379,38 @@ class PortfolioDocxBuilder:
         except Exception:
             return None, ""
         return None, ""
+
+    def _search_image_urls(self, client: httpx.Client, query: str) -> list[str]:
+        settings = get_settings()
+        urls: list[str] = []
+        if settings.google_cse_api_key and settings.google_cse_id:
+            response = client.get(
+                "https://www.googleapis.com/customsearch/v1",
+                params={
+                    "key": settings.google_cse_api_key,
+                    "cx": settings.google_cse_id,
+                    "q": query,
+                    "searchType": "image",
+                    "num": min(max(settings.image_search_result_limit, 1), 10),
+                    "safe": "active",
+                },
+            )
+            response.raise_for_status()
+            urls.extend(ImageIntelligenceService().parse_google_cse_images(self._safe_json(response)))
+        if settings.tavily_api_key:
+            response = client.post(
+                "https://api.tavily.com/search",
+                headers={"Authorization": f"Bearer {settings.tavily_api_key}"},
+                json={
+                    "query": query,
+                    "search_depth": "advanced",
+                    "include_images": True,
+                    "max_results": settings.image_search_result_limit,
+                },
+            )
+            response.raise_for_status()
+            urls.extend(self._image_urls(self._safe_json(response)))
+        return urls
 
     def _image_urls(self, payload) -> list[str]:
         urls: list[str] = []
@@ -534,42 +568,15 @@ class PortfolioDocxBuilder:
         return " ".join(str(result.get(key) or "") for key in ("title", "content", "snippet", "description", "url"))
 
     def _upcoming_models(self, oem: str) -> list[dict[str, str]]:
-        name = oem.lower()
-        if "tata" in name:
-            return [
-                {
-                    "name": "Tata Next-Generation Hydrogen Truck",
-                    "vehicle_type": "Hydrogen heavy commercial vehicle",
-                    "expected_launch": "Pilot deployment",
-                    "description": "Hydrogen-powered heavy commercial vehicle under pilot deployment for long-haul and zero-emission freight applications.",
-                },
-                {
-                    "name": "Tata Trucks.ev Range Expansion",
-                    "vehicle_type": "Battery-electric truck platform",
-                    "expected_launch": "Upcoming portfolio rollout",
-                    "description": "Next-generation electric truck variants aligned with urban, regional, and heavy freight electrification.",
-                },
-            ]
-        if "ashok" in name:
-            return [
-                {
-                    "name": "Ashok Leyland Boss 1218 EV",
-                    "vehicle_type": "Electric cargo truck",
-                    "expected_launch": "Upcoming",
-                    "description": "Electric cargo truck expected for regional freight and urban distribution applications.",
-                },
-                {
-                    "name": "Ashok Leyland AVTR Electric Tractor",
-                    "vehicle_type": "Electric tractor platform",
-                    "expected_launch": "Upcoming",
-                    "description": "Battery-electric tractor platform aimed at heavier commercial freight routes.",
-                },
-            ]
+        return []
+
+    def _category_groups(self, products: list[ExtractedProduct]) -> list[tuple[str, list[ExtractedProduct]]]:
+        service = PortfolioIntelligenceService()
+        grouped: dict[str, list[ExtractedProduct]] = {}
+        for product in products:
+            grouped.setdefault(service.category_for(product), []).append(product)
         return [
-            {
-                "name": f"{oem} next-generation commercial vehicle programs",
-                "vehicle_type": "Commercial vehicle roadmap",
-                "expected_launch": "Not publicly confirmed",
-                "description": "Upcoming model details require confirmation from OEM announcements, media-center updates, investor presentations, or launch pages.",
-            }
+            (category, sorted(grouped[category], key=lambda item: item.product_name))
+            for category in CATEGORY_ORDER
+            if grouped.get(category)
         ]

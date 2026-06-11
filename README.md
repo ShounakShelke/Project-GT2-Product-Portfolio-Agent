@@ -6,22 +6,26 @@ DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product inte
 
 - The frontend is branded as DRAF and renders a chat-style research answer.
 - The main workstation now uses the requested three-zone layout: `draf-system.log`, chatbot, and Portfolio Generator.
-- The right panel accepts an OEM name and triggers a separate DOCX portfolio endpoint, with view/download actions shown in the panel.
+- Chatbot output renders an `Answer` body while source references stay in the dedicated Sources payload/panel.
+- The right panel accepts an OEM name, keeps OEM input and document state fixed, and scrolls the grouped catalogue preview and column controls below.
+- The Portfolio Generator calls `/portfolio/preview` for a grouped category preview and `/portfolio/docx` for the downloadable Word catalogue.
 - The right panel includes DOCX column CRUD controls, and the selected columns are used when the Word report is generated.
 - `draf-system.log` shows both chatbot and portfolio backend activity, with separate color groups for each workflow.
-- Chatbot output is structured into Answer, Conclusion, and Sources sections.
 - Chatbot research can use Tavily and Firecrawl for live source discovery, then Gemini for answer synthesis with Groq fallback.
 - Score-based report sections have been removed from the app and API report payload.
 - Final response flow is structured Answer plus Sources; the report payload also retains findings, specs, recommendation, coverage, and diagnostics fields for portfolio/report surfaces.
-- The Portfolio Generator is separate from chatbot and returns a DOCX file through `/portfolio/docx`.
+- Portfolio intelligence groups products into catalogue sections such as SCV, LCV, ICV, MCV, HCV, Bus, EV, and Other.
+- Portfolio DOCX output uses the fixed business-facing columns: image, name, application, price, payload, GVW, passengers, and range.
+- Portfolio image retrieval supports Google CSE and Tavily candidates, with a Gemini Vision validation hook for product-specific image matching.
+- Upcoming Models are filtered to future product candidates only; generic news, marketplace text, ARAI boilerplate, workshops, and old launches are rejected. When live Groq is enabled, Groq validates and rewrites upcoming product candidates before they are shown.
 - The backend supports a 34-OEM registry from `backend/app/config/oem_registry.json`.
 - All 34 OEMs have official crawl seed domains and appear in coverage/discovery dashboards.
 - Volvo, Scania, and Tata remain verified fallback/demo seed knowledge.
 - Ashok Leyland and Daimler India/BharatBenz now have official evidence bootstrap sources, so portfolio analysis produces product-family evidence instead of a registry-only response.
-- Vahan Dashboard is included as a government source for market/registration context.
+- Portfolio fallback sources include government references and commercial vehicle sources for recovery context, but generic news is not accepted as product specification evidence.
 - Query responses include `oemCoverage` and `retrievalDiagnostics`.
 - Admin endpoints expose coverage, discovery status, discovery plans, ingestion schedule, ingestion runner, and retrieval diagnostics.
-- Tavily, Firecrawl, Gemini, and Groq provider keys are read from the ignored root `.env`; `/health` reports only configured/not-configured provider readiness.
+- Tavily, Firecrawl, Gemini, Groq, and Google CSE provider keys are read from ignored env files; `/health` reports only configured/not-configured provider readiness.
 - `catalog.py` is fallback demo data only; platform growth is through source documents, SQLite, vector retrieval, and the knowledge graph.
 
 ## One-Click Run
@@ -60,6 +64,7 @@ User Query
 GET  /health
 POST /query
 POST /query/stream
+POST /portfolio/preview
 POST /portfolio/docx
 GET  /manufacturers
 GET  /admin/oem-coverage
@@ -81,6 +86,8 @@ TAVILY_API_KEY
 FIRECRAWL_API_KEY
 GEMINI_API_KEY
 GROQ_API_KEY
+GOOGLE_CSE_API_KEY
+GOOGLE_CSE_ID
 GEMINI_MODEL=gemini-2.0-flash
 GROQ_MODEL=llama-3.3-70b-versatile
 SEARCH_PRIMARY_PROVIDER=tavily
@@ -88,6 +95,7 @@ SEARCH_SECONDARY_PROVIDER=firecrawl
 LLM_PRIMARY_PROVIDER=gemini
 LLM_FALLBACK_PROVIDER=groq
 ENABLE_LIVE_FETCH=true
+ENABLE_GEMINI_VISION_VALIDATION=false
 ```
 
 `backend/app/core/config.py` reads both `.env` and `../.env`, so the one-click launcher can start the backend from `backend/` while keeping secrets in the project root.
@@ -110,6 +118,19 @@ Layered storage:
 - generated research logs
 
 Generated runtime storage and databases are ignored by git.
+
+## Enterprise Roadmap
+
+DRAF now has stronger portfolio intelligence plumbing, grouped catalogue output, trust metadata, and provider hooks. The next production-grade architecture target is a continuously growing knowledge platform:
+
+- Source-specific extractors for OEM pages, brochures, Cardekho, Truck Junction, Commercial Vehicle India, scanned PDFs, and technical spec sheets.
+- Persistent fact storage for every extracted OEM, vehicle, source, field, value, confidence, timestamp, verification status, and source URL.
+- Source conflict resolution with accepted/rejected values, reasons, source tier priority, recency, confidence, and evidence counts.
+- Mandatory Gemini Vision validation for live image acceptance in production mode.
+- Admin review queue for low-confidence inferred values, estimated prices, conflicting sources, and low-confidence image matches.
+- Daily background ingestion for all 34 OEMs to discover new products, brochures, images, PDFs, and press releases.
+- Enterprise observability dashboards for source, extraction, quality, performance, and failure metrics.
+- Service-oriented separation of ingestion, extraction, validation, knowledge, reporting, query, and observability services.
 
 ## OEM Registry
 
@@ -170,7 +191,7 @@ cd ..\frontend
 npm run build
 ```
 
-Latest local run: backend `27 passed`; frontend build passed after allowing Vite/esbuild to spawn its worker.
+Latest local run: backend `42 passed, 1 skipped`; frontend `npm run build` passed after allowing Vite/esbuild to spawn its worker.
 
 ## Key Docs
 

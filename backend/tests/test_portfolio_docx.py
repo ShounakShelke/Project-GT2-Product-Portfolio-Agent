@@ -118,6 +118,33 @@ def test_portfolio_docx_rejects_category_rows_and_handles_safe_payloads(tmp_path
     assert builder._image_urls(["bad", {"image_url": "https://example.com/truck.png"}]) == ["https://example.com/truck.png"]
 
 
+def test_portfolio_docx_renders_separate_category_tables(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("ENABLE_LIVE_FETCH", "false")
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "storage"))
+    get_settings.cache_clear()
+    scv = _product(attributes={"GVW/GTW": _fact("1,840 kg gross vehicle weight")})
+    hcv = ExtractedProduct(
+        manufacturer="Tata Motors Commercial Vehicles",
+        product_name="Tata Signa 5530.S",
+        category="Tractor-trailer",
+        vehicle_type="4x2 prime mover",
+        attributes={"GVW/GTW": _fact("55,000 kg GCW/GVW class")},
+        use_cases=["High-tonnage freight"],
+        features=[],
+        source_url="https://trucks.tatamotors.com/signa",
+    )
+    output = tmp_path / "portfolio.docx"
+
+    PortfolioDocxBuilder()._write_docx(output, "Tata Motors Commercial Vehicles", [hcv, scv], [], FIXED_COLUMNS)
+
+    doc = Document(output)
+    paragraphs = "\n".join(paragraph.text for paragraph in doc.paragraphs)
+    assert "SCV" in paragraphs
+    assert "HCV" in paragraphs
+    assert len(doc.tables) == 2
+    assert [cell.text for cell in doc.tables[0].rows[0].cells] == [column.upper() for column in FIXED_COLUMNS]
+
+
 def _product(attributes: dict[str, FactValue]) -> ExtractedProduct:
     return ExtractedProduct(
         manufacturer="Tata Motors Commercial Vehicles",

@@ -23,11 +23,16 @@ OEM name
   -> frontend Portfolio Generator
   -> column add/edit/delete controls
   -> draf-system.log portfolio channel
+  -> POST /portfolio/preview
+  -> PortfolioIntelligenceService
+  -> grouped category PortfolioReport JSON
+  -> scrollable catalogue preview
   -> POST /portfolio/docx
-  -> backend discovery / reader / extraction / validation
-  -> DOCX product portfolio table using selected columns
+  -> same intelligence report reused for DOCX category tables
   -> View / Download actions in the right panel
 ```
+
+The Portfolio Generator keeps OEM name and document state fixed while the grouped preview and column controls scroll.
 
 ## Important Runtime Files
 
@@ -42,6 +47,8 @@ OEM name
 | Official bootstrap evidence | `backend/app/services/registry_evidence.py` |
 | Seed fallback demo data | `backend/app/services/catalog.py` |
 | OEM coverage/maturity | `backend/app/services/oem_coverage.py` |
+| Portfolio intelligence | `backend/app/services/portfolio_intelligence.py` |
+| Image intelligence | `backend/app/services/image_intelligence.py` |
 | Portfolio DOCX builder | `backend/app/services/portfolio_docx.py` |
 | Knowledge graph | `backend/app/services/knowledge_graph.py` |
 | Hybrid retrieval | `backend/app/retrieval/hybrid_retrieval.py` |
@@ -90,3 +97,19 @@ GET /admin/discovery-status
 GET /admin/retrieval-diagnostics?query={query}
 POST /admin/run-ingestion?oem={name}
 ```
+
+## Enterprise Target Workflow
+
+The current app still uses request-time research for many flows. The production target is:
+
+```text
+daily OEM/source schedule
+  -> ingestion service discovers pages, PDFs, brochures, images, tenders, and dealer records
+  -> extraction service runs source-specific parsers
+  -> validation service verifies facts, images, and conflicts
+  -> admin review queue handles low-confidence or disputed facts
+  -> knowledge service stores accepted/rejected values, graph links, embeddings, and audit history
+  -> reporting/query services answer from persistent knowledge first
+```
+
+Enterprise work still needed includes source-specific adapters for every OEM/source, persistent conflict resolution, admin review UI, and observability dashboards for source, extraction, quality, performance, and failure metrics.

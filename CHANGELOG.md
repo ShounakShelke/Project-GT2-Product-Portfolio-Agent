@@ -2,6 +2,21 @@
 
 This changelog is updated for each implementation prompt so project status stays traceable.
 
+## 2026-06-11 - Enterprise Portfolio Intelligence Documentation Status
+
+- Added `POST /portfolio/preview` for grouped portfolio catalogue preview data while keeping `/portfolio/docx` as the downloadable Word report endpoint.
+- Added category-wise portfolio reporting for SCV, LCV, ICV, MCV, HCV, Bus, EV, and Other sections.
+- Updated the Portfolio Generator so OEM name and document state stay fixed while the grouped preview and DOCX column controls scroll.
+- Added structured portfolio schemas for grouped categories, vehicles, field provenance, image evidence, trust scores, and upcoming models.
+- Added a tiered source/trust model across official OEM, government, commercial vehicle, dealer/distributor, and LLM-assisted recovery layers.
+- Added Google CSE image-search support, Tavily image candidate parsing, YouTube thumbnail parsing, and a Gemini Vision validation hook for product-specific images.
+- Tightened Upcoming Models extraction to reject random news, old launches, generic ARAI text, workshops, marketplace text, and source-site navigation.
+- Added Groq validation/cleanup for future product candidates when live Groq is configured.
+- Added PDF extraction support through PyMuPDF with safe fallback when the local runtime does not have `fitz` installed.
+- Updated Markdown documentation to separate current implemented capabilities from the enterprise production roadmap: source-specific extractors, persistent fact storage, conflict resolution, admin review, continuous ingestion, observability, and service-oriented deployment remain next-stage work.
+- Verified backend `python -m pytest`: 42 passed, 1 skipped.
+- Verified frontend `npm run build`: passed after allowing Vite/esbuild to spawn its worker.
+
 ## 2026-06-10 - Report Timestamp And Answer Label Cleanup
 
 - Removed the visible confidence-label section from chatbot answers.

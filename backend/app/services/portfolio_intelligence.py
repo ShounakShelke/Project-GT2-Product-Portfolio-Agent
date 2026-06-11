@@ -1,0 +1,638 @@
+import json
+import re
+from datetime import datetime
+
+import httpx
+
+from app.agents.discovery import SourceDiscoveryService
+from app.agents.extraction import ExtractionAgent
+from app.agents.query_router import QueryRouter
+from app.agents.reader import PDFReader, WebReader
+from app.agents.validation import FactValidator
+from app.core.config import get_settings
+from app.schemas.enums import SourceLevel, SourceType
+from app.schemas.research import (
+    DiscoveredSource,
+    ExtractedProduct,
+    FactValue,
+    FieldProvenance,
+    PortfolioCategoryGroup,
+    PortfolioReport,
+    PortfolioVehicle,
+    QueryPlan,
+    SourceRef,
+    TrustScore,
+    UpcomingModel,
+)
+from app.services.catalog import source_for
+from app.services.knowledge_graph import KnowledgeGraphService
+
+
+VISIBLE_UNAVAILABLE = "Not Publicly Available"
+CATEGORY_ORDER = ("SCV", "LCV", "ICV", "MCV", "HCV", "Bus", "EV", "Other")
+GOVERNMENT_SOURCES = (
+    ("Vahan Dashboard", "https://vahan.parivahan.gov.in/vahan4dashboard/", "Government registration intelligence"),
+    ("MoRTH", "https://morth.nic.in/", "Government transport and homologation context"),
+    ("ICAT", "https://www.icat.in/", "Vehicle certification and homologation context"),
+    ("ARAI", "https://www.araiindia.com/", "Automotive testing and certification context"),
+)
+COMMERCIAL_SOURCES = (
+    ("TruckDekho / Cardekho Trucks", "https://trucks.cardekho.com/", "Commercial vehicle pricing and catalogue context"),
+    ("Truck Junction", "https://trucks.tractorjunction.com/", "Commercial vehicle price and specification context"),
+    ("91Trucks", "https://www.91trucks.com/", "Commercial vehicle listing context"),
+    ("TrucksBuses", "https://www.trucksbuses.com/", "Commercial vehicle listing context"),
+    ("Commercial Vehicle India", "https://www.commercialvehicle.in/", "Industry news and portfolio context"),
+    ("Mobility Outlook", "https://www.mobilityoutlook.com/", "Mobility industry context"),
+    ("EV Reporter", "https://evreporter.com/", "Electric commercial vehicle market context"),
+)
+UPCOMING_INTENT_RE = re.compile(
+    r"\b(upcoming|future|planned|to launch|will launch|expected launch|scheduled launch|"
+    r"roadmap|previewed|showcased|unveil(?:ed)?|concept|prototype|auto expo|next-generation|next generation)\b",
+    re.IGNORECASE,
+)
+VEHICLE_PRODUCT_RE = re.compile(
+    r"\b(truck|bus|coach|tipper|tractor|trailer|pickup|cargo|van|lorry|"
+    r"commercial vehicle|electric vehicle|ev|hydrogen|fuel cell|battery-electric)\b",
+    re.IGNORECASE,
+)
+UPCOMING_REJECT_RE = re.compile(
+    r"\b(latest news|see more|workshop|training programme|emission certification|"
+    r"minister|hon'?ble|facility|facilities|sign in|new truck prices|buy trucks|"
+    r"popular trucks|all brands|english|हिन्दी|tamil|one stop solution|launched in \w+ \d{4}|"
+    r"\b20(?:0\d|1\d|2[0-5])\b)\b",
+    re.IGNORECASE,
+)
+
+
+class PortfolioIntelligenceService:
+    def __init__(self) -> None:
+        self.router = QueryRouter()
+        self.discovery = SourceDiscoveryService()
+        self.extractor = ExtractionAgent()
+        self.validator = FactValidator()
+        self.graph = KnowledgeGraphService()
+        self.settings = get_settings()
+
+    async def generate(self, oem: str) -> tuple[PortfolioReport, list[ExtractedProduct], list[DiscoveredSource]]:
+        plan = self.router.classify(f"Analyze {oem} commercial vehicle portfolio")
+        sources = self._tiered_sources(plan, oem)
+        documents = []
+        for source in sources:
+            reader = PDFReader() if source.source_type == SourceType.PDF else WebReader()
+            documents.append(await reader.read(source))
+        products = await self.extractor.extract(plan, documents)
+        products = self.validator.validate(products)
+        products = self._vehicle_rows(products)
+        products = await self._recover_missing_fields(products)
+        report = await self._assemble_report(oem, products, sources, documents)
+        return report, products, sources
+
+    def _tiered_sources(self, plan: QueryPlan, oem: str) -> list[DiscoveredSource]:
+        sources: dict[str, DiscoveredSource] = {}
+        for source in self.discovery.discover(plan):
+            sources[source.source_url] = source
+
+        for title, url, text in GOVERNMENT_SOURCES:
+            sources.setdefault(
+                url,
+                DiscoveredSource(
+                    source_url=url,
+                    source_type=SourceType.WEB,
+                    source_level=SourceLevel.SECONDARY,
+                    manufacturer=oem,
+                    title=title,
+                    seed_text=text,
+                ),
+            )
+        for title, url, text in COMMERCIAL_SOURCES:
+            sources.setdefault(
+                url,
+                DiscoveredSource(
+                    source_url=url,
+                    source_type=SourceType.WEB,
+                    source_level=SourceLevel.SECONDARY,
+                    manufacturer=oem,
+                    title=title,
+                    seed_text=f"{text}. Search target for {oem} product specifications, prices, payload, GVW, images, and variants.",
+                ),
+            )
+        return list(sources.values())
+
+    async def _recover_missing_fields(self, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
+        for product in products:
+            if not self._has_value(product, "Payload"):
+                derived = self._derive_payload(product)
+                if derived:
+                    product.attributes["Payload"] = self._fact(
+                        f"{derived:,} kg",
+                        product.source_url,
+                        88,
+                        "Derived from GVW and kerb/unladen/tare weight evidence.",
+                        source_tier=self._source_tier(product.source_url),
+                        recovery_method="derived",
+                    )
+                else:
+                    recovered = await self._llm_recover_field(product, "Payload")
+                    if recovered:
+                        product.attributes["Payload"] = recovered
+            if not self._has_value(product, "Price"):
+                live_price = await self._live_price(product)
+                if live_price:
+                    product.attributes["Price"] = self._fact(
+                        live_price,
+                        product.source_url,
+                        68,
+                        "Recovered from commercial vehicle price search.",
+                        source_tier=3,
+                        recovery_method="commercial_search",
+                    )
+        return self.validator.validate(products)
+
+    async def _live_price(self, product: ExtractedProduct) -> str | None:
+        if not self.settings.enable_live_fetch or not self.settings.tavily_api_key:
+            return None
+        query = f"{product.product_name} price ex showroom commercial vehicle"
+        try:
+            async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                response = await client.post(
+                    "https://api.tavily.com/search",
+                    headers={"Authorization": f"Bearer {self.settings.tavily_api_key}"},
+                    json={"query": query, "search_depth": "basic", "max_results": self.settings.live_search_result_limit},
+                )
+                response.raise_for_status()
+                for row in self._rows(response.json()):
+                    price = self._extract_price(" ".join(str(row.get(key) or "") for key in ("title", "content", "snippet", "description", "url")))
+                    if price:
+                        return price
+        except Exception:
+            return None
+        return None
+
+    async def _llm_recover_field(self, product: ExtractedProduct, field: str) -> FactValue | None:
+        if not self.settings.enable_live_fetch or not self.settings.gemini_api_key:
+            return None
+        known = {
+            label: fact.value
+            for label, fact in product.attributes.items()
+            if fact.value != "REJECT" and fact.verification_status.value != "REJECT"
+        }
+        prompt = (
+            "Recover a missing commercial vehicle specification only when it can be derived from known facts. "
+            "Return strict JSON with keys value, confidence, reason. "
+            f"Vehicle: {product.product_name}\nKnown: {json.dumps(known)}\nMissing: {field}"
+        )
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{self.settings.gemini_model}:generateContent"
+        )
+        try:
+            async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                response = await client.post(url, params={"key": self.settings.gemini_api_key}, json={"contents": [{"parts": [{"text": prompt}]}]})
+                response.raise_for_status()
+                text = self._gemini_text(response.json())
+                payload = json.loads(re.search(r"\{.*\}", text, flags=re.DOTALL).group(0))
+        except Exception:
+            return None
+        confidence = int(payload.get("confidence") or 0)
+        value = str(payload.get("value") or "").strip()
+        if confidence < 80 or not value:
+            return None
+        return self._fact(
+            value,
+            product.source_url,
+            min(confidence, 70),
+            str(payload.get("reason") or ""),
+            source_tier=5,
+            confidence=confidence,
+            recovery_method="llm_inferred",
+        )
+
+    async def _assemble_report(
+        self,
+        oem: str,
+        products: list[ExtractedProduct],
+        sources: list[DiscoveredSource],
+        documents,
+    ) -> PortfolioReport:
+        vehicles = [self._vehicle(product) for product in products]
+        grouped: dict[str, list[PortfolioVehicle]] = {}
+        for vehicle in vehicles:
+            grouped.setdefault(vehicle.category, []).append(vehicle)
+
+        categories = [
+            PortfolioCategoryGroup(category=category, vehicles=sorted(grouped[category], key=lambda item: item.name))
+            for category in CATEGORY_ORDER
+            if grouped.get(category)
+        ]
+        return PortfolioReport(
+            oem=oem,
+            generatedAt=datetime.now().isoformat(timespec="seconds"),
+            categories=categories,
+            upcomingModels=await self._verified_upcoming_models(oem, documents),
+            sources=self._source_refs(sources),
+            fleetImplications=self._fleet_implications(vehicles),
+            procurementImplications=self._procurement_implications(vehicles),
+            operationalImplications=self._operational_implications(vehicles),
+            businessImpact=self._business_impact(vehicles),
+            diagnostics={
+                "productsEvaluated": len(products),
+                "sourcesEvaluated": len(sources),
+                "graphRelationships": len(self.graph.build(products)[1]),
+            },
+        )
+
+    def _vehicle(self, product: ExtractedProduct) -> PortfolioVehicle:
+        fields = {
+            "Application": self._field(product, "Application", self._application(product), "Use Cases"),
+            "Price": self._field(product, "Price", self._price(product), "Price"),
+            "Payload": self._field(product, "Payload", self._value(product, "Payload"), "Payload"),
+            "GVW": self._field(product, "GVW", self._value(product, "GVW/GTW", "GVW", "GCW"), "GVW/GTW"),
+            "Passengers": self._field(product, "Passengers", self._passengers(product), "Passengers"),
+            "Range": self._field(product, "Range", self._value(product, "Range", "Powertrain", "Fuel Type"), "Range"),
+        }
+        return PortfolioVehicle(
+            manufacturer=product.manufacturer,
+            name=product.product_name,
+            category=self.category_for(product),
+            application=fields["Application"].value,
+            price=fields["Price"].value,
+            payload=fields["Payload"].value,
+            gvw=fields["GVW"].value,
+            passengers=fields["Passengers"].value,
+            range=fields["Range"].value,
+            fields=fields,
+            trust=self.trust_score(product),
+            source_url=product.source_url,
+        )
+
+    def category_for(self, product: ExtractedProduct) -> str:
+        text = f"{product.product_name} {product.category} {product.vehicle_type} {' '.join(product.use_cases)}".lower()
+        gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "GCW", "Gross Vehicle Weight")
+        if "bus" in text or "coach" in text or "passenger" in text or self._has_value(product, "Passengers"):
+            return "Bus"
+        if any(term in text for term in ("scv", "small commercial", "last-mile", "last mile", "ace")) or (gvw and gvw <= 3500):
+            return "SCV"
+        if any(term in text for term in ("lcv", "light commercial")) or (gvw and 3500 < gvw <= 7500):
+            return "LCV"
+        if any(term in text for term in ("icv", "intermediate")) or (gvw and 7500 < gvw <= 12000):
+            return "ICV"
+        if any(term in text for term in ("mcv", "medium")) or (gvw and 12000 < gvw <= 25000):
+            return "MCV"
+        if any(term in text for term in ("hcv", "heavy", "tractor", "prime mover", "long-haul", "long haul")) or (gvw and gvw > 25000):
+            return "HCV"
+        if "electric" in text or "battery" in text or "ev" in text:
+            return "EV"
+        return "Other"
+
+    def trust_score(self, product: ExtractedProduct) -> TrustScore:
+        tiers = sorted({
+            self._fact_tier(fact)
+            for fact in product.attributes.values()
+            if fact.value != "REJECT"
+        })
+        if not tiers:
+            return TrustScore(score=0, label="No evidence", tiers=[], reason="No accepted evidence was found.")
+        if tiers == [1]:
+            return TrustScore(score=96, label="Official", tiers=tiers, reason="Official OEM evidence only.")
+        if 1 in tiers and 2 in tiers:
+            return TrustScore(score=94, label="Official + government", tiers=tiers, reason="Official and government evidence available.")
+        if 2 in tiers and 3 in tiers:
+            return TrustScore(score=82, label="Government + commercial", tiers=tiers, reason="Government and commercial vehicle sources support the profile.")
+        if tiers == [3]:
+            return TrustScore(score=62, label="Commercial source", tiers=tiers, reason="Commercial vehicle sources only.")
+        if 5 in tiers:
+            return TrustScore(score=min(70, max(fact.evidence_weight for fact in product.attributes.values())), label="LLM-assisted", tiers=tiers, reason="At least one field was inferred with high-confidence LLM recovery.")
+        return TrustScore(score=max(50, min(90, max(fact.evidence_weight for fact in product.attributes.values()))), label="Mixed evidence", tiers=tiers, reason="Mixed source tiers support this profile.")
+
+    def _field(self, product: ExtractedProduct, field: str, value: str, fact_label: str) -> FieldProvenance:
+        fact = product.attributes.get(fact_label)
+        if not fact and fact_label == "GVW/GTW":
+            fact = product.attributes.get("GVW") or product.attributes.get("GCW")
+        if not fact and field == "Application" and product.use_cases:
+            fact = product.attributes.get("Use Cases")
+        if not value or value == "REJECT":
+            value = VISIBLE_UNAVAILABLE
+        tier = self._fact_tier(fact) if fact else 0
+        return FieldProvenance(
+            field=field,
+            value=value,
+            source_url=fact.source if fact else "",
+            source_tier=tier,
+            source_label=self._tier_label(tier),
+            confidence=fact.confidence if fact else 0,
+            recovery_method=fact.recovery_method if fact else "unavailable",
+            evidence=fact.evidence_text if fact else "",
+        )
+
+    def _application(self, product: ExtractedProduct) -> str:
+        return ", ".join(product.use_cases) or self._value(product, "Use Cases")
+
+    def _price(self, product: ExtractedProduct) -> str:
+        return self._value(product, "Price")
+
+    def _passengers(self, product: ExtractedProduct) -> str:
+        if "bus" not in f"{product.category} {product.vehicle_type}".lower():
+            return "N/A"
+        return self._value(product, "Passengers")
+
+    def _value(self, product: ExtractedProduct, *labels: str) -> str:
+        for label in labels:
+            fact = product.attributes.get(label)
+            if fact and fact.value != "REJECT":
+                return fact.value
+        return VISIBLE_UNAVAILABLE
+
+    def _derive_payload(self, product: ExtractedProduct) -> int | None:
+        gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "Gross Vehicle Weight")
+        kerb = self._number_from_fact(product, "Kerb Weight", "Unladen Weight", "Tare Weight")
+        if gvw is None or kerb is None or gvw <= kerb:
+            return None
+        return int(gvw - kerb)
+
+    def _number_from_fact(self, product: ExtractedProduct, *labels: str) -> float | None:
+        for label in labels:
+            fact = product.attributes.get(label)
+            if not fact or fact.value == "REJECT":
+                continue
+            numbers = [float(item.replace(",", "")) for item in re.findall(r"\d[\d,]*(?:\.\d+)?", fact.value)]
+            if numbers:
+                return max(numbers)
+        return None
+
+    def _has_value(self, product: ExtractedProduct, label: str) -> bool:
+        fact = product.attributes.get(label)
+        return bool(fact and fact.value != "REJECT")
+
+    def _fact(self, value: str, source: str, weight: int, evidence: str, source_tier: int, confidence: int = 100, recovery_method: str = "source") -> FactValue:
+        return FactValue(
+            value=value,
+            source=source,
+            evidence_weight=weight,
+            evidence_text=evidence,
+            source_tier=source_tier,
+            confidence=confidence,
+            recovery_method=recovery_method,
+        )
+
+    def _fact_tier(self, fact: FactValue | None) -> int:
+        if fact is None:
+            return 0
+        return fact.source_tier or self._source_tier(fact.source)
+
+    def _source_tier(self, url: str) -> int:
+        lowered = url.lower()
+        if any(term in lowered for term in ("vahan", "morth", "icat", "arai", ".gov")):
+            return 2
+        if any(term in lowered for term in ("cardekho", "truckjunction", "91trucks", "trucksbuses", "commercialvehicle", "mobilityoutlook", "evreporter")):
+            return 3
+        if "dealer" in lowered or "distributor" in lowered:
+            return 4
+        if lowered:
+            return 1
+        return 0
+
+    def _tier_label(self, tier: int) -> str:
+        return {
+            1: "Official OEM",
+            2: "Government",
+            3: "Commercial vehicle source",
+            4: "Dealer/distributor",
+            5: "LLM-assisted recovery",
+        }.get(tier, "No evidence")
+
+    def _source_refs(self, sources: list[DiscoveredSource]) -> list[SourceRef]:
+        refs: list[SourceRef] = []
+        for source in sources[:24]:
+            if source.source_url:
+                ref = source_for(source.source_url).model_copy(deep=True)
+                ref.title = source.title or ref.title
+                ref.official = source.source_level == SourceLevel.OFFICIAL
+                ref.type = source.source_type
+                refs.append(ref)
+        return refs
+
+    async def _verified_upcoming_models(self, oem: str, documents) -> list[UpcomingModel]:
+        candidates = self._upcoming_models(oem, documents)
+        if not candidates:
+            return []
+        verified = await self._groq_verify_upcoming_models(oem, candidates)
+        return verified if verified is not None else candidates
+
+    def _upcoming_models(self, oem: str, documents) -> list[UpcomingModel]:
+        models: dict[str, UpcomingModel] = {}
+        for doc in documents:
+            text = " ".join(doc.raw_text.split())
+            if not UPCOMING_INTENT_RE.search(text):
+                continue
+            sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]
+            for sentence in sentences:
+                if not self._is_upcoming_model_sentence(oem, sentence):
+                    continue
+                name = self._model_name_from_sentence(oem, sentence)
+                models.setdefault(
+                    name,
+                    UpcomingModel(
+                        name=name,
+                        vehicle_type=self._vehicle_type_from_text(sentence),
+                        expected_launch=(
+                            "Announced launch roadmap"
+                            if re.search(r"\blaunch|expected launch|to launch|will launch\b", sentence, re.IGNORECASE)
+                            else "Public timing not confirmed"
+                        ),
+                        description=self._clean_upcoming_description(sentence),
+                        source_url=doc.source_url,
+                        confidence=72,
+                    ),
+                )
+                if len(models) >= 5:
+                    return list(models.values())
+        return list(models.values())
+
+    async def _groq_verify_upcoming_models(
+        self,
+        oem: str,
+        candidates: list[UpcomingModel],
+    ) -> list[UpcomingModel] | None:
+        if not self.settings.enable_live_fetch or not self.settings.groq_api_key:
+            return None
+        payload = {
+            "model": self.settings.groq_model,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "You verify future commercial vehicle product candidates. "
+                        "Return only real future/upcoming vehicle products or product programs. "
+                        "Reject generic news, marketplace navigation, past launches, workshops, people visits, and source-site boilerplate."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        "Return strict JSON array only. Each item must have name, vehicle_type, "
+                        "expected_launch, description, confidence, source_url. "
+                        "Description must be concise product info, not copied page text. "
+                        f"OEM: {oem}\nCandidates:\n"
+                        f"{json.dumps([candidate.model_dump() for candidate in candidates], ensure_ascii=False)}"
+                    ),
+                },
+            ],
+            "temperature": 0,
+            "max_tokens": 900,
+        }
+        headers = {"Authorization": f"Bearer {self.settings.groq_api_key}", "Content-Type": "application/json"}
+        try:
+            async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                response = await client.post("https://api.groq.com/openai/v1/chat/completions", json=payload, headers=headers)
+                response.raise_for_status()
+                text = self._groq_text(response.json())
+                rows = json.loads(re.search(r"\[.*\]", text, flags=re.DOTALL).group(0))
+        except Exception:
+            return None
+        verified: list[UpcomingModel] = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            confidence = int(row.get("confidence") or 0)
+            name = str(row.get("name") or "").strip()
+            description = str(row.get("description") or "").strip()
+            if confidence < 80 or not name or not description:
+                continue
+            if UPCOMING_REJECT_RE.search(f"{name} {description}") or not VEHICLE_PRODUCT_RE.search(f"{name} {description}"):
+                continue
+            verified.append(
+                UpcomingModel(
+                    name=name[:120],
+                    vehicle_type=str(row.get("vehicle_type") or "Commercial vehicle roadmap")[:120],
+                    expected_launch=str(row.get("expected_launch") or "Not publicly confirmed")[:120],
+                    description=description[:220],
+                    source_url=str(row.get("source_url") or ""),
+                    confidence=min(confidence, 100),
+                )
+            )
+        return verified
+
+    def _is_upcoming_model_sentence(self, oem: str, sentence: str) -> bool:
+        if len(sentence) > 320 or UPCOMING_REJECT_RE.search(sentence):
+            return False
+        if not UPCOMING_INTENT_RE.search(sentence) or not VEHICLE_PRODUCT_RE.search(sentence):
+            return False
+        lowered = sentence.lower()
+        oem_tokens = [token for token in re.split(r"[^a-z0-9]+", oem.lower()) if len(token) > 2]
+        has_oem_context = any(token in lowered for token in oem_tokens)
+        has_model_code = bool(re.search(r"\b[A-Z][A-Za-z]+(?:\s+[A-Z0-9][A-Za-z0-9.-]+){1,4}\b", sentence))
+        return has_oem_context or has_model_code
+
+    def _model_name_from_sentence(self, oem: str, sentence: str) -> str:
+        quoted = re.search(r"['\"]([^'\"]*(?:truck|bus|EV|electric|hydrogen|tractor|tipper)[^'\"]*)['\"]", sentence, re.IGNORECASE)
+        if quoted:
+            return quoted.group(1).strip()
+        match = re.search(r"\b([A-Z][A-Za-z]+(?:\s+[A-Z0-9][A-Za-z0-9.-]+){1,4})\b", sentence)
+        if match:
+            candidate = match.group(1).strip()
+            if not UPCOMING_REJECT_RE.search(candidate):
+                return candidate
+        return f"{oem} upcoming commercial vehicle program"
+
+    def _clean_upcoming_description(self, sentence: str) -> str:
+        clean = re.sub(r"\s+", " ", sentence).strip()
+        clean = re.sub(r"^(see more|latest news|updates?)\s*:?\s*", "", clean, flags=re.IGNORECASE)
+        clean = re.sub(r"\b(click here|read more|learn more)\b.*$", "", clean, flags=re.IGNORECASE).strip()
+        return clean[:220]
+
+    def _vehicle_type_from_text(self, text: str) -> str:
+        lowered = text.lower()
+        if "bus" in lowered:
+            return "Bus"
+        if "tractor" in lowered:
+            return "Tractor platform"
+        if "electric" in lowered or "ev" in lowered:
+            return "Electric commercial vehicle"
+        if "truck" in lowered:
+            return "Commercial truck"
+        return "Commercial vehicle roadmap"
+
+    def _fleet_implications(self, vehicles: list[PortfolioVehicle]) -> str:
+        if not vehicles:
+            return "Fleet fit cannot be assessed until product evidence is available."
+        categories = ", ".join(dict.fromkeys(vehicle.category for vehicle in vehicles))
+        return f"Fleet teams should map the portfolio across {categories} duty cycles before shortlisting vehicles."
+
+    def _procurement_implications(self, vehicles: list[PortfolioVehicle]) -> str:
+        low_trust = [vehicle.name for vehicle in vehicles if vehicle.trust.score < 80]
+        if low_trust:
+            return f"Procurement should verify pricing, payload, and configuration directly for {', '.join(low_trust[:4])} before commercial commitment."
+        return "Procurement can begin shortlisting from the structured portfolio, then validate final pricing and configuration with the OEM or dealer."
+
+    def _operational_implications(self, vehicles: list[PortfolioVehicle]) -> str:
+        evs = [vehicle.name for vehicle in vehicles if vehicle.category == "EV" or "electric" in vehicle.range.lower()]
+        if evs:
+            return f"Operational planning should test route length, charging windows, payload sensitivity, and service uptime for {', '.join(evs[:4])}."
+        return "Operational planning should validate payload, GVW, body configuration, route type, and service coverage."
+
+    def _business_impact(self, vehicles: list[PortfolioVehicle]) -> str:
+        return "The business value comes from matching vehicles to revenue duty cycles while reducing uncertainty around missing specifications, pricing, and deployment constraints."
+
+    def _vehicle_rows(self, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
+        reject_terms = (
+            "portfolio",
+            "landing page",
+            "category page",
+            "company page",
+            "brand page",
+            "business unit",
+            "official website",
+            "commercial vehicle portfolio",
+        )
+        rows = []
+        for product in products:
+            name = product.product_name.strip().lower()
+            category = product.category.strip().lower()
+            vehicle_type = product.vehicle_type.strip().lower()
+            if not name or any(term in name for term in reject_terms):
+                continue
+            if name.endswith((" commercial vehicles", " trucks", " buses")):
+                continue
+            if "portfolio" in category or "portfolio" in vehicle_type:
+                continue
+            if product.manufacturer and name == product.manufacturer.strip().lower():
+                continue
+            rows.append(product)
+        return rows
+
+    def _extract_price(self, text: str) -> str | None:
+        match = re.search(r"(?:₹|rs\.?|inr)\s*([0-9]+(?:\.[0-9]+)?)\s*(lakh|lac|crore|cr)", text, flags=re.IGNORECASE)
+        if not match:
+            match = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*(lakh|lac|crore|cr)", text, flags=re.IGNORECASE)
+        if not match:
+            return None
+        unit = "Crore" if match.group(2).lower() in {"crore", "cr"} else "Lakh"
+        return f"Rs. {match.group(1)} {unit}"
+
+    def _rows(self, data) -> list[dict]:
+        if isinstance(data, dict):
+            for key in ("results", "data", "items"):
+                value = data.get(key)
+                if isinstance(value, list):
+                    return [row for row in value if isinstance(row, dict)]
+            return [data]
+        if isinstance(data, list):
+            return [row for row in data if isinstance(row, dict)]
+        return []
+
+    def _gemini_text(self, payload) -> str:
+        if not isinstance(payload, dict):
+            return ""
+        candidates = payload.get("candidates", [])
+        first = candidates[0] if candidates and isinstance(candidates[0], dict) else {}
+        content = first.get("content", {}) if isinstance(first, dict) else {}
+        parts = content.get("parts", []) if isinstance(content, dict) else []
+        return "\n".join(str(part.get("text") or "") for part in parts if isinstance(part, dict)).strip()
+
+    def _groq_text(self, payload) -> str:
+        if not isinstance(payload, dict):
+            return ""
+        choices = payload.get("choices", [])
+        first = choices[0] if choices and isinstance(choices[0], dict) else {}
+        message = first.get("message", {}) if isinstance(first, dict) else {}
+        return str(message.get("content") or "").strip() if isinstance(message, dict) else ""

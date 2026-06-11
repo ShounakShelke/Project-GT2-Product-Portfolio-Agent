@@ -36,6 +36,18 @@ def test_manufacturers_are_config_driven() -> None:
     assert all(item["domains"] for item in payload)
 
 
+def test_portfolio_preview_returns_grouped_catalogue() -> None:
+    with TestClient(app) as client:
+        response = client.post("/portfolio/preview", json={"oem": "Tata Motors Commercial Vehicles"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["oem"] == "Tata Motors Commercial Vehicles"
+    assert payload["categories"]
+    assert any(group["category"] == "SCV" for group in payload["categories"])
+    assert any(group["vehicles"] for group in payload["categories"])
+    assert payload["fleetImplications"]
+
+
 def test_admin_oem_coverage_endpoint_reports_all_oems() -> None:
     with TestClient(app) as client:
         response = client.get("/admin/oem-coverage")

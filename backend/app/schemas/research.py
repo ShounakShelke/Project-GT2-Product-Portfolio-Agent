@@ -63,6 +63,9 @@ class FactValue(BaseModel):
     evidence_weight: int = Field(ge=0, le=100)
     evidence_text: str = ""
     verification_status: VerificationStatus = VerificationStatus.VERIFIED
+    source_tier: int = Field(default=1, ge=0, le=5)
+    confidence: int = Field(default=100, ge=0, le=100)
+    recovery_method: str = "source"
 
 
 class ExtractedProduct(BaseModel):
@@ -112,6 +115,76 @@ class AgentReport(BaseModel):
     oemCoverage: list[OemCoverage] = Field(default_factory=list)
     retrievalDiagnostics: RetrievalDiagnostics = Field(default_factory=RetrievalDiagnostics)
     researchId: str = Field(default_factory=lambda: str(uuid4()))
+
+
+class FieldProvenance(BaseModel):
+    field: str
+    value: str
+    source_url: str = ""
+    source_tier: int = Field(default=0, ge=0, le=5)
+    source_label: str = "No evidence"
+    confidence: int = Field(default=0, ge=0, le=100)
+    recovery_method: str = "unavailable"
+    evidence: str = ""
+
+
+class TrustScore(BaseModel):
+    score: int = Field(ge=0, le=100)
+    label: str
+    tiers: list[int] = Field(default_factory=list)
+    reason: str = ""
+
+
+class ImageEvidence(BaseModel):
+    url: str = ""
+    status: str = "unavailable"
+    source_tier: int = Field(default=0, ge=0, le=5)
+    source_label: str = "No image evidence"
+    confidence: int = Field(default=0, ge=0, le=100)
+    reason: str = ""
+
+
+class PortfolioVehicle(BaseModel):
+    manufacturer: str
+    name: str
+    category: str
+    application: str
+    price: str
+    payload: str
+    gvw: str
+    passengers: str
+    range: str
+    image: ImageEvidence = Field(default_factory=ImageEvidence)
+    fields: dict[str, FieldProvenance] = Field(default_factory=dict)
+    trust: TrustScore
+    source_url: str = ""
+
+
+class PortfolioCategoryGroup(BaseModel):
+    category: str
+    vehicles: list[PortfolioVehicle] = Field(default_factory=list)
+
+
+class UpcomingModel(BaseModel):
+    name: str
+    vehicle_type: str = "Commercial vehicle roadmap"
+    expected_launch: str = "Not publicly confirmed"
+    description: str = ""
+    source_url: str = ""
+    confidence: int = Field(default=0, ge=0, le=100)
+
+
+class PortfolioReport(BaseModel):
+    oem: str
+    generatedAt: str
+    categories: list[PortfolioCategoryGroup] = Field(default_factory=list)
+    upcomingModels: list[UpcomingModel] = Field(default_factory=list)
+    sources: list[SourceRef] = Field(default_factory=list)
+    fleetImplications: str = ""
+    procurementImplications: str = ""
+    operationalImplications: str = ""
+    businessImpact: str = ""
+    diagnostics: dict[str, Any] = Field(default_factory=dict)
 
 
 class StreamEvent(BaseModel):

@@ -7,6 +7,52 @@ export type DrafStreamEvent =
   | { type: "report"; payload: AgentReport }
   | { type: "error"; payload: { message: string } };
 
+export interface PortfolioVehicle {
+  manufacturer: string;
+  name: string;
+  category: string;
+  application: string;
+  price: string;
+  payload: string;
+  gvw: string;
+  passengers: string;
+  range: string;
+  image: {
+    url: string;
+    status: string;
+    sourceLabel?: string;
+    confidence?: number;
+  };
+  trust: {
+    score: number;
+    label: string;
+    reason: string;
+  };
+}
+
+export interface PortfolioCategoryGroup {
+  category: string;
+  vehicles: PortfolioVehicle[];
+}
+
+export interface PortfolioPreview {
+  oem: string;
+  generatedAt: string;
+  categories: PortfolioCategoryGroup[];
+  upcomingModels: {
+    name: string;
+    vehicle_type: string;
+    expected_launch: string;
+    description: string;
+    source_url?: string;
+    confidence: number;
+  }[];
+  fleetImplications: string;
+  procurementImplications: string;
+  operationalImplications: string;
+  businessImpact: string;
+}
+
 const API_BASE = import.meta.env.VITE_DRAF_API_URL ?? "http://127.0.0.1:8000";
 
 export async function streamResearchQuery(
@@ -56,4 +102,18 @@ export async function generatePortfolioDocx(oem: string, columns: string[]): Pro
   }
 
   return response.blob();
+}
+
+export async function generatePortfolioPreview(oem: string, columns: string[]): Promise<PortfolioPreview> {
+  const response = await fetch(`${API_BASE}/portfolio/preview`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ oem, columns }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Portfolio preview failed with status ${response.status}`);
+  }
+
+  return response.json();
 }

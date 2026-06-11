@@ -38,6 +38,9 @@ class KnowledgeGraphService:
             segment_key = add("Market Segment", product.category)
             relationships.append(self._rel(vehicle_key, "belongs_to", segment_key, product.source_url, product.extraction_evidence_weight))
 
+            source_key = add("Source", product.source_url)
+            relationships.append(self._rel(vehicle_key, "supported_by", source_key, product.source_url, product.extraction_evidence_weight))
+
             for use_case in product.use_cases:
                 use_case_key = add("Use Case", use_case)
                 relationships.append(self._rel(vehicle_key, "supports", use_case_key, product.source_url, product.extraction_evidence_weight))
@@ -48,13 +51,23 @@ class KnowledgeGraphService:
                 "Range": "Range",
                 "Charging": "Charging System",
                 "Payload": "Payload",
+                "GVW/GTW": "GVW",
+                "GVW": "GVW",
+                "GCW": "GVW",
+                "Price": "Price",
+                "Image": "Image",
+                "Brochure": "Brochure",
+                "Upcoming Model": "Upcoming Model",
             }
             for label, entity_type in field_map.items():
                 fact = product.attributes.get(label)
                 if not fact or fact.verification_status == VerificationStatus.REJECT:
                     continue
                 object_key = add(entity_type, fact.value)
-                relationships.append(self._rel(vehicle_key, "uses" if entity_type in {"Battery", "Powertrain", "Charging System"} else "has", object_key, fact.source, fact.evidence_weight))
+                relationship = "uses" if entity_type in {"Battery", "Powertrain", "Charging System"} else "has"
+                if entity_type in {"Image", "Brochure", "Source"}:
+                    relationship = "links_to"
+                relationships.append(self._rel(vehicle_key, relationship, object_key, fact.source, fact.evidence_weight))
 
         return list(entities.values()), relationships
 

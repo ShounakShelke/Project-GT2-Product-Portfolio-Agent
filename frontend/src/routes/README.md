@@ -35,6 +35,13 @@ Primary stream endpoint:
 POST /query/stream
 ```
 
+Portfolio endpoints:
+
+```text
+POST /portfolio/preview
+POST /portfolio/docx
+```
+
 The final streamed report can contain:
 
 - `answer`
@@ -43,6 +50,8 @@ The final streamed report can contain:
 - `retrievalDiagnostics`
 
 The UI renders the user-facing Answer and Sources flow. Diagnostics and coverage are part of the API contract for debugging/export and future UI panels.
+
+The Portfolio Generator uses `/portfolio/preview` to render grouped catalogue data in the right panel and `/portfolio/docx` to download the Word catalogue. OEM name and document state stay fixed while the preview and DOCX column controls scroll.
 
 ## Route Rules
 

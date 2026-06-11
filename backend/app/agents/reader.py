@@ -5,6 +5,11 @@ from pathlib import Path
 import httpx
 from bs4 import BeautifulSoup
 
+try:
+    import fitz
+except ModuleNotFoundError:  # pragma: no cover - depends on optional runtime install
+    fitz = None
+
 from app.core.config import get_settings
 from app.schemas.research import DiscoveredSource, RawDocument
 
@@ -52,4 +57,32 @@ class WebReader:
 
 class PDFReader(WebReader):
     async def read(self, source: DiscoveredSource) -> RawDocument:
-        return await super().read(source)
+        text = source.seed_text or ""
+        if self.settings.enable_live_fetch and not os.getenv("PYTEST_CURRENT_TEST"):
+            try:
+                async with httpx.AsyncClient(timeout=20, follow_redirects=True) as client:
+                    response = await client.get(source.source_url)
+                    response.raise_for_status()
+                    text = self._pdf_to_text(response.content) or text
+            except Exception:
+                text = text or f"Live PDF fetch failed for {source.source_url}; no cached source text available."
+
+        filename = self._safe_name(source.title) + ".txt"
+        path = self.raw_dir / filename
+        path.write_text(text, encoding="utf-8")
+        return RawDocument(
+            source_url=source.source_url,
+            raw_text=text,
+            metadata={
+                "title": source.title,
+                "raw_path": str(path),
+                "manufacturer": source.manufacturer,
+                "source_type": source.source_type.value,
+            },
+        )
+
+    def _pdf_to_text(self, content: bytes) -> str:
+        if fitz is None:
+            return ""
+        with fitz.open(stream=content, filetype="pdf") as doc:
+            return "\n".join(page.get_text("text").strip() for page in doc if page.get_text("text").strip())

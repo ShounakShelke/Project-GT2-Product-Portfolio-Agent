@@ -13,6 +13,22 @@ Use `run-draf.bat`, then open `http://127.0.0.1:5173`.
 - Analyze Daimler India Commercial Vehicles commercial vehicle portfolio.
 - Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and Daimler India commercial vehicle platforms.
 
+## Portfolio Generator Demo
+
+1. Enter an OEM name such as `Tata Motors Commercial Vehicles` or `Ashok Leyland`.
+2. Click Generate Portfolio.
+3. Confirm the right panel shows a grouped catalogue preview by category.
+4. Use View or Download to open the generated DOCX.
+
+Expected behavior:
+
+- OEM name and document state stay fixed at the top of the Portfolio Generator.
+- The grouped catalogue preview and DOCX column controls scroll below.
+- Portfolio rows are grouped by category such as SCV, HCV, Bus, EV, or Other.
+- Upcoming Models should contain only future vehicle/product candidates.
+- Generic news, old launches, ARAI boilerplate, workshops, marketplace text, and source-site navigation should not appear as upcoming product details.
+- When Groq is configured and live fetch is enabled, future product candidates are validated and cleaned before display.
+
 ## Diagnostics Demo
 
 Use these backend endpoints to verify platform state:

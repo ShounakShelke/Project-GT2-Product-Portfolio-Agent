@@ -19,6 +19,7 @@ from app.schemas.enums import SourceType
 from app.schemas.research import PortfolioRequest, QueryRequest
 from app.core.config import get_settings
 from app.services.portfolio_docx import PortfolioDocxBuilder
+from app.services.portfolio_intelligence import PortfolioIntelligenceService
 from app.services.catalog import PRODUCTS, all_sources
 from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.oem_coverage import OemCoverageService
@@ -45,6 +46,8 @@ async def health() -> dict:
             "firecrawlConfigured": bool(settings.firecrawl_api_key),
             "geminiConfigured": bool(settings.gemini_api_key),
             "groqConfigured": bool(settings.groq_api_key),
+            "googleCseConfigured": bool(settings.google_cse_api_key and settings.google_cse_id),
+            "geminiVisionValidationEnabled": settings.enable_gemini_vision_validation,
         },
         "scope": [oem["name"] for oem in all_oems()],
     }
@@ -129,6 +132,12 @@ async def portfolio_docx(request: PortfolioRequest) -> FileResponse:
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         filename=path.name,
     )
+
+
+@router.post("/portfolio/preview")
+async def portfolio_preview(request: PortfolioRequest) -> dict:
+    report, _, _ = await PortfolioIntelligenceService().generate(request.oem)
+    return report.model_dump(mode="json")
 
 
 @router.get("/admin/discovery-status")

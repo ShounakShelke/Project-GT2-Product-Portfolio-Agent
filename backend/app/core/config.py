@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     firecrawl_api_key: str | None = None
     gemini_api_key: str | None = None
     groq_api_key: str | None = None
+    google_cse_api_key: str | None = None
+    google_cse_id: str | None = None
     search_primary_provider: str = "tavily"
     search_secondary_provider: str = "firecrawl"
     llm_primary_provider: str = "gemini"
@@ -22,7 +24,10 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.0-flash"
     groq_model: str = "llama-3.3-70b-versatile"
     live_provider_timeout: float = 10.0
+    live_search_result_limit: int = 5
+    image_search_result_limit: int = 8
     enable_live_fetch: bool = False
+    enable_gemini_vision_validation: bool = False
     frontend_origin: str = "http://127.0.0.1:5173"
     storage_root: str = Field(default="app/storage")
 
