@@ -6,7 +6,10 @@ from PIL import Image
 
 from app.core.database import SessionLocal, init_db
 from app.schemas.enums import SourceLevel, SourceType
+from app.agents.conflict_resolution import ConflictResolutionAgent
 from app.agents.reader import PDFReader
+from app.agents.report_agent import ReportAgent
+from app.agents.validation import FactValidator
 from app.schemas.research import DiscoveredSource, ExtractedProduct, FactValue, RawDocument, UpcomingModel
 from app.services.image_intelligence import ImageCandidate, ImageIntelligenceService
 from app.services.portfolio_intelligence import PortfolioIntelligenceService
@@ -152,6 +155,55 @@ def test_product_registry_persists_attributes_and_sources() -> None:
     assert len(names) == 1
     assert names[0].startswith("Registry Test Truck")
     assert payload == "1,500 kg"
+
+
+def test_navigation_menu_pollution_is_rejected_before_storage() -> None:
+    product = _product(
+        "Ashok Leyland Trucks",
+        "Truck portfolio",
+        "Medium and heavy commercial trucks",
+        {
+            "GVW/GTW": _fact(
+                "About Us Trucks ICV Trucks ICV Trucks View More Boss Partner Super ecomet Star ICV Tippers Haulage View More"
+            )
+        },
+    )
+
+    validated = FactValidator().validate([product])
+
+    assert validated[0].attributes["GVW/GTW"].value == "REJECT"
+
+
+def test_conflict_resolution_prefers_highest_confidence_fact() -> None:
+    oem_fact = _fact("16.2T", weight=95, method="oem_brochure")
+    commercial_fact = _fact("15.8T", source="https://trucks.cardekho.com/example", tier=3, weight=80, method="cardekho")
+
+    resolved = ConflictResolutionAgent().resolve("Payload", [commercial_fact, oem_fact])
+
+    assert resolved is not None
+    assert resolved.accepted.value == "16.2T"
+    assert [fact.value for fact in resolved.rejected] == ["15.8T"]
+
+
+def test_long_haul_recommendation_penalizes_last_mile_vehicles() -> None:
+    agent = ReportAgent()
+    ace = _product(
+        "Tata Ace EV",
+        "Small commercial vehicle",
+        "SCV last-mile truck",
+        {"Use Cases": _fact("Last-mile delivery"), "Payload": _fact("600 kg")},
+    )
+    signa = _product(
+        "Tata Signa 5530.S",
+        "Heavy tractor",
+        "Heavy-duty prime mover tractor",
+        {"Use Cases": _fact("Long-haul logistics"), "GVW/GTW": _fact("55,000 kg GCW/GVW class")},
+    )
+
+    assert agent._recommendation_score("Recommend a vehicle for long-haul logistics", signa) > agent._recommendation_score(
+        "Recommend a vehicle for long-haul logistics",
+        ace,
+    )
 
 
 async def _empty_registry_bootstrap_roundtrip(monkeypatch) -> tuple[int, list[str]]:

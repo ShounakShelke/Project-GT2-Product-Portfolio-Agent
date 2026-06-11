@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 from collections.abc import AsyncGenerator
 from datetime import datetime
 
@@ -51,7 +52,7 @@ class ResearchAgent:
         return report
 
     async def stream(self, request: QueryRequest) -> AsyncGenerator[dict, None]:
-        step_delay = 0.5
+        step_delay = 0 if os.getenv("PYTEST_CURRENT_TEST") else 0.5
 
         async def pause() -> None:
             await asyncio.sleep(step_delay)

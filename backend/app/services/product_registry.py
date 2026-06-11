@@ -3,7 +3,16 @@ from collections import defaultdict
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.knowledge import ExtractedFact, Manufacturer, Product, ProductAttribute, SourcePage
+from app.models.knowledge import (
+    ExtractedFact,
+    Manufacturer,
+    Product,
+    ProductAttribute,
+    ProductCategory,
+    ProductImage,
+    ProductRecommendationScore,
+    SourcePage,
+)
 from app.schemas.enums import SourceLevel
 from app.schemas.research import DiscoveredSource, ExtractedProduct, FactValue
 from app.services.oem_registry import alias_map, load_oem_registry
@@ -31,6 +40,9 @@ class ProductRegistryService:
             row.powertrain = self._powertrain(product)
             await self._replace_attributes(row.id, product)
             await self._replace_facts(row.id, product)
+            await self._replace_category(row.id, product)
+            await self._replace_images(row.id, product)
+            await self._replace_recommendation_scores(row.id, product)
             await self._upsert_sources(row.id, product, sources_by_url)
         if commit:
             await self.session.commit()
@@ -88,7 +100,7 @@ class ProductRegistryService:
 
     async def _get_or_create_manufacturer(self, name: str) -> Manufacturer:
         result = await self.session.execute(select(Manufacturer).where(Manufacturer.name == name))
-        maker = result.scalar_one_or_none()
+        maker = result.scalars().first()
         if maker:
             return maker
         maker = Manufacturer(name=name, official_domain=self._domain_for(name))
@@ -101,7 +113,7 @@ class ProductRegistryService:
         result = await self.session.execute(
             select(Product).where(Product.manufacturer_id == manufacturer_id, Product.name == display_name)
         )
-        existing = result.scalar_one_or_none()
+        existing = result.scalars().first()
         if existing:
             return existing
         new_product = Product(
@@ -154,6 +166,48 @@ class ProductRegistryService:
                     evidence_weight=fact.evidence_weight,
                     evidence_text=fact.evidence_text,
                     verification_status=fact.verification_status.value,
+                )
+            )
+
+    async def _replace_category(self, product_id: str, product: ExtractedProduct) -> None:
+        await self.session.execute(delete(ProductCategory).where(ProductCategory.product_id == product_id))
+        self.session.add(
+            ProductCategory(
+                product_id=product_id,
+                category=product.category,
+                sub_category=product.vehicle_type,
+                confidence=product.extraction_evidence_weight,
+                source_url=product.source_url,
+            )
+        )
+
+    async def _replace_images(self, product_id: str, product: ExtractedProduct) -> None:
+        await self.session.execute(delete(ProductImage).where(ProductImage.product_id == product_id))
+        fact = product.attributes.get("Image") or product.attributes.get("Image URL")
+        if not fact or fact.value == "REJECT":
+            return
+        self.session.add(
+            ProductImage(
+                product_id=product_id,
+                image_url=fact.value,
+                source_url=fact.source or product.source_url,
+                confidence=fact.confidence,
+                verification_status=fact.verification_status.value,
+            )
+        )
+
+    async def _replace_recommendation_scores(self, product_id: str, product: ExtractedProduct) -> None:
+        await self.session.execute(
+            delete(ProductRecommendationScore).where(ProductRecommendationScore.product_id == product_id)
+        )
+        for use_case in product.use_cases or ["General commercial mobility"]:
+            score = self._recommendation_score(product, use_case)
+            self.session.add(
+                ProductRecommendationScore(
+                    product_id=product_id,
+                    use_case=use_case,
+                    score=score,
+                    reason=f"Registry baseline score for {use_case} based on product facts and use-case match.",
                 )
             )
 
@@ -242,6 +296,17 @@ class ProductRegistryService:
         if fact and fact.value != "REJECT":
             return fact.value
         return ""
+
+    def _recommendation_score(self, product: ExtractedProduct, use_case: str) -> int:
+        score = 40
+        text = f"{product.product_name} {product.category} {product.vehicle_type} {' '.join(product.use_cases)}".lower()
+        if use_case.lower() in text:
+            score += 15
+        for label in ("Payload", "GVW/GTW", "GVW", "Range", "Charging", "Powertrain"):
+            fact = product.attributes.get(label)
+            if fact and fact.value != "REJECT":
+                score += 5
+        return min(score, 100)
 
     def _domain_for(self, name: str) -> str:
         for profile in load_oem_registry():

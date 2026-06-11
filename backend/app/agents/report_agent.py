@@ -546,6 +546,7 @@ class ReportAgent:
     def _recommendation_score(self, query: str, product: ExtractedProduct) -> tuple[int, int, int, str]:
         q = query.lower()
         use_cases = " ".join(product.use_cases).lower()
+        profile = f"{product.product_name} {product.category} {product.vehicle_type} {use_cases}".lower()
         score = 0
         if "urban" in q and "urban" in use_cases:
             score += 5
@@ -553,6 +554,11 @@ class ReportAgent:
             score += 6
         if "regional" in q and "regional" in use_cases:
             score += 4
+        if "long-haul" in q or "long haul" in q:
+            if any(term in profile for term in ("long-haul", "long haul", "heavy", "tractor", "prime mover", "hcv", "gtw", "gcw")):
+                score += 8
+            if any(term in profile for term in ("scv", "small commercial", "last-mile", "last mile", "lcv")):
+                score -= 20
         if "heavy" in q and ("heavy" in product.category.lower() or "heavy" in product.vehicle_type.lower()):
             score += 4
         for label in ("Range", "Battery Capacity", "Payload", "Charging", "GVW/GTW"):

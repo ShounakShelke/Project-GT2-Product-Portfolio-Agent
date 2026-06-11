@@ -54,6 +54,54 @@ class ProductAttribute(Base):
     source_url: Mapped[str] = mapped_column(Text)
 
 
+class ProductImage(Base):
+    __tablename__ = "product_images"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
+    image_url: Mapped[str] = mapped_column(Text)
+    source_url: Mapped[str] = mapped_column(Text, default="")
+    confidence: Mapped[int] = mapped_column(Integer, default=0)
+    verification_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class ProductCategory(Base):
+    __tablename__ = "product_categories"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
+    category: Mapped[str] = mapped_column(String(255))
+    sub_category: Mapped[str] = mapped_column(String(255), default="")
+    confidence: Mapped[int] = mapped_column(Integer, default=80)
+    source_url: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class ProductConflict(Base):
+    __tablename__ = "product_conflicts"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
+    field_name: Mapped[str] = mapped_column(String(255))
+    accepted_value: Mapped[str] = mapped_column(Text)
+    rejected_value: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(Text, default="")
+    source_url: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class ProductRecommendationScore(Base):
+    __tablename__ = "product_recommendation_scores"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
+    use_case: Mapped[str] = mapped_column(String(255))
+    score: Mapped[int] = mapped_column(Integer, default=0)
+    reason: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class ExtractedFact(Base):
     __tablename__ = "extracted_facts"
 

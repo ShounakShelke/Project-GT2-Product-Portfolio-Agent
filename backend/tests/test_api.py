@@ -1,6 +1,17 @@
+import asyncio
+
 from fastapi.testclient import TestClient
 
+from app.agents.discovery import SourceDiscoveryService
+from app.agents.extraction import ExtractionAgent
+from app.agents.query_router import QueryRouter
+from app.agents.reader import PDFReader, WebReader
+from app.agents.validation import FactValidator
+from app.core.database import SessionLocal, init_db
 from app.main import app
+from app.schemas.enums import SourceType
+from app.services.portfolio_intelligence import PortfolioIntelligenceService
+from app.services.product_registry import ProductRegistryService
 
 REQUIRED_QUERIES = [
     "Tell me everything about Tata Signa 5530.S",
@@ -174,22 +185,31 @@ def test_ashok_leyland_portfolio_query_uses_official_discovery_evidence() -> Non
     assert payload["retrievalDiagnostics"]["productCount"] >= 3
 
 
-def test_daimler_chatbot_and_portfolio_share_product_registry() -> None:
-    with TestClient(app) as client:
-        chat = client.post("/query", json={"query": "Describe Daimler India Commercial Vehicles portfolio"})
-        preview = client.post("/portfolio/preview", json={"oem": "Daimler India Commercial Vehicles"})
-
-    assert chat.status_code == 200
-    assert preview.status_code == 200
-    chat_payload = chat.json()
-    preview_payload = preview.json()
+async def _daimler_registry_parity() -> tuple[set[str], set[str]]:
+    await init_db()
+    plan = QueryRouter().classify("Describe Daimler India Commercial Vehicles portfolio")
+    sources = SourceDiscoveryService().discover(plan)
+    documents = []
+    for source in sources:
+        reader = PDFReader() if source.source_type == SourceType.PDF else WebReader()
+        documents.append(await reader.read(source))
+    chatbot_products = FactValidator().validate(await ExtractionAgent().extract(plan, documents))
+    async with SessionLocal() as session:
+        registry = ProductRegistryService(session)
+        await registry.upsert_products(chatbot_products, sources)
+        report, _, _ = await PortfolioIntelligenceService(session).generate("Daimler India Commercial Vehicles")
     preview_names = {
-        vehicle["name"]
-        for group in preview_payload["categories"]
-        for vehicle in group["vehicles"]
+        vehicle.name
+        for group in report.categories
+        for vehicle in group.vehicles
     }
+    return {product.product_name for product in chatbot_products}, preview_names
 
-    assert chat_payload["retrievalDiagnostics"]["productCount"] == len(preview_names)
+
+def test_daimler_chatbot_and_portfolio_share_product_registry() -> None:
+    chatbot_names, preview_names = asyncio.run(_daimler_registry_parity())
+
+    assert chatbot_names == preview_names
     assert {
         "BharatBenz MDT",
         "BharatBenz HDT R",
