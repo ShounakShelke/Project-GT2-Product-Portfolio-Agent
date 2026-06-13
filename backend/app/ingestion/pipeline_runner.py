@@ -9,7 +9,9 @@ from app.schemas.enums import QueryType, SourceType
 from app.schemas.research import QueryPlan
 from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.oem_registry import alias_map, all_oems
+from app.services.product_registry import ProductRegistryService
 from app.services.storage_service import StorageService
+from sqlalchemy.ext.asyncio import AsyncSession
 from app.vector.vector_service import VectorService
 
 
@@ -28,7 +30,8 @@ class IngestionRunResult:
 
 
 class IngestionPipelineRunner:
-    def __init__(self) -> None:
+    def __init__(self, session: AsyncSession | None = None) -> None:
+        self.session = session
         self.discovery = SourceDiscoveryService()
         self.web_reader = WebReader()
         self.pdf_reader = PDFReader()
@@ -65,6 +68,8 @@ class IngestionPipelineRunner:
             self.storage.store_ingestion_record(record)
         products = await self.extractor.extract(plan, documents)
         products = self.validator.validate(products)
+        if self.session and products:
+            await ProductRegistryService(self.session).upsert_products(products, sources)
         self.storage.store_extractions(products)
         embeddings = 0
         for doc in documents:

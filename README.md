@@ -1,34 +1,21 @@
 # DRAF
 
-DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product intelligence platform for discovering, ingesting, extracting, retrieving, explaining, comparing, and recommending OEM products from verified evidence.
+DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product intelligence platform for discovering, validating, storing, retrieving, explaining, comparing, and reporting OEM product intelligence.
 
 ## Current Status
 
-- The frontend is branded as DRAF and renders a chat-style research answer.
-- The main workstation now uses the requested three-zone layout: `draf-system.log`, chatbot, and Portfolio Generator.
-- Chatbot output renders an `Answer` body while source references stay in the dedicated Sources payload/panel.
-- The right panel accepts an OEM name, keeps OEM input and document state fixed, and scrolls the grouped catalogue preview and column controls below.
-- The Portfolio Generator calls `/portfolio/preview` for a grouped category preview and `/portfolio/docx` for the downloadable Word catalogue.
-- The right panel includes DOCX column CRUD controls, and the selected columns are used when the Word report is generated.
-- `draf-system.log` shows both chatbot and portfolio backend activity, with separate color groups for each workflow.
-- Chatbot research can use Tavily and Firecrawl for live source discovery, then Gemini for answer synthesis with Groq fallback.
-- Score-based report sections have been removed from the app and API report payload.
-- Final response flow is structured Answer plus Sources; the report payload also retains findings, specs, recommendation, coverage, and diagnostics fields for portfolio/report surfaces.
-- Portfolio intelligence groups products into catalogue sections such as SCV, LCV, ICV, MCV, HCV, Bus, EV, and Other.
-- Portfolio DOCX output uses the fixed business-facing columns: image, name, application, price, payload, GVW, passengers, and range.
-- Portfolio image retrieval supports Google CSE and Tavily candidates, with a Gemini Vision validation hook for product-specific image matching.
-- Upcoming Models are filtered to future product candidates only; generic news, marketplace text, ARAI boilerplate, workshops, and old launches are rejected. When live Groq is enabled, Groq validates and rewrites upcoming product candidates before they are shown.
-- The backend supports a 34-OEM registry from `backend/app/config/oem_registry.json`.
-- All 34 OEMs have official crawl seed domains and appear in coverage/discovery dashboards.
-- Volvo, Scania, and Tata remain verified fallback/demo seed knowledge.
-- Ashok Leyland and Daimler India/BharatBenz now have official evidence bootstrap sources, so portfolio analysis produces product-family evidence instead of a registry-only response.
-- Portfolio fallback sources include government references and commercial vehicle sources for recovery context, but generic news is not accepted as product specification evidence.
-- Query responses include `oemCoverage` and `retrievalDiagnostics`.
-- Admin endpoints expose coverage, discovery status, discovery plans, ingestion schedule, ingestion runner, and retrieval diagnostics.
-- Tavily, Firecrawl, Gemini, Groq, and Google CSE provider keys are read from ignored env files; `/health` reports only configured/not-configured provider readiness.
-- `catalog.py` is fallback demo data only; platform growth is through source documents, SQLite, vector retrieval, and the knowledge graph.
+- DRAF is now moving from request-time research toward a **registry-first persistent intelligence platform**.
+- Chatbot and Portfolio Generator are wired around a shared `ProductRegistryService` so validated products can be reused instead of rediscovered separately.
+- The Portfolio Generator supports grouped catalogue preview through `POST /portfolio/preview` and downloadable DOCX through `POST /portfolio/docx`.
+- Portfolio reports use fixed business-facing columns: Image, Name, Application, Price, Payload, GVW, Passengers, Range.
+- Portfolio source display is being tightened to show only Tier 1 and Tier 2 sources, while lower-tier evidence remains internal enrichment.
+- Phase-3 SQLite models have been added additively for OEMs, product variants, product facts, product sources, product images, categories, upcoming models, source conflicts, admin reviews, ingestion jobs, and portfolio report snapshots.
+- Navigation/menu pollution guards reject text such as About Us, Contact Us, Media Center, News, Investor Relations, Careers, CSR, Press Release, and View More menus before storage.
+- The Daimler/BharatBenz parity bug is addressed at the registry level: family rows such as BharatBenz MDT, HDT R, HDT RT, HDT C, HDT T, and Bus Chassis Family are valid portfolio rows.
+- Gemini Vision, Google CSE, Tavily, Firecrawl, Gemini, and Groq remain provider-gated through environment variables.
+- Full enterprise targets such as high-coverage live extraction for all 34 OEMs, image coverage above 90%, payload coverage above 90%, production dashboards, and manual review UI remain roadmap/KPI work.
 
-## One-Click Run
+## Run
 
 ```text
 run-draf.bat
@@ -39,23 +26,6 @@ Default URLs:
 ```text
 Backend:  http://127.0.0.1:8000
 Frontend: http://127.0.0.1:5173
-```
-
-## Core Runtime Flow
-
-```text
-User Query
-  -> Query Router
-  -> Research Planner
-  -> Discovery Agent
-  -> Reader / PDF Agent
-  -> Ingestion Framework
-  -> Extraction Agent
-  -> Validation Agent
-  -> Knowledge Graph
-  -> Hybrid Retrieval
-  -> Report Agent
-  -> Frontend
 ```
 
 ## Key API Endpoints
@@ -71,15 +41,15 @@ GET  /admin/oem-coverage
 GET  /admin/discovery-status
 GET  /admin/discovery-plan
 GET  /admin/ingestion-schedule
+GET  /admin/ingestion-jobs
 POST /admin/run-ingestion?oem=Ashok Leyland
-GET  /admin/retrieval-diagnostics?query=Analyze Ashok Leyland commercial vehicle portfolio.
+GET  /admin/review-queue
+POST /admin/review-queue/{id}
+GET  /admin/observability
+GET  /admin/retrieval-diagnostics?query=...
 ```
 
-Full API details are in `docs/fsapi.md`.
-
 ## Provider Environment
-
-Create or maintain the ignored project-root `.env` with these variables:
 
 ```text
 TAVILY_API_KEY
@@ -98,107 +68,56 @@ ENABLE_LIVE_FETCH=true
 ENABLE_GEMINI_VISION_VALIDATION=false
 ```
 
-`backend/app/core/config.py` reads both `.env` and `../.env`, so the one-click launcher can start the backend from `backend/` while keeping secrets in the project root.
+`/health` reports configured/not-configured provider readiness only. It never returns secrets.
 
 ## Storage
 
-Default app database:
+Default SQLite database:
 
 ```text
 backend/draf_local.db
 ```
 
-Layered storage:
+Durable layers now include raw source files, parsed content blocks, structured facts, product registry projections, product images, source conflicts, admin reviews, ingestion jobs, portfolio report snapshots, vector retrieval units, and graph relationships.
 
-- raw JSON/source files
-- ingestion records
-- structured facts and research sessions in SQLite
-- local vector units for semantic retrieval
-- graph entities and relationships
-- generated research logs
+## Evidence Policy
 
-Generated runtime storage and databases are ignored by git.
+- Tier 1: official OEM product pages, PDFs, brochures, catalogs, media centers.
+- Tier 2: Vahan, MoRTH, ICAT, ARAI, government tenders/procurement records.
+- Tier 3: Cardekho Trucks, Truck Junction, 91Trucks, TrucksBuses, Commercial Vehicle India, Mobility Outlook.
+- Tier 4: authorized dealers, distributors, fleet catalogues, procurement documents.
+- Tier 5: Gemini inference as an internal reasoning layer only.
 
-## Enterprise Roadmap
-
-DRAF now has stronger portfolio intelligence plumbing, grouped catalogue output, trust metadata, and provider hooks. The next production-grade architecture target is a continuously growing knowledge platform:
-
-- Source-specific extractors for OEM pages, brochures, Cardekho, Truck Junction, Commercial Vehicle India, scanned PDFs, and technical spec sheets.
-- Persistent fact storage for every extracted OEM, vehicle, source, field, value, confidence, timestamp, verification status, and source URL.
-- Source conflict resolution with accepted/rejected values, reasons, source tier priority, recency, confidence, and evidence counts.
-- Mandatory Gemini Vision validation for live image acceptance in production mode.
-- Admin review queue for low-confidence inferred values, estimated prices, conflicting sources, and low-confidence image matches.
-- Daily background ingestion for all 34 OEMs to discover new products, brochures, images, PDFs, and press releases.
-- Enterprise observability dashboards for source, extraction, quality, performance, and failure metrics.
-- Service-oriented separation of ingestion, extraction, validation, knowledge, reporting, query, and observability services.
-
-## OEM Registry
-
-The 34 required OEMs are configured in:
-
-```text
-backend/app/config/oem_registry.json
-```
-
-Configured companies:
-
-```text
-ALTIGREEN
-ARRIVAL
-ASHOK LEYLAND LIMITED
-ASHWA MOBILITY
-ATUL AUTO
-BLUE ENERGY MOTORS
-DAF TRUCKS
-DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD
-EINRIDE
-EKA MOBILITY
-EULER MOTORS PVT LTD
-FORCE MOTORS LIMITED
-GREENPOWER MOTOR
-ISUZU INDIA
-JBM AUTO LIMITED
-KINETIC GREEN
-LION ELECTRIC
-MONTRA ELECTRIC
-NIKOLA
-OLECTRA GREENTECH LIMITED
-OMEGA SEIKI MOBILITY
-PIAGGIO VEHICLES INDIA
-PROTERRA
-SCANIA INDIA
-SML ISUZU LIMITED
-STROM MOTORS
-SWITCH MOBILITY LIMITED
-TATA MOTORS LIMITED CV
-VAYVE MOBILITY
-VE COMMERCIAL VEHICLES LIMITED
-VOLTA TRUCKS
-VOLVO BUSES INDIA
-WARDWIZARD INNOVATIONS
-XOS TRUCKS
-```
+Generic news, marketplace navigation, workshops, old launches, and generic ARAI text must not be used as product specifications.
 
 ## Verification
 
-Current verified checks:
+Fast verification is preferred while the long API parity tests are optimized:
+
+```powershell
+python -m compileall backend\app -q
+python -m pytest backend\tests\test_portfolio_intelligence.py -q
+```
+
+Full verification remains:
 
 ```powershell
 cd backend
-pytest tests -q
+python -m pytest
 
 cd ..\frontend
 npm run build
 ```
 
-Latest local run: backend `42 passed, 1 skipped`; frontend `npm run build` passed after allowing Vite/esbuild to spawn its worker.
+## Documentation
 
-## Key Docs
-
-- `docs/fsapi.md`
+- `agent.md`
 - `docs/architecture.md`
 - `docs/agent_architecture.md`
-- `docs/demo.md`
+- `docs/fsapi.md`
 - `docs/runguide.md`
 - `docs/wrkf.md`
+- `docs/demo.md`
+- `docs/DRAF_PROJECT_PROGRESS_REPORT.md`
+- `docs/DRAF_CHANGELOG_SUMMARY.md`
 - `CHANGELOG.md`

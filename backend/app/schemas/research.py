@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -168,6 +168,7 @@ class PortfolioCategoryGroup(BaseModel):
 class UpcomingModel(BaseModel):
     name: str
     vehicle_type: str = "Commercial vehicle roadmap"
+    powertrain: str = ""
     expected_launch: str = "Not publicly confirmed"
     description: str = ""
     source_url: str = ""

@@ -7,8 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.discovery import SourceDiscoveryService
 from app.agents.extraction import ExtractionAgent
+from app.agents.gvw_recovery import GVWRecoveryAgent
 from app.agents.query_router import QueryRouter
 from app.agents.reader import PDFReader, WebReader
+from app.agents.upcoming_model import UpcomingModelAgent
 from app.agents.validation import FactValidator
 from app.core.config import get_settings
 from app.schemas.enums import SourceLevel, SourceType
@@ -72,6 +74,8 @@ class PortfolioIntelligenceService:
         self.router = QueryRouter()
         self.discovery = SourceDiscoveryService()
         self.extractor = ExtractionAgent()
+        self.gvw_recovery = GVWRecoveryAgent()
+        self.upcoming_agent = UpcomingModelAgent()
         self.validator = FactValidator()
         self.graph = KnowledgeGraphService()
         self.settings = get_settings()
@@ -107,7 +111,7 @@ class PortfolioIntelligenceService:
         oem: str,
     ) -> tuple[list[ExtractedProduct], list[DiscoveredSource], list]:
         plan = self.router.classify(f"Analyze {oem} commercial vehicle portfolio")
-        sources = self._tiered_sources(plan, oem)
+        sources = await self._discover_expanded_sources(plan, oem)
         documents = []
         for source in sources:
             reader = PDFReader() if source.source_type == SourceType.PDF else WebReader()
@@ -147,6 +151,58 @@ class PortfolioIntelligenceService:
             )
         return list(sources.values())
 
+    async def _discover_expanded_sources(self, plan: QueryPlan, oem: str) -> list[DiscoveredSource]:
+        sources = {s.source_url: s for s in self._tiered_sources(plan, oem)}
+        
+        tier1_count = sum(1 for s in sources.values() if self._source_tier(s.source_url) == 1)
+        tier2_count = sum(1 for s in sources.values() if self._source_tier(s.source_url) == 2)
+        
+        if (tier1_count >= 5 and tier2_count >= 3) or not self.settings.enable_live_fetch or not self.settings.tavily_api_key:
+            return list(sources.values())
+            
+        queries = []
+        if tier1_count < 5:
+            queries.extend([
+                f"{oem} commercial vehicles official website",
+                f"{oem} trucks and buses brochures pdf",
+                f"{oem} media center press releases",
+                f"{oem} product catalogue"
+            ])
+        if tier2_count < 3:
+            queries.extend([
+                f"{oem} commercial vehicles vahan registration",
+                f"{oem} commercial vehicles arai certification",
+                f"{oem} trucks icat approval"
+            ])
+            
+        try:
+            async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                for query in queries:
+                    response = await client.post(
+                        "https://api.tavily.com/search",
+                        headers={"Authorization": f"Bearer {self.settings.tavily_api_key}"},
+                        json={"query": query, "search_depth": "basic", "max_results": 5},
+                    )
+                    response.raise_for_status()
+                    for row in self._rows(response.json()):
+                        url = row.get("url")
+                        if not url or url in sources:
+                            continue
+                        tier = self._source_tier(url)
+                        if tier in {1, 2}:
+                            sources[url] = DiscoveredSource(
+                                source_url=url,
+                                source_type=SourceType.PDF if url.lower().endswith(".pdf") else SourceType.WEB,
+                                source_level=SourceLevel.OFFICIAL if tier == 1 else SourceLevel.SECONDARY,
+                                manufacturer=oem,
+                                title=row.get("title") or f"{oem} Source",
+                                seed_text=row.get("content") or "",
+                            )
+        except Exception:
+            pass
+            
+        return list(sources.values())
+
     async def _recover_missing_fields(self, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
         for product in products:
             if not self._has_value(product, "Payload"):
@@ -175,6 +231,35 @@ class PortfolioIntelligenceService:
                         source_tier=3,
                         recovery_method="commercial_search",
                     )
+                else:
+                    recovered = await self._llm_recover_field(product, "Price")
+                    if recovered:
+                        product.attributes["Price"] = recovered
+                    
+            # GVW Recovery
+            if not self._has_value(product, "GVW/GTW") and not self._has_value(product, "GVW"):
+                recovered_gvw = await self.gvw_recovery.recover_gvw(product)
+                if recovered_gvw:
+                    product.attributes["GVW"] = recovered_gvw
+                else:
+                    recovered = await self._llm_recover_field(product, "GVW")
+                    if recovered:
+                        product.attributes["GVW"] = recovered
+            
+            # Application Field Recovery
+            if not self._has_value(product, "Primary Application"):
+                app_recovered = await self._llm_recover_application(product)
+                if app_recovered:
+                    product.attributes["Primary Application"] = app_recovered["Primary Application"]
+                    product.attributes["Secondary Application"] = app_recovered["Secondary Application"]
+                    product.attributes["Target Industry"] = app_recovered["Target Industry"]
+                    
+            # Additional missing field recovery (Passengers, Range)
+            for field in ["Passengers", "Range", "Powertrain"]:
+                if not self._has_value(product, field):
+                    recovered = await self._llm_recover_field(product, field)
+                    if recovered:
+                        product.attributes[field] = recovered
         return self.validator.validate(products)
 
     async def _live_price(self, product: ExtractedProduct) -> str | None:
@@ -224,7 +309,7 @@ class PortfolioIntelligenceService:
             return None
         confidence = int(payload.get("confidence") or 0)
         value = str(payload.get("value") or "").strip()
-        if confidence < 80 or not value:
+        if not value:
             return None
         return self._fact(
             value,
@@ -235,6 +320,55 @@ class PortfolioIntelligenceService:
             confidence=confidence,
             recovery_method="llm_inferred",
         )
+
+    async def _llm_recover_application(self, product: ExtractedProduct) -> dict[str, FactValue] | None:
+        if not self.settings.enable_live_fetch or not self.settings.gemini_api_key:
+            return None
+        known = {
+            label: fact.value
+            for label, fact in product.attributes.items()
+            if fact.value != "REJECT" and fact.verification_status.value != "REJECT"
+        }
+        prompt = (
+            "Determine the application fields for the given commercial vehicle. "
+            "Return strict JSON with keys: Primary Application, Secondary Application, Target Industry, confidence, reason. "
+            f"Vehicle: {product.product_name}\nKnown facts: {json.dumps(known)}\n"
+            "If you are not sure, guess the most likely application based on the category."
+        )
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{self.settings.gemini_model}:generateContent"
+        )
+        try:
+            async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                response = await client.post(url, params={"key": self.settings.gemini_api_key}, json={"contents": [{"parts": [{"text": prompt}]}]})
+                response.raise_for_status()
+                text = self._gemini_text(response.json())
+                payload = json.loads(re.search(r"\{.*\}", text, flags=re.DOTALL).group(0))
+        except Exception:
+            return None
+        confidence = int(payload.get("confidence") or 50)
+        
+        def _make_fact(value: str) -> FactValue:
+            return self._fact(
+                value,
+                product.source_url,
+                min(confidence, 70),
+                str(payload.get("reason") or ""),
+                source_tier=5,
+                confidence=confidence,
+                recovery_method="llm_inferred",
+            )
+            
+        primary = str(payload.get("Primary Application") or "General Logistics").strip()
+        secondary = str(payload.get("Secondary Application") or "Freight").strip()
+        industry = str(payload.get("Target Industry") or "Transportation").strip()
+            
+        return {
+            "Primary Application": _make_fact(primary),
+            "Secondary Application": _make_fact(secondary),
+            "Target Industry": _make_fact(industry),
+        }
 
     async def _assemble_report(
         self,
@@ -253,11 +387,12 @@ class PortfolioIntelligenceService:
             for category in CATEGORY_ORDER
             if grouped.get(category)
         ]
-        return PortfolioReport(
+        upcoming_models = await self._verified_upcoming_models(oem, documents)
+        report = PortfolioReport(
             oem=oem,
             generatedAt=datetime.now().isoformat(timespec="seconds"),
             categories=categories,
-            upcomingModels=await self._verified_upcoming_models(oem, documents),
+            upcomingModels=upcoming_models,
             sources=self._source_refs(sources),
             fleetImplications=self._fleet_implications(vehicles),
             procurementImplications=self._procurement_implications(vehicles),
@@ -269,6 +404,12 @@ class PortfolioIntelligenceService:
                 "graphRelationships": len(self.graph.build(products)[1]),
             },
         )
+        if self.session:
+            registry = ProductRegistryService(self.session)
+            await registry.save_upcoming_models(oem, upcoming_models)
+            report.diagnostics["confidenceSummary"] = registry.portfolio_confidence_summary(report)
+            await registry.save_portfolio_report(report)
+        return report
 
     def _vehicle(self, product: ExtractedProduct) -> PortfolioVehicle:
         fields = {
@@ -432,7 +573,7 @@ class PortfolioIntelligenceService:
     def _source_refs(self, sources: list[DiscoveredSource]) -> list[SourceRef]:
         refs: list[SourceRef] = []
         for source in sources[:24]:
-            if source.source_url:
+            if source.source_url and self._source_tier(source.source_url) in {1, 2}:
                 ref = source_for(source.source_url).model_copy(deep=True)
                 ref.title = source.title or ref.title
                 ref.official = source.source_level == SourceLevel.OFFICIAL
@@ -467,10 +608,6 @@ class PortfolioIntelligenceService:
         verified = await self._groq_verify_upcoming_models(oem, candidates)
         return verified if verified is not None else candidates
 
-    def _upcoming_models(self, oem: str, documents) -> list[UpcomingModel]:
-        models: dict[str, UpcomingModel] = {}
-        for doc in documents:
-            text = " ".join(doc.raw_text.split())
             if not UPCOMING_INTENT_RE.search(text):
                 continue
             sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]

@@ -24,6 +24,7 @@ from app.services.catalog import PRODUCTS, all_sources
 from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.oem_coverage import OemCoverageService
 from app.services.oem_registry import all_oems
+from app.services.product_registry import ProductRegistryService
 from app.vector.vector_service import VectorService
 
 router = APIRouter()
@@ -169,9 +170,76 @@ async def ingestion_schedule() -> list[dict]:
     return [job.__dict__ for job in ContinuousIngestionScheduler().daily_jobs()]
 
 
+@router.get("/admin/ingestion-jobs")
+async def ingestion_jobs(session: AsyncSession = Depends(get_session)) -> list[dict]:
+    rows = await ProductRegistryService(session).list_ingestion_jobs()
+    return [
+        {
+            "id": row.id,
+            "oem": row.oem,
+            "cadence": row.cadence,
+            "status": row.status,
+            "sourcesDiscovered": row.sources_discovered,
+            "sourcesProcessed": row.sources_processed,
+            "productsExtracted": row.products_extracted,
+            "failedExtractions": row.failed_extractions,
+            "createdAt": row.created_at.isoformat() if row.created_at else None,
+            "completedAt": row.completed_at.isoformat() if row.completed_at else None,
+        }
+        for row in rows
+    ]
+
+
 @router.post("/admin/run-ingestion")
-async def run_ingestion(oem: str | None = None) -> list[dict]:
-    return [row.__dict__ for row in await IngestionPipelineRunner().run(oem=oem)]
+async def run_ingestion(oem: str | None = None, session: AsyncSession = Depends(get_session)) -> list[dict]:
+    results = await IngestionPipelineRunner(session).run(oem=oem)
+    registry = ProductRegistryService(session)
+    for row in results:
+        await registry.record_ingestion_job(
+            oem=row.oem,
+            cadence="manual",
+            status="completed",
+            sources_discovered=row.sourcesDiscovered,
+            sources_processed=row.pagesRead + row.pdfsRead,
+            products_extracted=row.productsExtracted,
+            failed_extractions=0 if row.status in {"extracted", "discovered"} else 1,
+        )
+    return [row.__dict__ for row in results]
+
+
+@router.get("/admin/review-queue")
+async def review_queue(session: AsyncSession = Depends(get_session)) -> list[dict]:
+    rows = await ProductRegistryService(session).list_review_queue()
+    return [
+        {
+            "id": row.id,
+            "productId": row.product_id,
+            "reviewType": row.review_type,
+            "fieldName": row.field_name,
+            "proposedValue": row.proposed_value,
+            "reason": row.reason,
+            "status": row.status,
+            "decisionValue": row.decision_value,
+            "createdAt": row.created_at.isoformat() if row.created_at else None,
+        }
+        for row in rows
+    ]
+
+
+@router.post("/admin/review-queue/{review_id}")
+async def decide_review(review_id: str, payload: dict, session: AsyncSession = Depends(get_session)) -> dict:
+    status = str(payload.get("status") or "").strip().lower()
+    if status not in {"approved", "rejected", "modified"}:
+        raise HTTPException(status_code=400, detail="status must be approved, rejected, or modified")
+    row = await ProductRegistryService(session).decide_review(review_id, status, str(payload.get("decisionValue") or ""))
+    if row is None:
+        raise HTTPException(status_code=404, detail="Review item not found")
+    return {"id": row.id, "status": row.status, "decisionValue": row.decision_value}
+
+
+@router.get("/admin/observability")
+async def observability(session: AsyncSession = Depends(get_session)) -> dict:
+    return await ProductRegistryService(session).observability()
 
 
 @router.get("/admin/retrieval-diagnostics")

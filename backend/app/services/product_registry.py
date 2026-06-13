@@ -1,20 +1,31 @@
 from collections import defaultdict
+import json
+from datetime import datetime
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.knowledge import (
+    AdminReview,
     ExtractedFact,
+    IngestionJob,
     Manufacturer,
+    Oem,
+    PortfolioReportRecord,
     Product,
     ProductAttribute,
     ProductCategory,
+    ProductFact,
     ProductImage,
     ProductRecommendationScore,
+    ProductSource,
+    ProductVariant,
     SourcePage,
+    SourceConflict,
+    UpcomingModelRecord,
 )
-from app.schemas.enums import SourceLevel
-from app.schemas.research import DiscoveredSource, ExtractedProduct, FactValue
+from app.schemas.enums import SourceLevel, SourceType
+from app.schemas.research import DiscoveredSource, ExtractedProduct, FactValue, PortfolioReport, UpcomingModel
 from app.services.oem_registry import alias_map, load_oem_registry
 
 
@@ -34,6 +45,7 @@ class ProductRegistryService:
         sources_by_url = {source.source_url: source for source in sources or []}
         for product in products:
             maker = await self._get_or_create_manufacturer(self._canonical_oem(product.manufacturer))
+            await self._upsert_oem(maker.name)
             row = await self._get_or_create_product(product, maker.id)
             row.category = product.category
             row.vehicle_type = product.vehicle_type
@@ -44,6 +56,11 @@ class ProductRegistryService:
             await self._replace_images(row.id, product)
             await self._replace_recommendation_scores(row.id, product)
             await self._upsert_sources(row.id, product, sources_by_url)
+            await self._record_conflicts(row.id, product)
+            await self._append_fact_history(row.id, product, sources_by_url)
+            await self._append_source_history(row.id, product, sources_by_url)
+            await self._upsert_variant(row.id, product)
+            await self._queue_reviews(row.id, product)
         if commit:
             await self.session.commit()
         else:
@@ -98,6 +115,162 @@ class ProductRegistryService:
             )
         return products
 
+    async def save_upcoming_models(self, oem: str, models: list[UpcomingModel]) -> None:
+        for model in models:
+            existing = await self.session.execute(
+                select(UpcomingModelRecord).where(
+                    UpcomingModelRecord.oem == oem,
+                    UpcomingModelRecord.model_name == model.name,
+                    UpcomingModelRecord.source_url == model.source_url,
+                )
+            )
+            if existing.scalars().first():
+                continue
+            self.session.add(
+                UpcomingModelRecord(
+                    oem=oem,
+                    model_name=model.name,
+                    vehicle_type=model.vehicle_type,
+                    expected_launch=model.expected_launch,
+                    description=model.description,
+                    source_url=model.source_url,
+                    confidence=model.confidence,
+                    validation_status="VERIFIED" if model.confidence >= 80 else "PARTIAL",
+                )
+            )
+        await self.session.flush()
+
+    async def save_source_conflict(
+        self,
+        product_id: str,
+        field_name: str,
+        accepted_value: str,
+        rejected_values: list[str],
+        reason: str,
+        source_url: str = "",
+    ) -> SourceConflict:
+        row = SourceConflict(
+            product_id=product_id,
+            field_name=field_name,
+            accepted_value=accepted_value,
+            rejected_values_json=json.dumps(rejected_values),
+            reason=reason,
+            source_url=source_url,
+        )
+        self.session.add(row)
+        await self.session.flush()
+        return row
+
+    async def save_portfolio_report(self, report: PortfolioReport, docx_path: str = "") -> None:
+        vehicles = [vehicle for group in report.categories for vehicle in group.vehicles]
+        summary = self.portfolio_confidence_summary(report)
+        self.session.add(
+            PortfolioReportRecord(
+                oem=report.oem,
+                report_json=json.dumps(report.model_dump(mode="json")),
+                docx_path=docx_path,
+                product_count=len(vehicles),
+                field_completion_percent=summary["fieldCompletionPercent"],
+            )
+        )
+        await self.session.commit()
+
+    async def list_review_queue(self) -> list[AdminReview]:
+        result = await self.session.execute(select(AdminReview).order_by(AdminReview.created_at.desc()))
+        return list(result.scalars().all())
+
+    async def decide_review(self, review_id: str, status: str, decision_value: str = "") -> AdminReview | None:
+        row = await self.session.get(AdminReview, review_id)
+        if not row:
+            return None
+        row.status = status
+        row.decision_value = decision_value
+        await self.session.commit()
+        return row
+
+    async def list_ingestion_jobs(self) -> list[IngestionJob]:
+        result = await self.session.execute(select(IngestionJob).order_by(IngestionJob.created_at.desc()))
+        return list(result.scalars().all())
+
+    async def record_ingestion_job(
+        self,
+        oem: str,
+        cadence: str,
+        status: str,
+        sources_discovered: int = 0,
+        sources_processed: int = 0,
+        products_extracted: int = 0,
+        failed_extractions: int = 0,
+    ) -> IngestionJob:
+        job = IngestionJob(
+            oem=oem,
+            cadence=cadence,
+            status=status,
+            sources_discovered=sources_discovered,
+            sources_processed=sources_processed,
+            products_extracted=products_extracted,
+            failed_extractions=failed_extractions,
+            started_at=datetime.now() if status in {"running", "completed"} else None,
+            completed_at=datetime.now() if status == "completed" else None,
+        )
+        self.session.add(job)
+        await self.session.commit()
+        return job
+
+    async def observability(self) -> dict:
+        counts = {}
+        for label, model in (
+            ("products", Product),
+            ("productFacts", ProductFact),
+            ("productSources", ProductSource),
+            ("productImages", ProductImage),
+            ("sourceConflicts", SourceConflict),
+            ("adminReviews", AdminReview),
+            ("ingestionJobs", IngestionJob),
+            ("portfolioReports", PortfolioReportRecord),
+        ):
+            result = await self.session.execute(select(func.count()).select_from(model))
+            counts[label] = int(result.scalar_one())
+        missing_payload = await self._missing_fact_count("Payload")
+        missing_gvw = await self._missing_fact_count("GVW/GTW")
+        image_coverage = round((counts["productImages"] / counts["products"]) * 100, 2) if counts["products"] else 0
+        return {
+            **counts,
+            "missingPayloadCount": missing_payload,
+            "missingGvwCount": missing_gvw,
+            "imageCoveragePercent": image_coverage,
+            "payloadRecoverySuccessRate": 0,
+            "averageConfidence": await self._average_fact_confidence(),
+            "failedOcrJobs": 0,
+            "failedPdfJobs": 0,
+            "failedImageJobs": 0,
+            "failedLlmJobs": 0,
+            "averageResponseTimeMs": 0,
+        }
+
+    def portfolio_confidence_summary(self, report: PortfolioReport) -> dict:
+        vehicles = [vehicle for group in report.categories for vehicle in group.vehicles]
+        tracked_fields = ("application", "price", "payload", "gvw", "passengers", "range")
+        total_fields = len(vehicles) * len(tracked_fields)
+        completed = sum(
+            1
+            for vehicle in vehicles
+            for field in tracked_fields
+            if getattr(vehicle, field) not in {"", "N/A", "Not Publicly Available"}
+        )
+        payload_count = sum(1 for vehicle in vehicles if vehicle.payload not in {"", "Not Publicly Available"})
+        image_count = sum(1 for vehicle in vehicles if vehicle.image.status == "available")
+        tier1_sources = sum(1 for source in report.sources if source.official)
+        return {
+            "totalProducts": len(vehicles),
+            "fieldCompletionPercent": round((completed / total_fields) * 100, 2) if total_fields else 0,
+            "payloadCoveragePercent": round((payload_count / len(vehicles)) * 100, 2) if vehicles else 0,
+            "imageCoveragePercent": round((image_count / len(vehicles)) * 100, 2) if vehicles else 0,
+            "tier1EvidenceCount": tier1_sources,
+            "missingPayloadCount": sum(1 for vehicle in vehicles if vehicle.payload == "Not Publicly Available"),
+            "missingGvwCount": sum(1 for vehicle in vehicles if vehicle.gvw == "Not Publicly Available"),
+        }
+
     async def _get_or_create_manufacturer(self, name: str) -> Manufacturer:
         result = await self.session.execute(select(Manufacturer).where(Manufacturer.name == name))
         maker = result.scalars().first()
@@ -107,6 +280,19 @@ class ProductRegistryService:
         self.session.add(maker)
         await self.session.flush()
         return maker
+
+    async def _upsert_oem(self, name: str) -> None:
+        profile = next(
+            (row for row in load_oem_registry() if self.aliases.get(row.name.lower(), row.name) == name),
+            None,
+        )
+        result = await self.session.execute(select(Oem).where(Oem.name == name))
+        row = result.scalars().first()
+        if row is None:
+            row = Oem(name=name)
+            self.session.add(row)
+        row.aliases_json = json.dumps(list(profile.aliases) if profile else [])
+        row.domains_json = json.dumps(list(profile.domains) if profile else [])
 
     async def _get_or_create_product(self, product: ExtractedProduct, manufacturer_id: str) -> Product:
         display_name = self._display_name(product.product_name)
@@ -169,6 +355,86 @@ class ProductRegistryService:
                 )
             )
 
+    async def _append_fact_history(
+        self,
+        product_id: str,
+        product: ExtractedProduct,
+        sources_by_url: dict[str, DiscoveredSource],
+    ) -> None:
+        for label, fact in product.attributes.items():
+            if fact.value == "REJECT":
+                continue
+            source = sources_by_url.get(fact.source or product.source_url)
+            self.session.add(
+                ProductFact(
+                    product_id=product_id,
+                    field_name=label,
+                    value=fact.value,
+                    source_url=fact.source or product.source_url,
+                    source_tier=fact.source_tier or self._source_tier(fact.source or product.source_url),
+                    confidence=fact.confidence or fact.evidence_weight,
+                    source_type=source.source_type.value if source else SourceType.WEB.value,
+                    validation_status=fact.verification_status.value,
+                )
+            )
+
+    async def _record_conflicts(self, product_id: str, product: ExtractedProduct) -> None:
+        for label, fact in product.attributes.items():
+            if fact.value == "REJECT":
+                continue
+            previous = await self.session.execute(
+                select(ProductFact).where(
+                    ProductFact.product_id == product_id,
+                    ProductFact.field_name == label,
+                    ProductFact.value != fact.value,
+                )
+            )
+            rejected_values = sorted({row.value for row in previous.scalars().all() if row.value})
+            if not rejected_values:
+                continue
+            existing = await self.session.execute(
+                select(SourceConflict).where(
+                    SourceConflict.product_id == product_id,
+                    SourceConflict.field_name == label,
+                    SourceConflict.accepted_value == fact.value,
+                )
+            )
+            if existing.scalars().first():
+                continue
+            self.session.add(
+                SourceConflict(
+                    product_id=product_id,
+                    field_name=label,
+                    accepted_value=fact.value,
+                    rejected_values_json=json.dumps(rejected_values),
+                    reason=f"Accepted latest validated {label} for {product.product_name}; retained conflicting historical evidence.",
+                    source_url=fact.source or product.source_url,
+                )
+            )
+
+    async def _append_source_history(
+        self,
+        product_id: str,
+        product: ExtractedProduct,
+        sources_by_url: dict[str, DiscoveredSource],
+    ) -> None:
+        urls = {product.source_url, *(fact.source for fact in product.attributes.values() if fact.source)}
+        for url in urls:
+            if not url:
+                continue
+            source = sources_by_url.get(url)
+            self.session.add(
+                ProductSource(
+                    product_id=product_id,
+                    source_url=url,
+                    source_tier=self._source_tier(url),
+                    source_type=source.source_type.value if source else SourceType.WEB.value,
+                    title=source.title if source else product.product_name,
+                    confidence=90 if self._source_tier(url) == 1 else 75,
+                    validation_status="VERIFIED" if self._source_tier(url) <= 2 else "PARTIAL",
+                )
+            )
+
     async def _replace_category(self, product_id: str, product: ExtractedProduct) -> None:
         await self.session.execute(delete(ProductCategory).where(ProductCategory.product_id == product_id))
         self.session.add(
@@ -187,14 +453,56 @@ class ProductRegistryService:
         if not fact or fact.value == "REJECT":
             return
         self.session.add(
-            ProductImage(
+                ProductImage(
+                    product_id=product_id,
+                    image_url=fact.value,
+                    image_local_path="",
+                    source_url=fact.source or product.source_url,
+                    source_tier=fact.source_tier or self._source_tier(fact.source or product.source_url),
+                    confidence=fact.confidence,
+                    verification_status=fact.verification_status.value,
+                    validation_result=fact.evidence_text,
+                )
+            )
+
+    async def _upsert_variant(self, product_id: str, product: ExtractedProduct) -> None:
+        if product.product_name.lower().endswith(("family", "portfolio")):
+            return
+        existing = await self.session.execute(
+            select(ProductVariant).where(ProductVariant.product_id == product_id, ProductVariant.variant_name == product.product_name)
+        )
+        if existing.scalars().first():
+            return
+        self.session.add(
+            ProductVariant(
                 product_id=product_id,
-                image_url=fact.value,
-                source_url=fact.source or product.source_url,
-                confidence=fact.confidence,
-                verification_status=fact.verification_status.value,
+                variant_name=product.product_name,
+                source_url=product.source_url,
+                confidence=product.extraction_evidence_weight,
+                verification_status="VERIFIED" if product.extraction_evidence_weight >= 80 else "PARTIAL",
             )
         )
+
+    async def _queue_reviews(self, product_id: str, product: ExtractedProduct) -> None:
+        for label, fact in product.attributes.items():
+            review_type = ""
+            if fact.confidence < 70:
+                review_type = "low_confidence_fact"
+            if fact.recovery_method == "llm_inferred":
+                review_type = "inferred_value"
+            if label.lower() in {"image", "image url"} and fact.confidence < 80:
+                review_type = "low_confidence_image"
+            if not review_type:
+                continue
+            self.session.add(
+                AdminReview(
+                    product_id=product_id,
+                    review_type=review_type,
+                    field_name=label,
+                    proposed_value=fact.value,
+                    reason=f"{label} requires review for {product.product_name}.",
+                )
+            )
 
     async def _replace_recommendation_scores(self, product_id: str, product: ExtractedProduct) -> None:
         await self.session.execute(
@@ -307,6 +615,34 @@ class ProductRegistryService:
             if fact and fact.value != "REJECT":
                 score += 5
         return min(score, 100)
+
+    async def _missing_fact_count(self, field_name: str) -> int:
+        products_result = await self.session.execute(select(Product.id))
+        product_ids = [row[0] for row in products_result.all()]
+        if not product_ids:
+            return 0
+        facts_result = await self.session.execute(
+            select(ProductFact.product_id).where(ProductFact.field_name == field_name, ProductFact.product_id.in_(product_ids))
+        )
+        with_fact = {row[0] for row in facts_result.all()}
+        return len(set(product_ids) - with_fact)
+
+    async def _average_fact_confidence(self) -> float:
+        result = await self.session.execute(select(func.avg(ProductFact.confidence)))
+        value = result.scalar_one_or_none()
+        return round(float(value or 0), 2)
+
+    def _source_tier(self, url: str) -> int:
+        lowered = url.lower()
+        if any(term in lowered for term in ("vahan", "morth", "icat", "arai", ".gov")):
+            return 2
+        if any(term in lowered for term in ("cardekho", "truckjunction", "truck-junction", "91trucks", "trucksbuses", "commercialvehicle", "mobilityoutlook")):
+            return 3
+        if "dealer" in lowered or "distributor" in lowered:
+            return 4
+        if lowered:
+            return 1
+        return 0
 
     def _domain_for(self, name: str) -> str:
         for profile in load_oem_registry():

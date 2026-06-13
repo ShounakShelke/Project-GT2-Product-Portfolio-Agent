@@ -2,6 +2,22 @@
 
 This changelog is updated for each implementation prompt so project status stays traceable.
 
+## 2026-06-13 - Phase 3 Persistent Intelligence Layer Progress
+
+- Added additive Phase-3 SQLite ORM models for OEM records, product variants, product fact history, product source history, product images, upcoming models, source conflicts, admin reviews, ingestion jobs, and portfolio report snapshots.
+- Extended `ProductRegistryService` beyond thin product rows so validated products can persist facts, source provenance, categories, image metadata, review triggers, recommendation baseline scores, upcoming model records, ingestion job records, observability metrics, and portfolio report snapshots.
+- Kept chatbot and Portfolio Generator on the shared registry path: research upserts validated products and portfolio preview/DOCX read from the registry with a shared bootstrap only when the registry is empty.
+- Added source-tier filtering for portfolio source display so portfolio outputs show Tier 1/Tier 2 sources while Tier 3/4/5 evidence remains internal enrichment.
+- Added a confidence summary contract for portfolio reports: total products, field completion, payload coverage, image coverage, Tier 1 evidence count, missing payload count, and missing GVW count.
+- Added navigation/menu pollution guards so values such as About Us, Contact Us, Media Center, News, Investor Relations, Careers, CSR, Press Release, and View More menus are rejected before storage.
+- Added conflict-resolution scaffolding and source-conflict persistence for accepted/rejected fact values.
+- Added admin endpoints for ingestion jobs, review queue decisions, and observability metrics.
+- Added source-adapter framework stubs for OEM, government, commercial vehicle, and dealer/distributor sources.
+- Added `UpcomingModelAgent` to keep future-product extraction separate from generic news scraping.
+- Adjusted chatbot recommendation scoring so SCV/LCV/last-mile products are penalized for long-haul fleet operations.
+- Updated all Markdown documentation plus `agent.md` and project progress report deliverables for the Phase-3 implementation status.
+- Fast verification target: compile and selected focused tests only; full backend/frontend verification remains recommended after long-running API tests are optimized.
+
 ## 2026-06-11 - Enterprise Portfolio Intelligence Documentation Status
 
 - Added `POST /portfolio/preview` for grouped portfolio catalogue preview data while keeping `/portfolio/docx` as the downloadable Word report endpoint.

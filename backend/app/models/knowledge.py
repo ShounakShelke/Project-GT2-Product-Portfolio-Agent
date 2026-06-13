@@ -30,6 +30,29 @@ class Product(Base):
     manufacturer: Mapped[Manufacturer] = relationship(back_populates="products")
 
 
+class Oem(Base):
+    __tablename__ = "oems"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    name: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    aliases_json: Mapped[str] = mapped_column(Text, default="[]")
+    domains_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class ProductVariant(Base):
+    __tablename__ = "product_variants"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
+    variant_name: Mapped[str] = mapped_column(String(255), index=True)
+    source_url: Mapped[str] = mapped_column(Text, default="")
+    confidence: Mapped[int] = mapped_column(Integer, default=80)
+    verification_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class SourcePage(Base):
     __tablename__ = "source_pages"
 
@@ -43,6 +66,20 @@ class SourcePage(Base):
     accessed_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
+class ProductSource(Base):
+    __tablename__ = "product_sources"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str | None] = mapped_column(ForeignKey("products.id"), nullable=True)
+    source_url: Mapped[str] = mapped_column(Text)
+    source_tier: Mapped[int] = mapped_column(Integer, default=0)
+    source_type: Mapped[str] = mapped_column(String(64), default="Web")
+    title: Mapped[str] = mapped_column(String(500), default="")
+    confidence: Mapped[int] = mapped_column(Integer, default=80)
+    validation_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
+    extraction_timestamp: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class ProductAttribute(Base):
     __tablename__ = "product_attributes"
 
@@ -54,15 +91,33 @@ class ProductAttribute(Base):
     source_url: Mapped[str] = mapped_column(Text)
 
 
+class ProductFact(Base):
+    __tablename__ = "product_facts"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str | None] = mapped_column(ForeignKey("products.id"), nullable=True)
+    field_name: Mapped[str] = mapped_column(String(255), index=True)
+    value: Mapped[str] = mapped_column(Text)
+    source_url: Mapped[str] = mapped_column(Text)
+    source_tier: Mapped[int] = mapped_column(Integer, default=0)
+    confidence: Mapped[int] = mapped_column(Integer, default=80)
+    source_type: Mapped[str] = mapped_column(String(64), default="Web")
+    validation_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
+    extraction_timestamp: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class ProductImage(Base):
     __tablename__ = "product_images"
 
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
     image_url: Mapped[str] = mapped_column(Text)
+    image_local_path: Mapped[str] = mapped_column(Text, default="")
     source_url: Mapped[str] = mapped_column(Text, default="")
+    source_tier: Mapped[int] = mapped_column(Integer, default=0)
     confidence: Mapped[int] = mapped_column(Integer, default=0)
     verification_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
+    validation_result: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
@@ -78,17 +133,20 @@ class ProductCategory(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
-class ProductConflict(Base):
-    __tablename__ = "product_conflicts"
+class SourceConflict(Base):
+    __tablename__ = "source_conflicts"
 
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
     field_name: Mapped[str] = mapped_column(String(255))
     accepted_value: Mapped[str] = mapped_column(Text)
-    rejected_value: Mapped[str] = mapped_column(Text)
+    rejected_values_json: Mapped[str] = mapped_column(Text, default="[]")
     reason: Mapped[str] = mapped_column(Text, default="")
     source_url: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    resolution_timestamp: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+ProductConflict = SourceConflict
 
 
 class ProductRecommendationScore(Base):
@@ -99,6 +157,64 @@ class ProductRecommendationScore(Base):
     use_case: Mapped[str] = mapped_column(String(255))
     score: Mapped[int] = mapped_column(Integer, default=0)
     reason: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class UpcomingModelRecord(Base):
+    __tablename__ = "upcoming_models"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    oem: Mapped[str] = mapped_column(String(255), index=True)
+    model_name: Mapped[str] = mapped_column(String(255), index=True)
+    vehicle_type: Mapped[str] = mapped_column(String(255), default="")
+    expected_launch: Mapped[str] = mapped_column(String(255), default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    source_url: Mapped[str] = mapped_column(Text, default="")
+    confidence: Mapped[int] = mapped_column(Integer, default=0)
+    validation_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class AdminReview(Base):
+    __tablename__ = "admin_reviews"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str | None] = mapped_column(ForeignKey("products.id"), nullable=True)
+    review_type: Mapped[str] = mapped_column(String(64), index=True)
+    field_name: Mapped[str] = mapped_column(String(255), default="")
+    proposed_value: Mapped[str] = mapped_column(Text, default="")
+    reason: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(64), default="pending", index=True)
+    decision_value: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class IngestionJob(Base):
+    __tablename__ = "ingestion_jobs"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    oem: Mapped[str] = mapped_column(String(255), index=True)
+    cadence: Mapped[str] = mapped_column(String(64), default="manual")
+    status: Mapped[str] = mapped_column(String(64), default="scheduled", index=True)
+    sources_discovered: Mapped[int] = mapped_column(Integer, default=0)
+    sources_processed: Mapped[int] = mapped_column(Integer, default=0)
+    products_extracted: Mapped[int] = mapped_column(Integer, default=0)
+    failed_extractions: Mapped[int] = mapped_column(Integer, default=0)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class PortfolioReportRecord(Base):
+    __tablename__ = "portfolio_reports"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    oem: Mapped[str] = mapped_column(String(255), index=True)
+    report_json: Mapped[str] = mapped_column(Text)
+    docx_path: Mapped[str] = mapped_column(Text, default="")
+    product_count: Mapped[int] = mapped_column(Integer, default=0)
+    field_completion_percent: Mapped[float] = mapped_column(Float, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 

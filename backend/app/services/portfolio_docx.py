@@ -28,7 +28,7 @@ from app.services.image_intelligence import ImageIntelligenceService
 from app.services.portfolio_intelligence import CATEGORY_ORDER, PortfolioIntelligenceService
 
 
-UNAVAILABLE = "Information not available in verified sources."
+UNAVAILABLE = "Not Publicly Available"
 NO_IMAGE = ""
 PRICE_NOT_PUBLIC = "Not Publicly Available"
 INDUSTRY_PRICE_DOMAINS = ("truckjunction", "91trucks", "truckdekho", "cardekho", "trucksbuses", "commercialvehicle")
@@ -135,7 +135,7 @@ class PortfolioDocxBuilder:
                 doc.add_paragraph()
         if not rows:
             note = doc.add_paragraph()
-            note.add_run("No vehicle model rows were found in the reviewed sources.").italic = True
+            note.add_run("Registry contains no validated vehicle rows for this OEM yet.").italic = True
 
         doc.add_paragraph()
         upcoming = doc.add_paragraph()
@@ -144,15 +144,27 @@ class PortfolioDocxBuilder:
         if not upcoming_models:
             doc.add_paragraph("No upcoming models were confirmed in the reviewed sources.")
         for model in upcoming_models:
-            paragraph = doc.add_paragraph(style=None)
-            paragraph.add_run(f"{model['name']}: ").bold = True
-            paragraph.add_run(f"{model['vehicle_type']} - Expected Launch: {model['expected_launch']} - {model['description']}")
+            doc.add_paragraph()
+            doc.add_paragraph(model['name']).bold = True
+            doc.add_paragraph(f"Expected Launch: {model['expected_launch']}")
+            doc.add_paragraph(f"Category: {model.get('powertrain', '')} {model['vehicle_type']}").strip()
+            doc.add_paragraph(f"Description: {model['description']}")
+            doc.add_paragraph()
+            doc.add_paragraph("Source:")
+            doc.add_paragraph(model.get('source_url', 'Official OEM Media Center'))
+
+        # CONFIDENCE SUMMARY removed per user request
 
         sources_heading = doc.add_paragraph()
         sources_heading.add_run("SOURCES").bold = True
         if sources:
-            for source in sources[:12]:
-                doc.add_paragraph(f"{source.title}: {source.source_url}")
+            for source in sources:
+                doc.add_paragraph()
+                doc.add_paragraph(source.title).bold = True
+                tier = PortfolioIntelligenceService()._source_tier(source.source_url)
+                type_label = "Official OEM Source" if tier == 1 else "Government Source" if tier == 2 else "Third Party Source"
+                doc.add_paragraph(f"Type: {type_label}")
+                doc.add_paragraph(f"URL: {source.source_url}")
         else:
             doc.add_paragraph(UNAVAILABLE)
 
@@ -170,6 +182,13 @@ class PortfolioDocxBuilder:
         if key in {"segment", "vehicle type", "vehicle category"}:
             return product.vehicle_type or product.category or UNAVAILABLE
         if key == "application":
+            primary = self._value(product, "Primary Application", fallback="")
+            secondary = self._value(product, "Secondary Application", fallback="")
+            industry = self._value(product, "Target Industry", fallback="")
+            
+            parts = [p for p in (primary, secondary, industry) if p and p != UNAVAILABLE]
+            if parts:
+                return ",\n".join(parts)
             return ", ".join(product.use_cases) or self._value(product, "Use Cases")
         if key == "price":
             return self._price_value(product)

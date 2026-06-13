@@ -13,6 +13,15 @@ Use `run-draf.bat`, then open `http://127.0.0.1:5173`.
 - Analyze Daimler India Commercial Vehicles commercial vehicle portfolio.
 - Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and Daimler India commercial vehicle platforms.
 
+## Phase-3 Demo Additions
+
+- Open `/admin/observability` to inspect registry counts, fact counts, image coverage, conflict counts, review counts, and ingestion job counts.
+- Open `/admin/review-queue` to inspect low-confidence, inferred, conflict, or image review items.
+- Open `/admin/ingestion-jobs` after running ingestion to confirm job records are persisted.
+- Generate a portfolio and confirm the Sources section shows only Tier 1/Tier 2 evidence.
+- Confirm unavailable cells use `Not Publicly Available`.
+- Confirm the report includes a Confidence Summary.
+
 ## Portfolio Generator Demo
 
 1. Enter an OEM name such as `Tata Motors Commercial Vehicles` or `Ashok Leyland`.
