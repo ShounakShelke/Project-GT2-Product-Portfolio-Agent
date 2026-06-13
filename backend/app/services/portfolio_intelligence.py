@@ -95,8 +95,10 @@ class PortfolioIntelligenceService:
                     sources = self._sources_from_products(oem, products) or sources
             products = await self._recover_missing_fields(products)
             if products:
+                print(f"DEBUG: After recovery, Product 0 attributes: {list(products[0].attributes.keys())} -> App: {products[0].attributes.get('Primary Application')}")
                 await registry.upsert_products(products, sources)
                 products = self._vehicle_rows(await registry.list_products_for_oem(oem))
+                print(f"DEBUG: After fetch, Product 0 attributes: {list(products[0].attributes.keys())} -> App: {products[0].attributes.get('Primary Application')}")
             report = await self._assemble_report(oem, products, sources, documents)
             return report, products, sources
 
@@ -305,7 +307,10 @@ class PortfolioIntelligenceService:
                 response.raise_for_status()
                 text = self._gemini_text(response.json())
                 payload = json.loads(re.search(r"\{.*\}", text, flags=re.DOTALL).group(0))
-        except Exception:
+        except Exception as exc:
+            import traceback
+            print(f"DEBUG: LLM Field Recovery failed: {exc}")
+            traceback.print_exc()
             return None
         confidence = int(payload.get("confidence") or 0)
         value = str(payload.get("value") or "").strip()
@@ -345,7 +350,10 @@ class PortfolioIntelligenceService:
                 response.raise_for_status()
                 text = self._gemini_text(response.json())
                 payload = json.loads(re.search(r"\{.*\}", text, flags=re.DOTALL).group(0))
-        except Exception:
+        except Exception as exc:
+            import traceback
+            print(f"DEBUG: LLM Application Recovery failed: {exc}")
+            traceback.print_exc()
             return None
         confidence = int(payload.get("confidence") or 50)
         
