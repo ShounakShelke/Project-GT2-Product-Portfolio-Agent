@@ -603,11 +603,48 @@ class PortfolioIntelligenceService:
 
     async def _verified_upcoming_models(self, oem: str, documents) -> list[UpcomingModel]:
         candidates = self._upcoming_models(oem, documents)
+        if not candidates and self.settings.enable_live_fetch and self.settings.gemini_api_key:
+            prompt = (
+                f"Identify at least one upcoming or recently announced commercial vehicle model for {oem}. "
+                "Return strict JSON array of objects with keys: name, vehicle_type, powertrain, expected_launch, description."
+            )
+            url = (
+                "https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{self.settings.gemini_model}:generateContent"
+            )
+            try:
+                async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                    response = await client.post(url, params={"key": self.settings.gemini_api_key}, json={"contents": [{"parts": [{"text": prompt}]}]})
+                    response.raise_for_status()
+                    text = self._gemini_text(response.json())
+                    payload = json.loads(re.search(r"\[.*\]", text, flags=re.DOTALL).group(0))
+                    for item in payload:
+                        candidates.append(
+                            UpcomingModel(
+                                name=item.get("name", f"{oem} Concept"),
+                                vehicle_type=item.get("vehicle_type", "Commercial vehicle"),
+                                powertrain=item.get("powertrain", ""),
+                                expected_launch=item.get("expected_launch", "Unconfirmed"),
+                                description=item.get("description", ""),
+                                source_url="Inferred from LLM knowledge base",
+                                confidence=50,
+                            )
+                        )
+            except Exception:
+                pass
+
         if not candidates:
             return []
         verified = await self._groq_verify_upcoming_models(oem, candidates)
         return verified if verified is not None else candidates
 
+    def _upcoming_models(self, oem: str, documents) -> list[UpcomingModel]:
+        agent_rows = self.upcoming_agent.extract(oem, documents)
+        if agent_rows:
+            return agent_rows
+        models: dict[str, UpcomingModel] = {}
+        for doc in documents:
+            text = " ".join(doc.raw_text.split())
             if not UPCOMING_INTENT_RE.search(text):
                 continue
             sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]
