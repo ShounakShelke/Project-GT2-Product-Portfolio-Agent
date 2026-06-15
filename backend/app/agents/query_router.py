@@ -123,6 +123,31 @@ class QueryRouter:
         else:
             query_type = QueryType.RESEARCH_QUERY
 
+        intent_facets = self._intent_facets(q, query_type, manufacturers, products)
+        required_sections = self._required_sections(intent_facets, query_type)
+        required_fields = self._required_fields(intent_facets)
+        decision_mode = "procurement" if any(
+            facet in intent_facets for facet in ("procurement", "fleet_planning", "comparison")
+        ) else "advisory"
+        execution_stages = [
+            "query_classification",
+            "research_planning",
+            "source_discovery",
+            "document_reading",
+            "fact_extraction",
+            "field_recovery",
+            "validation",
+            "conflict_resolution",
+            "registry_persistence",
+            "knowledge_graph_update",
+            "retrieval_assembly",
+            "competitive_analysis",
+            "procurement_analysis",
+            "decision_synthesis",
+            "report_generation",
+            "final_answer_generation",
+        ]
+
         return QueryPlan(
             query=query,
             query_type=query_type,
@@ -130,6 +155,11 @@ class QueryRouter:
             requestedOems=requested_oems,
             products=list(dict.fromkeys(products)),
             filters=filters,
+            intent_facets=intent_facets,
+            required_sections=required_sections,
+            required_fields=required_fields,
+            execution_stages=execution_stages,
+            decision_mode=decision_mode,
         )
 
     def _is_out_of_scope(self, query: str, products: list[str], manufacturers: list[str]) -> bool:
@@ -173,3 +203,73 @@ class QueryRouter:
         if any(term in query for term in ("market", "segment", "industry")):
             filters.append("market_analysis")
         return filters
+
+    def _intent_facets(
+        self,
+        query: str,
+        query_type: QueryType,
+        manufacturers: list[str],
+        products: list[str],
+    ) -> list[str]:
+        facets: list[str] = []
+        if query_type == QueryType.PRODUCT_COMPARISON:
+            facets.append("comparison")
+        if products or query_type in {QueryType.PRODUCT_DETAIL, QueryType.SPECIFICATION_QUERY}:
+            facets.append("product")
+        if manufacturers or query_type == QueryType.MANUFACTURER_QUERY:
+            facets.append("oem")
+        if any(term in query for term in ("procurement", "recommend", "shortlist", "buy")):
+            facets.append("procurement")
+        if any(term in query for term in ("fleet", "route", "duty cycle", "deployment")):
+            facets.append("fleet_planning")
+        if any(term in query for term in ("market", "industry", "strategy", "positioning")):
+            facets.append("market_intelligence")
+        if any(term in query for term in ("portfolio", "all products", "product range")):
+            facets.append("portfolio")
+        return list(dict.fromkeys(facets))
+
+    def _required_sections(self, intent_facets: list[str], query_type: QueryType) -> list[str]:
+        sections = ["Answer", "Research Insights", "Sources"]
+        if "comparison" in intent_facets:
+            sections.extend(
+                [
+                    "Technical Analysis",
+                    "Commercial Analysis",
+                    "Operational Analysis",
+                    "Competitive Benchmark",
+                    "Procurement Recommendation",
+                    "Risk Analysis",
+                    "Final Decision",
+                ]
+            )
+        if "oem" in intent_facets and query_type == QueryType.MANUFACTURER_QUERY:
+            sections.extend(
+                [
+                    "Company Position",
+                    "Portfolio Overview",
+                    "Applications",
+                    "Product Families",
+                    "Market Strategy",
+                    "Upcoming Models",
+                    "Competitors",
+                ]
+            )
+        if "fleet_planning" in intent_facets or "procurement" in intent_facets:
+            sections.extend(
+                [
+                    "Recommended Vehicles",
+                    "Operational Fit",
+                    "Scalability",
+                    "TCO Considerations",
+                    "Risk Analysis",
+                ]
+            )
+        return list(dict.fromkeys(sections))
+
+    def _required_fields(self, intent_facets: list[str]) -> list[str]:
+        fields = ["Powertrain", "Payload", "GVW", "Price", "Primary Application"]
+        if "comparison" in intent_facets:
+            fields.extend(["Competitors", "Advantages", "Disadvantages"])
+        if "procurement" in intent_facets or "fleet_planning" in intent_facets:
+            fields.extend(["Service Network", "Scalability", "Risk"])
+        return list(dict.fromkeys(fields))

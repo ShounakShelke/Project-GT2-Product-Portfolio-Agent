@@ -23,9 +23,13 @@ class Product(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
     manufacturer_id: Mapped[str] = mapped_column(ForeignKey("manufacturers.id"))
     name: Mapped[str] = mapped_column(String(255), index=True)
+    canonical_name: Mapped[str] = mapped_column(String(255), default="", index=True)
     category: Mapped[str] = mapped_column(String(255))
     vehicle_type: Mapped[str] = mapped_column(String(255))
     powertrain: Mapped[str] = mapped_column(String(255), default="")
+    primary_application: Mapped[str] = mapped_column(String(255), default="")
+    secondary_application: Mapped[str] = mapped_column(String(255), default="")
+    target_industry: Mapped[str] = mapped_column(String(255), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     manufacturer: Mapped[Manufacturer] = relationship(back_populates="products")
 
@@ -47,6 +51,9 @@ class ProductVariant(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
     variant_name: Mapped[str] = mapped_column(String(255), index=True)
+    body_configuration: Mapped[str] = mapped_column(String(255), default="")
+    ex_showroom_price: Mapped[str] = mapped_column(String(255), default="")
+    market_price: Mapped[str] = mapped_column(String(255), default="")
     source_url: Mapped[str] = mapped_column(Text, default="")
     confidence: Mapped[int] = mapped_column(Integer, default=80)
     verification_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
@@ -74,10 +81,13 @@ class ProductSource(Base):
     source_url: Mapped[str] = mapped_column(Text)
     source_tier: Mapped[int] = mapped_column(Integer, default=0)
     source_type: Mapped[str] = mapped_column(String(64), default="Web")
+    source_class: Mapped[str] = mapped_column(String(64), default="official")
+    source_owner: Mapped[str] = mapped_column(String(255), default="")
     title: Mapped[str] = mapped_column(String(500), default="")
     confidence: Mapped[int] = mapped_column(Integer, default=80)
     validation_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
     extraction_timestamp: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    freshness_timestamp: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class ProductAttribute(Base):
@@ -97,12 +107,17 @@ class ProductFact(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
     product_id: Mapped[str | None] = mapped_column(ForeignKey("products.id"), nullable=True)
     field_name: Mapped[str] = mapped_column(String(255), index=True)
+    field_key: Mapped[str] = mapped_column(String(255), default="", index=True)
     value: Mapped[str] = mapped_column(Text)
+    unit: Mapped[str] = mapped_column(String(64), default="")
+    value_type: Mapped[str] = mapped_column(String(64), default="text")
     source_url: Mapped[str] = mapped_column(Text)
     source_tier: Mapped[int] = mapped_column(Integer, default=0)
     confidence: Mapped[int] = mapped_column(Integer, default=80)
     source_type: Mapped[str] = mapped_column(String(64), default="Web")
     validation_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
+    is_winning: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_alternative: Mapped[bool] = mapped_column(Boolean, default=False)
     extraction_timestamp: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
@@ -115,6 +130,10 @@ class ProductImage(Base):
     image_local_path: Mapped[str] = mapped_column(Text, default="")
     source_url: Mapped[str] = mapped_column(Text, default="")
     source_tier: Mapped[int] = mapped_column(Integer, default=0)
+    image_type: Mapped[str] = mapped_column(String(64), default="product")
+    validation_class: Mapped[str] = mapped_column(String(64), default="candidate")
+    rejected_reason: Mapped[str] = mapped_column(Text, default="")
+    is_primary: Mapped[bool] = mapped_column(Boolean, default=True)
     confidence: Mapped[int] = mapped_column(Integer, default=0)
     verification_status: Mapped[str] = mapped_column(String(64), default="PARTIAL")
     validation_result: Mapped[str] = mapped_column(Text, default="")
@@ -141,6 +160,9 @@ class SourceConflict(Base):
     field_name: Mapped[str] = mapped_column(String(255))
     accepted_value: Mapped[str] = mapped_column(Text)
     rejected_values_json: Mapped[str] = mapped_column(Text, default="[]")
+    selected_source: Mapped[str] = mapped_column(Text, default="")
+    selected_confidence: Mapped[int] = mapped_column(Integer, default=0)
+    alternatives_json: Mapped[str] = mapped_column(Text, default="[]")
     reason: Mapped[str] = mapped_column(Text, default="")
     source_url: Mapped[str] = mapped_column(Text, default="")
     resolution_timestamp: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -201,6 +223,8 @@ class IngestionJob(Base):
     sources_processed: Mapped[int] = mapped_column(Integer, default=0)
     products_extracted: Mapped[int] = mapped_column(Integer, default=0)
     failed_extractions: Mapped[int] = mapped_column(Integer, default=0)
+    field_coverage_delta: Mapped[float] = mapped_column(Float, default=0)
+    failure_reason: Mapped[str] = mapped_column(Text, default="")
     started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -224,6 +248,7 @@ class ExtractedFact(Base):
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
     product_id: Mapped[str | None] = mapped_column(ForeignKey("products.id"), nullable=True)
     field_name: Mapped[str] = mapped_column(String(255))
+    field_key: Mapped[str] = mapped_column(String(255), default="")
     value: Mapped[str] = mapped_column(Text)
     source_url: Mapped[str] = mapped_column(Text)
     evidence_weight: Mapped[int] = mapped_column("confidence", Integer)
@@ -333,5 +358,47 @@ class KnowledgeRelationship(Base):
     object_key: Mapped[str] = mapped_column(String(255), index=True)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     evidence_weight: Mapped[int] = mapped_column(Integer, default=80)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class ProductCompetitor(Base):
+    __tablename__ = "product_competitors"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
+    competitor_name: Mapped[str] = mapped_column(String(255), index=True)
+    rationale: Mapped[str] = mapped_column(Text, default="")
+    source_url: Mapped[str] = mapped_column(Text, default="")
+    confidence: Mapped[int] = mapped_column(Integer, default=75)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class ProductRecommendation(Base):
+    __tablename__ = "product_recommendations"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
+    recommendation_text: Mapped[str] = mapped_column(Text, default="")
+    operational_fit_score: Mapped[int] = mapped_column(Integer, default=0)
+    commercial_fit_score: Mapped[int] = mapped_column(Integer, default=0)
+    scalability_score: Mapped[int] = mapped_column(Integer, default=0)
+    risk_score: Mapped[int] = mapped_column(Integer, default=0)
+    decision_score: Mapped[int] = mapped_column(Integer, default=0)
+    trust_score: Mapped[int] = mapped_column(Integer, default=0)
+    rationale: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class ProductPriceRecord(Base):
+    __tablename__ = "product_prices"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"))
+    price_type: Mapped[str] = mapped_column(String(64), index=True)
+    value: Mapped[str] = mapped_column(String(255), default="")
+    source_url: Mapped[str] = mapped_column(Text, default="")
+    source_tier: Mapped[int] = mapped_column(Integer, default=0)
+    confidence: Mapped[int] = mapped_column(Integer, default=0)
+    effective_date: Mapped[str] = mapped_column(String(64), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 

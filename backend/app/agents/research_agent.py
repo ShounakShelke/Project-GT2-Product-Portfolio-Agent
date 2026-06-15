@@ -6,18 +6,35 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agents.competitive_analysis import CompetitiveAnalysisAgent
+from app.agents.conflict_resolution import ConflictResolutionAgent
+from app.agents.decision import DecisionAgent
 from app.agents.discovery import SourceDiscoveryService
 from app.agents.extraction import ExtractionAgent
+from app.agents.gvw_recovery import GVWRecoveryAgent
 from app.agents.planner import PlannerAgent
+from app.agents.procurement_analysis import ProcurementAnalysisAgent
 from app.agents.query_router import QueryRouter
 from app.agents.reader import PDFReader, WebReader
+from app.agents.recovery import RecoveryOrchestrator
 from app.agents.report_agent import ReportAgent
+from app.agents.upcoming_model import UpcomingModelAgent
 from app.agents.validation import FactValidator
 from app.ingestion.framework import IngestionFramework
 from app.repositories.knowledge_repository import KnowledgeRepository
 from app.retrieval.hybrid_retrieval import HybridRetrievalService
 from app.schemas.enums import SourceType
-from app.schemas.research import AgentReport, QueryRequest, RetrievalDiagnostics, SourceRef
+from app.schemas.research import (
+    AgentReport,
+    CompetitiveBenchmark,
+    ConflictRecord,
+    DecisionSummary,
+    ProcurementAssessment,
+    QueryRequest,
+    RiskAssessment,
+    RetrievalDiagnostics,
+    SourceRef,
+)
 from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.live_research import LiveResearchService
 from app.services.storage_service import StorageService
@@ -25,6 +42,28 @@ from app.vector.vector_service import VectorService
 
 
 class ResearchAgent:
+    """Orchestrated 16-stage commercial vehicle research pipeline (Phase-4/5).
+
+    Stage order:
+     0  Query Classification
+     1  Research Planning
+     2  Source Discovery
+     3  Web / Document Reading
+     4  PDF / Brochure Reading
+     5  Fact Extraction
+     6  Field Recovery (Application / Payload / GVW / Price)
+     7  Validation
+     8  Conflict Resolution
+     9  Registry Persistence
+    10  Knowledge Graph Update
+    11  Retrieval Assembly
+    12  Competitive Analysis
+    13  Procurement Analysis
+    14  Decision Synthesis
+    15  Report Generation
+    16  Final Answer Generation
+    """
+
     def __init__(self, session: AsyncSession | None = None) -> None:
         self.router = QueryRouter()
         self.planner = PlannerAgent()
@@ -32,7 +71,14 @@ class ResearchAgent:
         self.web_reader = WebReader()
         self.pdf_reader = PDFReader()
         self.extractor = ExtractionAgent()
+        self.recovery = RecoveryOrchestrator()
+        self.gvw_recovery = GVWRecoveryAgent()
+        self.upcoming_agent = UpcomingModelAgent()
         self.validator = FactValidator()
+        self.conflict_resolver = ConflictResolutionAgent()
+        self.competitive = CompetitiveAnalysisAgent()
+        self.procurement = ProcurementAnalysisAgent()
+        self.decision = DecisionAgent()
         self.reporter = ReportAgent()
         self.storage = StorageService()
         self.vector = VectorService()
@@ -51,8 +97,8 @@ class ResearchAgent:
             raise RuntimeError("Research pipeline did not produce a report")
         return report
 
-    async def stream(self, request: QueryRequest) -> AsyncGenerator[dict, None]:
-        step_delay = 0 if os.getenv("PYTEST_CURRENT_TEST") else 0.5
+    async def stream(self, request: QueryRequest) -> AsyncGenerator[dict, None]:  # noqa: C901
+        step_delay = 0 if os.getenv("PYTEST_CURRENT_TEST") else 0.4
 
         async def pause() -> None:
             await asyncio.sleep(step_delay)
@@ -60,150 +106,421 @@ class ResearchAgent:
         def log(msg: str, kind: str = "info") -> dict:
             return {
                 "type": "log",
-                "payload": {"ts": datetime.now().strftime("%H:%M:%S"), "msg": msg, "kind": kind},
+                "payload": {
+                    "ts": datetime.now().strftime("%H:%M:%S"),
+                    "msg": msg,
+                    "kind": kind,
+                },
             }
 
+        # ── Stage 0: Query Classification ─────────────────────────────────
         yield log(f"> {request.query}")
-        yield log("Analyzing query...")
+        yield log("Analyzing query and classifying intent…")
         yield {"type": "step", "payload": {"activeStep": 0}}
         await pause()
 
         plan = self.router.classify(request.query)
         if "out_of_scope" in plan.filters:
-            yield log("Question verified outside supported commercial-vehicle scope", "warn")
+            yield log("Query is outside the supported commercial-vehicle scope", "warn")
         else:
-            yield log(f"Query classified as {plan.query_type.value}", "ok")
-        yield log("Planning research strategy...")
+            facets = ", ".join(plan.intent_facets) if plan.intent_facets else "general"
+            yield log(
+                f"Query classified as {plan.query_type.value} | facets: {facets}", "ok"
+            )
+
+        # ── Stage 1: Research Planning ────────────────────────────────────
+        yield log("Building structured research plan…")
         yield {"type": "step", "payload": {"activeStep": 1}}
         await pause()
 
         plan = self.planner.plan(plan)
-        yield log(f"Research plan created with {len(plan.workflow_steps)} stages", "ok")
-        yield log("Searching official sources...")
+        sections = ", ".join(plan.required_sections[:4]) if plan.required_sections else "standard"
+        yield log(
+            f"Research plan: {len(plan.workflow_steps)} stages | "
+            f"mode={plan.decision_mode} | sections: {sections}…",
+            "ok",
+        )
+
+        # ── Stage 2: Source Discovery ─────────────────────────────────────
+        yield log("Discovering official OEM and authoritative sources…")
         yield {"type": "step", "payload": {"activeStep": 2}}
         await pause()
 
         sources = self.discovery.discover(plan)
-        live_sources = await self.live.search(plan.query, plan.manufacturers[0] if plan.manufacturers else None)
+        live_sources = await self.live.search(
+            plan.query,
+            plan.manufacturers[0] if plan.manufacturers else None,
+        )
         if live_sources:
-            existing_urls = {source.source_url for source in sources}
-            sources.extend(source for source in live_sources if source.source_url not in existing_urls)
-            yield log(f"Live web search added {len(live_sources)} source candidate(s)", "ok")
+            existing_urls = {s.source_url for s in sources}
+            new_live = [s for s in live_sources if s.source_url not in existing_urls]
+            sources.extend(new_live)
+            if new_live:
+                yield log(
+                    f"Live web search added {len(new_live)} additional source(s)", "ok"
+                )
         if not sources:
-            yield log("No verified official sources matched this question", "warn")
+            yield log("No verified sources matched this query", "warn")
         else:
-            yield log(f"Discovered {len(sources)} official source(s)", "ok")
-        yield log("Discovering product pages and source documents...")
+            tier1 = sum(1 for s in sources if s.manufacturer not in ("Live Web",))
+            yield log(
+                f"Discovered {len(sources)} source(s) ({tier1} official, "
+                f"{len(sources) - tier1} live-search)",
+                "ok",
+            )
+
+        # ── Stage 3–4: Document Reading ───────────────────────────────────
+        yield log("Reading source documents…")
         yield {"type": "step", "payload": {"activeStep": 3}}
         await pause()
 
         documents = []
-        web_count = sum(1 for source in sources if source.source_type != SourceType.PDF)
-        pdf_count = sum(1 for source in sources if source.source_type == SourceType.PDF)
+        web_count = sum(1 for s in sources if s.source_type != SourceType.PDF)
+        pdf_count = sum(1 for s in sources if s.source_type == SourceType.PDF)
+
         if web_count:
-            yield log("Reading webpages...")
-        else:
-            yield log("No webpages to read for this question", "warn")
-        yield {"type": "step", "payload": {"activeStep": 4}}
-        await pause()
+            yield log(f"Reading {web_count} webpage(s)…")
+        if pdf_count:
+            yield {"type": "step", "payload": {"activeStep": 4}}
+            yield log(f"Reading {pdf_count} PDF/brochure(s)…")
+            await pause()
+
         for source in sources:
-            reader = self.pdf_reader if source.source_type == SourceType.PDF else self.web_reader
-            if source.source_type == SourceType.PDF and pdf_count:
-                yield {"type": "step", "payload": {"activeStep": 5}}
-                yield log("Reading brochures and PDFs...")
-                await pause()
-                pdf_count = 0
-            documents.append(await reader.read(source))
-            yield log(f"Read {source.source_type.value}: {source.title}", "ok")
+            reader = (
+                self.pdf_reader
+                if source.source_type == SourceType.PDF
+                else self.web_reader
+            )
+            try:
+                doc = await reader.read(source)
+                documents.append(doc)
+                yield log(f"Read {source.source_type.value}: {source.title}", "ok")
+            except Exception as exc:
+                yield log(
+                    f"Read failed: {source.title} — {exc!s:.80}", "warn"
+                )
+
         ingestion_records = self.ingestion.from_documents(documents)
         if ingestion_records:
-            yield log(f"Normalized {len(ingestion_records)} ingestion record(s) with source provenance", "ok")
+            yield log(
+                f"Normalized {len(ingestion_records)} ingestion record(s) with provenance",
+                "ok",
+            )
         self.storage.store_documents(documents)
+
         if not sources:
-            yield log("No brochures or PDFs to read for this question", "warn")
-            yield {"type": "step", "payload": {"activeStep": 5}}
+            yield {"type": "step", "payload": {"activeStep": 4}}
             await pause()
+
+        # ── Stage 5: Fact Extraction ──────────────────────────────────────
+        yield log("Extracting structured facts from documents…")
+        yield {"type": "step", "payload": {"activeStep": 5}}
+        await pause()
+
+        for doc in documents:
+            await self.vector.index(doc.source_url, doc.raw_text)
+
+        products = await self.extractor.extract(plan, documents)
+        yield log(f"Extracted {len(products)} product record(s) from documents", "ok")
+        self.storage.store_extractions(products)
+
+        # ── Stage 6: Field Recovery ───────────────────────────────────────
+        yield log(
+            "Running field recovery: Application, Payload, GVW/GCW/GTW, Price…"
+        )
         yield {"type": "step", "payload": {"activeStep": 6}}
         await pause()
 
-        yield log("Extracting facts...")
-        for doc in documents:
-            await self.vector.index(doc.source_url, doc.raw_text)
-        products = await self.extractor.extract(plan, documents)
-        yield log(f"Extracted {len(products)} product record(s)", "ok")
-        self.storage.store_extractions(products)
+        recovered_count = 0
+        for i, product in enumerate(products):
+            # Application / Payload / Price recovery
+            products[i] = self.recovery.orchestrate(product)
+            # GVW / GCW / GTW recovery
+            weight_facts = await self.gvw_recovery.recover_all_weights(products[i])
+            for field_name, fact in weight_facts.items():
+                existing = products[i].attributes.get(field_name)
+                if not existing or existing.value in ("REJECT", ""):
+                    products[i].attributes[field_name] = fact
+                    recovered_count += 1
+
+        yield log(
+            f"Field recovery complete — {recovered_count} weight field(s) recovered",
+            "ok" if recovered_count else "warn",
+        )
+
+        # ── Stage 7: Validation ───────────────────────────────────────────
+        yield log("Cross-validating facts and source ownership…")
         yield {"type": "step", "payload": {"activeStep": 7}}
         await pause()
 
-        yield log("Cross-validating information...")
         products = self.validator.validate(products)
-        yield log("Validated extracted facts with source evidence", "ok")
-        if self.repository and products:
-            await self.repository.save_products(products, sources)
-            yield log("Product registry updated for shared chatbot and portfolio access", "ok")
-        plan.oemCoverage = self.discovery.coverage(plan, products, sources)
-        if plan.oemCoverage:
-            uncovered = [row for row in plan.oemCoverage if row.configured and not row.productsEvaluated]
-            yield log(
-                f"OEM coverage checked: {len(plan.oemCoverage) - len(uncovered)} verified, {len(uncovered)} not ingested",
-                "warn" if uncovered else "ok",
-            )
+        yield log(f"Validated {len(products)} product record(s)", "ok")
+
+        # ── Stage 8: Conflict Resolution ──────────────────────────────────
+        yield log("Resolving conflicting field values with weighted evidence…")
         yield {"type": "step", "payload": {"activeStep": 8}}
         await pause()
 
-        yield log("Updating knowledge graph...")
-        entities, relationships = self.graph.build(products)
-        yield log(f"Knowledge graph updated: {len(entities)} entities, {len(relationships)} relationships", "ok")
+        conflict_records: list[ConflictRecord] = []
+        for product in products:
+            # Group facts by field name and resolve conflicts
+            field_groups: dict[str, list] = {}
+            for label, fact in product.attributes.items():
+                field_groups.setdefault(label, []).append(fact)
+
+            for field_name, facts in field_groups.items():
+                if len(facts) > 1:
+                    resolved = self.conflict_resolver.resolve(field_name, facts)
+                    if resolved and resolved.rejected:
+                        conflict_records.append(
+                            ConflictRecord(
+                                field=field_name,
+                                selectedValue=resolved.accepted.value,
+                                alternativeValues=[f.value for f in resolved.rejected],
+                                winningSource=resolved.accepted.source or "",
+                                confidence=resolved.accepted.confidence,
+                                rationale=resolved.reason,
+                            )
+                        )
+                        product.attributes[field_name] = resolved.accepted
+
+        if conflict_records:
+            yield log(
+                f"Conflict resolution: {len(conflict_records)} field conflict(s) resolved",
+                "ok",
+            )
+        else:
+            yield log("Conflict resolution: no conflicting values detected", "ok")
+
+        # ── Stage 9: Registry Persistence ────────────────────────────────
+        yield log("Persisting verified facts to product registry…")
         yield {"type": "step", "payload": {"activeStep": 9}}
         await pause()
 
-        yield log("Assembling hybrid retrieval context...")
-        retrieval_hits = await self.retrieval.retrieve(plan.query, products, limit=20)
-        vector_candidates = await self.vector.search(plan.query, limit=20)
-        yield log(f"Hybrid retrieval assembled {len(retrieval_hits)} context hit(s)", "ok")
-        diagnostics = RetrievalDiagnostics(
-            structuredResultsFound=sum(1 for hit in retrieval_hits if hit.source == "structured"),
-            exactResultsFound=sum(1 for hit in retrieval_hits if hit.source == "exact"),
-            vectorResultsFound=len(vector_candidates),
-            graphResultsFound=sum(1 for hit in retrieval_hits if hit.source == "graph"),
-            sourceCount=len(sources),
-            productCount=len(products),
-        )
+        if self.repository and products:
+            await self.repository.save_products(products, sources)
+            yield log(
+                "Product registry updated — registry is now the shared source for "
+                "chatbot and portfolio generation",
+                "ok",
+            )
+
+        plan.oemCoverage = self.discovery.coverage(plan, products, sources)
+        if plan.oemCoverage:
+            uncovered = [
+                row
+                for row in plan.oemCoverage
+                if row.configured and not row.productsEvaluated
+            ]
+            yield log(
+                f"OEM coverage: {len(plan.oemCoverage) - len(uncovered)} verified, "
+                f"{len(uncovered)} not yet ingested",
+                "warn" if uncovered else "ok",
+            )
+
+        # ── Stage 10: Knowledge Graph Update ──────────────────────────────
+        yield log("Updating vehicle-intelligence knowledge graph…")
         yield {"type": "step", "payload": {"activeStep": 10}}
         await pause()
 
-        yield log("Generating structured answer...")
+        entities, relationships = self.graph.build(products)
+        yield log(
+            f"Knowledge graph: {len(entities)} entities, "
+            f"{len(relationships)} relationships indexed",
+            "ok",
+        )
+
+        # ── Stage 11: Retrieval Assembly ──────────────────────────────────
+        yield log("Assembling hybrid retrieval context (structured + graph + vector)…")
+        yield {"type": "step", "payload": {"activeStep": 11}}
+        await pause()
+
+        retrieval_hits = await self.retrieval.retrieve(plan.query, products, limit=20)
+        vector_candidates = await self.vector.search(plan.query, limit=20)
+        yield log(
+            f"Retrieval assembled: {len(retrieval_hits)} context hit(s) "
+            f"(structured registry first, then graph, then vector)",
+            "ok",
+        )
+
+        diagnostics = RetrievalDiagnostics(
+            structuredResultsFound=sum(
+                1 for h in retrieval_hits if h.source == "structured"
+            ),
+            exactResultsFound=sum(1 for h in retrieval_hits if h.source == "exact"),
+            vectorResultsFound=len(vector_candidates),
+            graphResultsFound=sum(1 for h in retrieval_hits if h.source == "graph"),
+            sourceCount=len(sources),
+            productCount=len(products),
+        )
+
+        # ── Stage 12: Competitive Analysis ────────────────────────────────
+        yield log("Running competitive analysis…")
+        yield {"type": "step", "payload": {"activeStep": 12}}
+        await pause()
+
+        competitive_benchmarks: list[CompetitiveBenchmark] = []
+        if products and "comparison" in plan.intent_facets or "product" in plan.intent_facets:
+            competitive_benchmarks = self.competitive.analyze(products)
+            yield log(
+                f"Competitive analysis: {len(competitive_benchmarks)} benchmark(s) generated",
+                "ok",
+            )
+        else:
+            yield log("Competitive analysis: skipped for this query type", "info")
+
+        # ── Stage 13: Procurement Analysis ───────────────────────────────
+        yield log("Running procurement and risk analysis…")
+        yield {"type": "step", "payload": {"activeStep": 13}}
+        await pause()
+
+        procurement_assessments: list[ProcurementAssessment] = []
+        risk_assessments: list[RiskAssessment] = []
+        if products and any(
+            f in plan.intent_facets
+            for f in ("procurement", "fleet_planning", "comparison", "product")
+        ):
+            procurement_assessments, risk_assessments = self.procurement.assess(products)
+            yield log(
+                f"Procurement analysis: {len(procurement_assessments)} assessment(s), "
+                f"{len(risk_assessments)} risk profile(s)",
+                "ok",
+            )
+        else:
+            yield log("Procurement analysis: skipped for this query type", "info")
+
+        # ── Stage 14: Decision Synthesis ──────────────────────────────────
+        yield log("Synthesizing procurement decision and trust scores…")
+        yield {"type": "step", "payload": {"activeStep": 14}}
+        await pause()
+
+        decision_summaries: list[DecisionSummary] = []
+        if procurement_assessments:
+            base_recommendation = self.reporter.generate(
+                plan, products, diagnostics
+            ).recommendation
+            decision_summaries = self.decision.summarize(
+                base_recommendation,
+                procurement_assessments,
+                risk_assessments,
+            )
+            # Check if decision should be blocked due to battery-only evidence
+            if self.decision.must_not_recommend_from_battery_alone(
+                procurement_assessments, risk_assessments
+            ):
+                for ds in decision_summaries:
+                    ds = ds.model_copy(
+                        update={
+                            "recommendation": (
+                                "Insufficient procurement evidence for final "
+                                "recommendation. Validate application fit, payload, "
+                                "GVW, and pricing before shortlisting."
+                            )
+                        }
+                    )
+            yield log(
+                f"Decision synthesis: {len(decision_summaries)} decision summary(ies) with trust scores",
+                "ok",
+            )
+        else:
+            yield log("Decision synthesis: skipped (no procurement assessments available)", "info")
+
+        # ── Stage 15: Report Generation ───────────────────────────────────
+        yield log("Generating structured sectioned report…")
+        yield {"type": "step", "payload": {"activeStep": 15}}
+        await pause()
+
         report = self.reporter.generate(plan, products, diagnostics)
-        known_source_urls = {source.url for source in report.sources}
+
+        # Attach enriched data from analysis stages
+        report.competitiveBenchmark = competitive_benchmarks
+        report.procurementAnalysis = procurement_assessments
+        report.riskAnalysis = risk_assessments
+        report.decisionSummary = decision_summaries
+        report.conflictRecords = conflict_records
+
+        # Compute overall trust score from decision summaries or products
+        if decision_summaries:
+            report.trustScore = int(
+                sum(ds.trustScore for ds in decision_summaries) / len(decision_summaries)
+            )
+        elif products:
+            avg_weight = int(
+                sum(p.extraction_evidence_weight for p in products) / len(products)
+            )
+            report.trustScore = min(avg_weight, 95)
+
+        # Merge source references — Tier 1 and Tier 2 first
+        known_source_urls = {s.url for s in report.sources}
         for source in sources:
             if source.source_url not in known_source_urls:
                 report.sources.append(
                     SourceRef(
                         title=source.title,
                         url=source.source_url,
-                        official=source.manufacturer != "Live Web",
+                        official=source.manufacturer not in ("Live Web",),
                         type=source.source_type,
                         evidenceCount=1,
                     )
                 )
                 known_source_urls.add(source.source_url)
-        live_answer = await self.live.generate_answer(plan.query, report.answer, documents, products, report.sources)
+
+        # Enforce 5-source minimum — emit diagnostics if shortfall
+        source_count = len(report.sources)
+        if source_count < 5:
+            shortfall = 5 - source_count
+            report.retrievalDiagnostics = RetrievalDiagnostics(
+                **{
+                    **diagnostics.model_dump(),
+                    "sourceCount": source_count,
+                }
+            )
+            yield log(
+                f"Source minimum not met: {source_count}/5 sources available "
+                f"({shortfall} short). Diagnostics recorded.",
+                "warn",
+            )
+        else:
+            yield log(
+                f"Source requirement satisfied: {source_count} source(s) in report",
+                "ok",
+            )
+
+        # ── Stage 16: Final Answer Generation ────────────────────────────
+        yield log("Generating final consultant-grade answer…")
+        yield {"type": "step", "payload": {"activeStep": 16}}
+        await pause()
+
+        live_answer = await self.live.generate_answer(
+            plan.query,
+            report.answer,
+            documents,
+            products,
+            report.sources,
+        )
         if live_answer:
             report.answer = live_answer
             report.executiveSummary = live_answer
-            yield log("LLM synthesis completed with provider fallback enabled", "ok")
-        yield log("Answer generated with citations", "ok")
-        yield {"type": "step", "payload": {"activeStep": 11}}
+            yield log("LLM synthesis completed with provider enhancement", "ok")
+
+        yield log("Answer generated with citations and trust score", "ok")
+        yield {"type": "step", "payload": {"activeStep": 17}}
         await pause()
 
-        yield log("Preparing source summary...")
-        yield log(f"Source summary ready: {len(sources)} source(s), {len(products)} product record(s)", "ok")
+        # ── Finalise ──────────────────────────────────────────────────────
+        yield log("Preparing source and diagnostic summary…")
+        yield log(
+            f"Research complete: {len(sources)} source(s), "
+            f"{len(products)} product(s), "
+            f"trust score {report.trustScore}/100",
+            "ok",
+        )
+
         self.storage.store_report(report)
         if self.repository:
             await self.repository.save_research(report, products, sources)
+
         yield log("Research complete.", "ok")
-        yield {"type": "step", "payload": {"activeStep": 12}}
-        await pause()
         yield {"type": "report", "payload": report.model_dump(mode="json")}
 
 

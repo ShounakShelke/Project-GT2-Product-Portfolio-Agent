@@ -27,6 +27,11 @@ class QueryPlan(BaseModel):
     products: list[str] = Field(default_factory=list)
     filters: list[str] = Field(default_factory=list)
     workflow_steps: list[str] = Field(default_factory=list)
+    intent_facets: list[str] = Field(default_factory=list)
+    required_sections: list[str] = Field(default_factory=list)
+    required_fields: list[str] = Field(default_factory=list)
+    execution_stages: list[str] = Field(default_factory=list)
+    decision_mode: str = "advisory"
 
 
 class SourceRef(BaseModel):
@@ -66,6 +71,10 @@ class FactValue(BaseModel):
     source_tier: int = Field(default=1, ge=0, le=5)
     confidence: int = Field(default=100, ge=0, le=100)
     recovery_method: str = "source"
+    field_key: str = ""
+    value_type: str = "text"
+    unit: str | None = None
+    effective_date: str | None = None
 
 
 class ExtractedProduct(BaseModel):
@@ -101,6 +110,67 @@ class RetrievalDiagnostics(BaseModel):
     productCount: int = 0
 
 
+class ProductPrice(BaseModel):
+    kind: str
+    value: str
+    source_url: str = ""
+    source_tier: int = Field(default=0, ge=0, le=5)
+    confidence: int = Field(default=0, ge=0, le=100)
+    effective_date: str | None = None
+
+
+class ApplicationProfile(BaseModel):
+    primaryApplication: str = ""
+    secondaryApplication: str = ""
+    targetIndustry: str = ""
+    confidence: int = Field(default=0, ge=0, le=100)
+    source_url: str = ""
+
+
+class CompetitiveBenchmark(BaseModel):
+    product: str
+    competitors: list[str] = Field(default_factory=list)
+    marketPosition: str = ""
+    advantages: list[str] = Field(default_factory=list)
+    disadvantages: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+
+
+class ProcurementAssessment(BaseModel):
+    entity: str
+    operationalFitScore: int = Field(default=0, ge=0, le=100)
+    commercialFitScore: int = Field(default=0, ge=0, le=100)
+    scalabilityScore: int = Field(default=0, ge=0, le=100)
+    riskScore: int = Field(default=0, ge=0, le=100)
+    notes: list[str] = Field(default_factory=list)
+
+
+class RiskAssessment(BaseModel):
+    entity: str
+    overallRisk: str = "Medium"
+    unresolvedFields: list[str] = Field(default_factory=list)
+    inferredFields: list[str] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+class ConflictRecord(BaseModel):
+    field: str
+    selectedValue: str
+    alternativeValues: list[str] = Field(default_factory=list)
+    winningSource: str = ""
+    confidence: int = Field(default=0, ge=0, le=100)
+    rationale: str = ""
+
+
+class DecisionSummary(BaseModel):
+    entity: str
+    recommendation: str
+    decisionScore: int = Field(default=0, ge=0, le=100)
+    trustScore: int = Field(default=0, ge=0, le=100)
+    rationale: str = ""
+    blockers: list[str] = Field(default_factory=list)
+
+
 class AgentReport(BaseModel):
     query: str
     answer: str
@@ -115,6 +185,13 @@ class AgentReport(BaseModel):
     oemCoverage: list[OemCoverage] = Field(default_factory=list)
     retrievalDiagnostics: RetrievalDiagnostics = Field(default_factory=RetrievalDiagnostics)
     researchId: str = Field(default_factory=lambda: str(uuid4()))
+    researchInsights: list[str] = Field(default_factory=list)
+    competitiveBenchmark: list[CompetitiveBenchmark] = Field(default_factory=list)
+    procurementAnalysis: list[ProcurementAssessment] = Field(default_factory=list)
+    riskAnalysis: list[RiskAssessment] = Field(default_factory=list)
+    trustScore: int = Field(default=0, ge=0, le=100)
+    decisionSummary: list[DecisionSummary] = Field(default_factory=list)
+    conflictRecords: list[ConflictRecord] = Field(default_factory=list)
 
 
 class FieldProvenance(BaseModel):
@@ -158,6 +235,18 @@ class PortfolioVehicle(BaseModel):
     fields: dict[str, FieldProvenance] = Field(default_factory=dict)
     trust: TrustScore
     source_url: str = ""
+    engine: str = ""
+    power: str = ""
+    torque: str = ""
+    transmission: str = ""
+    fuel_tank: str = ""
+    battery: str = ""
+    charging: str = ""
+    wheelbase: str = ""
+    cabin: str = ""
+    direct_competitors: list[str] = Field(default_factory=list)
+    advantages: list[str] = Field(default_factory=list)
+    disadvantages: list[str] = Field(default_factory=list)
 
 
 class PortfolioCategoryGroup(BaseModel):
@@ -186,6 +275,10 @@ class PortfolioReport(BaseModel):
     operationalImplications: str = ""
     businessImpact: str = ""
     diagnostics: dict[str, Any] = Field(default_factory=dict)
+    competitiveBenchmarks: list[CompetitiveBenchmark] = Field(default_factory=list)
+    procurementAssessments: list[ProcurementAssessment] = Field(default_factory=list)
+    sourceShortfall: int = 0
+    lastSourceUpdate: str | None = None
 
 
 class StreamEvent(BaseModel):

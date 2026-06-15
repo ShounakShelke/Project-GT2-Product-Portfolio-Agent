@@ -34,7 +34,10 @@ async def init_db() -> None:
         ProductAttribute,
         ProductCategory,
         ProductFact,
+        ProductCompetitor,
         ProductImage,
+        ProductPriceRecord,
+        ProductRecommendation,
         ProductRecommendationScore,
         ProductSource,
         ProductVariant,
@@ -57,6 +60,31 @@ async def init_db() -> None:
             await _ensure_sqlite_column(conn, "product_images", "image_local_path", "TEXT DEFAULT ''")
             await _ensure_sqlite_column(conn, "product_images", "source_tier", "INTEGER DEFAULT 0")
             await _ensure_sqlite_column(conn, "product_images", "validation_result", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "products", "canonical_name", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "products", "primary_application", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "products", "secondary_application", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "products", "target_industry", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "product_variants", "body_configuration", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "product_variants", "ex_showroom_price", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "product_variants", "market_price", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "product_sources", "source_class", "TEXT DEFAULT 'official'")
+            await _ensure_sqlite_column(conn, "product_sources", "source_owner", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "product_sources", "freshness_timestamp", "DATETIME")
+            await _ensure_sqlite_column(conn, "product_facts", "field_key", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "product_facts", "unit", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "product_facts", "value_type", "TEXT DEFAULT 'text'")
+            await _ensure_sqlite_column(conn, "product_facts", "is_winning", "BOOLEAN DEFAULT 1")
+            await _ensure_sqlite_column(conn, "product_facts", "is_alternative", "BOOLEAN DEFAULT 0")
+            await _ensure_sqlite_column(conn, "product_images", "image_type", "TEXT DEFAULT 'product'")
+            await _ensure_sqlite_column(conn, "product_images", "validation_class", "TEXT DEFAULT 'candidate'")
+            await _ensure_sqlite_column(conn, "product_images", "rejected_reason", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "product_images", "is_primary", "BOOLEAN DEFAULT 1")
+            await _ensure_sqlite_column(conn, "source_conflicts", "selected_source", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "source_conflicts", "selected_confidence", "INTEGER DEFAULT 0")
+            await _ensure_sqlite_column(conn, "source_conflicts", "alternatives_json", "TEXT DEFAULT '[]'")
+            await _ensure_sqlite_column(conn, "ingestion_jobs", "field_coverage_delta", "FLOAT DEFAULT 0")
+            await _ensure_sqlite_column(conn, "ingestion_jobs", "failure_reason", "TEXT DEFAULT ''")
+            await _ensure_sqlite_column(conn, "extracted_facts", "field_key", "TEXT DEFAULT ''")
 
 
 async def _ensure_sqlite_column(conn, table: str, column: str, definition: str) -> None:
