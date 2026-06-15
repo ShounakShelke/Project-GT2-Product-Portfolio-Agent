@@ -16,6 +16,8 @@ DRAF has successfully completed the Phase-4/5 upgrades, elevating its capabiliti
 - **Knowledge Graph Restoration:** Restored relationship compatibility to support legacy tests (`owns` and `supports` alongside `manufactures` and `used_for`).
 - **Conflict Resolution Matrix:** Deployed a weighted resolution framework based on source confidence values (Tiers 1-5).
 - **Model Ingestion Validation:** Tightened upcoming model name extractions to ignore parent OEM names.
+- **LLM Context Wiring (Phase 9):** Passed previously siloed competitive, procurement, and decision data directly into the LLM system prompt.
+- **Dynamic Response Style Engine (Phase 10):** Added Stage 11.5 to classify query intents into 10 response styles. Removed the rigid 6-section template restriction in favor of query-adaptive markdown formats, and upgraded the persona to a fleet consultant.
 
 ## Current Product Quality
 

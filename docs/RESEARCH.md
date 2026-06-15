@@ -17,7 +17,8 @@ graph TD
     S8 --> S9[9. Registry Persistence]
     S9 --> S10[10. Knowledge Graph Update]
     S10 --> S11[11. Retrieval Assembly]
-    S11 --> S12[12. Competitive Analysis]
+    S11 --> S11_5[11.5 Response Style Classification]
+    S11_5 --> S12[12. Competitive Analysis]
     S12 --> S13[13. Procurement Analysis]
     S13 --> S14[14. Decision Synthesis]
     S14 --> S15[15. Report Generation]
@@ -65,6 +66,10 @@ graph TD
 ### 11. Retrieval Assembly
 * **Service:** `HybridRetrievalService`
 * **Goal:** Assembles the context window by combining exact-match hits, structured registry details, and boosted graph paths.
+
+### 11.5 Response Style Classification
+* **Agent:** `ResponseStyleAgent`
+* **Goal:** Dynamically classifies queries into 1 of 10 response styles (e.g. FACT_QUERY, PROCUREMENT_QUERY) and shapes the subsequent generation constraints to avoid rigid report templates.
 
 ### 12. Competitive Analysis
 * **Agent:** `CompetitiveAnalysisAgent`
