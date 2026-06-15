@@ -13,6 +13,7 @@ from app.schemas.research import (
     ExtractedProduct,
     ProcurementAssessment,
     RawDocument,
+    ResponseStyle,
     RiskAssessment,
     SourceRef,
 )
@@ -52,6 +53,7 @@ class LiveResearchService:
         procurement_assessments: list[ProcurementAssessment] | None = None,
         risk_assessments: list[RiskAssessment] | None = None,
         decision_summaries: list[DecisionSummary] | None = None,
+        response_style: ResponseStyle | None = None,
     ) -> str | None:
         if not self.enabled:
             return None
@@ -65,6 +67,7 @@ class LiveResearchService:
             procurement_assessments or [],
             risk_assessments or [],
             decision_summaries or [],
+            response_style,
         )
         answer = await self._gemini(prompt)
         if answer:
@@ -192,6 +195,7 @@ class LiveResearchService:
         procurement_assessments: list[ProcurementAssessment] | None = None,
         risk_assessments: list[RiskAssessment] | None = None,
         decision_summaries: list[DecisionSummary] | None = None,
+        response_style: ResponseStyle | None = None,
     ) -> str:
         # --- Product summary (extended with attributes) ---
         product_lines: list[str] = []
@@ -245,9 +249,7 @@ class LiveResearchService:
             for doc in documents[:6]
         )
 
-        sections = [
-            "You are DRAF — a Commercial Vehicle Product Intelligence Platform.",
-            "Respond like: McKinsey Fleet Consultant + Procurement Analyst + Commercial Vehicle Strategist.",
+        default_format = (
             "Format your response using these exact markdown sections (include all that are relevant):\n"
             "  ### Executive Summary\n"
             "  ### Technical Analysis\n"
@@ -255,6 +257,13 @@ class LiveResearchService:
             "  ### Procurement Intelligence\n"
             "  ### Decision & Recommendation\n"
             "  ### Risk Flags\n"
+        )
+        format_block = response_style.system_instruction if response_style else default_format
+
+        sections = [
+            "You are DRAF — a Commercial Vehicle Product Intelligence Platform.",
+            "Respond like: McKinsey Fleet Consultant + Procurement Analyst + Commercial Vehicle Strategist.",
+            format_block,
             "\nDo NOT include URLs, source links, or a Sources section inside the answer.",
             "Do NOT invent numbers, prices, products, or claims not supported by the evidence below.",
             "",
@@ -295,29 +304,16 @@ class LiveResearchService:
 
     # Sections we always strip from LLM output (security / clutter)
     _STRIP_SECTIONS = ("### sources", "### conclusion", "### trustability")
-    # Sections the new prompt produces that we explicitly allow
-    _ALLOWED_SECTIONS = (
-        "### executive summary",
-        "### technical analysis",
-        "### competitive benchmark",
-        "### procurement intelligence",
-        "### decision",
-        "### risk flags",
-        "### answer",
-    )
 
     def _clean(self, answer: str) -> str:
         """
         Strip disallowed sections and URL lines from the LLM response while
-        preserving the multi-section consultant-grade structure produced by
-        the upgraded prompt.  If no recognised ### heading is present the
+        preserving the dynamic multi-section consultant-grade structure produced by
+        the upgraded prompt. If no recognised ### heading is present the
         whole response is wrapped under ### Answer for backwards compatibility.
         """
-        # Ensure at least one allowed heading is present.
-        has_heading = any(
-            answer.lower().find(sec) != -1 for sec in self._ALLOWED_SECTIONS
-        )
-        if not has_heading:
+        # Ensure at least one heading is present
+        if "### " not in answer:
             answer = f"### Answer\n{answer}"
 
         blocks = [block.strip() for block in answer.split("\n\n") if block.strip()]

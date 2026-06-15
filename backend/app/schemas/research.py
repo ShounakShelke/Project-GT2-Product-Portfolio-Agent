@@ -4,7 +4,18 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field, HttpUrl
 
-from app.schemas.enums import QueryType, SourceLevel, SourceType, VerificationStatus
+from app.schemas.enums import QueryType, ResponseStyleType, SourceLevel, SourceType, VerificationStatus
+
+
+class ResponseStyle(BaseModel):
+    style_type: ResponseStyleType
+    sections: list[str] = Field(default_factory=list)
+    tone: str = "conversational"
+    use_tables: bool = False
+    use_narrative: bool = True
+    avoid_sections: list[str] = Field(default_factory=list)
+    system_instruction: str = ""
+    conclusion_label: str = "Conclusion:"
 
 
 class QueryRequest(BaseModel):
@@ -32,6 +43,7 @@ class QueryPlan(BaseModel):
     required_fields: list[str] = Field(default_factory=list)
     execution_stages: list[str] = Field(default_factory=list)
     decision_mode: str = "advisory"
+    response_style_type: str = "general_qa"
 
 
 class SourceRef(BaseModel):

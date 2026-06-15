@@ -18,6 +18,7 @@ from app.agents.query_router import QueryRouter
 from app.agents.reader import PDFReader, WebReader
 from app.agents.recovery import RecoveryOrchestrator
 from app.agents.report_agent import ReportAgent
+from app.agents.response_style import ResponseStyleAgent
 from app.agents.upcoming_model import UpcomingModelAgent
 from app.agents.validation import FactValidator
 from app.ingestion.framework import IngestionFramework
@@ -79,6 +80,7 @@ class ResearchAgent:
         self.competitive = CompetitiveAnalysisAgent()
         self.procurement = ProcurementAnalysisAgent()
         self.decision = DecisionAgent()
+        self.style_agent = ResponseStyleAgent()
         self.reporter = ReportAgent()
         self.storage = StorageService()
         self.vector = VectorService()
@@ -354,6 +356,12 @@ class ResearchAgent:
             productCount=len(products),
         )
 
+        # ── Stage 11.5: Response Style Classification ─────────────────────
+        yield log("Classifying dynamic response style…")
+        response_style = self.style_agent.classify(plan, products)
+        plan.response_style_type = response_style.style_type.value
+        yield log(f"Response style: {response_style.style_type.value}", "ok")
+
         # ── Stage 12: Competitive Analysis ────────────────────────────────
         yield log("Running competitive analysis…")
         yield {"type": "step", "payload": {"activeStep": 12}}
@@ -504,6 +512,7 @@ class ResearchAgent:
             procurement_assessments=procurement_assessments,
             risk_assessments=risk_assessments,
             decision_summaries=decision_summaries,
+            response_style=response_style,
         )
         if live_answer:
             report.answer = live_answer
