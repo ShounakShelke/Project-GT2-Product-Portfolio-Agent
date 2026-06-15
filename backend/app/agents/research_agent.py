@@ -360,7 +360,11 @@ class ResearchAgent:
         await pause()
 
         competitive_benchmarks: list[CompetitiveBenchmark] = []
-        if products and "comparison" in plan.intent_facets or "product" in plan.intent_facets:
+        if products and (
+            "comparison" in plan.intent_facets
+            or "product" in plan.intent_facets
+            or "procurement" in plan.intent_facets
+        ):
             competitive_benchmarks = self.competitive.analyze(products)
             yield log(
                 f"Competitive analysis: {len(competitive_benchmarks)} benchmark(s) generated",
@@ -408,16 +412,15 @@ class ResearchAgent:
             if self.decision.must_not_recommend_from_battery_alone(
                 procurement_assessments, risk_assessments
             ):
-                for ds in decision_summaries:
-                    ds = ds.model_copy(
-                        update={
-                            "recommendation": (
-                                "Insufficient procurement evidence for final "
-                                "recommendation. Validate application fit, payload, "
-                                "GVW, and pricing before shortlisting."
-                            )
-                        }
-                    )
+                battery_advisory = (
+                    "Insufficient procurement evidence for final "
+                    "recommendation. Validate application fit, payload, "
+                    "GVW, and pricing before shortlisting."
+                )
+                decision_summaries = [
+                    ds.model_copy(update={"recommendation": battery_advisory})
+                    for ds in decision_summaries
+                ]
             yield log(
                 f"Decision synthesis: {len(decision_summaries)} decision summary(ies) with trust scores",
                 "ok",
@@ -497,6 +500,10 @@ class ResearchAgent:
             documents,
             products,
             report.sources,
+            competitive_benchmarks=competitive_benchmarks,
+            procurement_assessments=procurement_assessments,
+            risk_assessments=risk_assessments,
+            decision_summaries=decision_summaries,
         )
         if live_answer:
             report.answer = live_answer

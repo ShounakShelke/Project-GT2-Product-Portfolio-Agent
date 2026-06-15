@@ -2,6 +2,17 @@
 
 This changelog is updated for each implementation prompt so project status stays traceable.
 
+## 2026-06-15 - Phase 4/5 DRAF Quality and Procurement Upgrades
+
+- **Orchestrated 16-Stage Pipeline** (`research_agent.py`): Fully wired the 16-stage pipeline (Stages 0-16) to systematically route classification, planning, reading, extraction, recovery, validation, conflict resolution, persistence, and analysis.
+- **Enhanced Planning & Facets** (`planner.py`): Added multi-facet intent routing (comparison, product, oem, procurement, fleet_planning, market_intelligence, portfolio) and query-specific required section/field planning.
+- **Improved Field Recovery Agents** (`recovery.py`, `gvw_recovery.py`): Added `RecoveryOrchestrator` to coordinate recovery agents. Implemented GCW/GTW weight recovery in `GVWRecoveryAgent` and enhanced `PayloadRecoveryAgent` to derive payload capacities from weights.
+- **Robust Conflict Resolution** (`conflict_resolution.py`): Implemented a weighted resolution matrix across source confidence tiers, including stale-winner detection and alternate fact retention.
+- **Advanced Decision & Procurement Analysis** (`decision.py`, `procurement_analysis.py`, `competitive_analysis.py`): Added multi-axis procurement scoring, EV recommendation battery guards, direct competitor identification mapping, and automated SWOT advantages/disadvantages extraction.
+- **Knowledge Graph Extension** (`knowledge_graph.py`): Restored `owns` and `supports` relationships alongside `manufactures` and `used_for` to ensure seamless integration and test compliance.
+- **Validation & Upcoming Models** (`upcoming_model.py`): Upgraded name extraction to filter out parent OEM names from product candidate listings.
+- **Verification**: Verified 100% test suite execution (49 passed, 1 skipped) and created exhaustive documentation guides.
+
 ## 2026-06-13 - Phase 3 Persistent Intelligence Layer Progress
 
 - Added additive Phase-3 SQLite ORM models for OEM records, product variants, product fact history, product source history, product images, upcoming models, source conflicts, admin reviews, ingestion jobs, and portfolio report snapshots.

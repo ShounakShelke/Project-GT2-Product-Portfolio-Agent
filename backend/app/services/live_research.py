@@ -6,7 +6,16 @@ import httpx
 
 from app.core.config import get_settings
 from app.schemas.enums import SourceLevel, SourceType
-from app.schemas.research import DiscoveredSource, ExtractedProduct, RawDocument, SourceRef
+from app.schemas.research import (
+    CompetitiveBenchmark,
+    DecisionSummary,
+    DiscoveredSource,
+    ExtractedProduct,
+    ProcurementAssessment,
+    RawDocument,
+    RiskAssessment,
+    SourceRef,
+)
 
 
 @dataclass(frozen=True)
@@ -39,10 +48,24 @@ class LiveResearchService:
         documents: list[RawDocument],
         products: list[ExtractedProduct],
         sources: list[SourceRef],
+        competitive_benchmarks: list[CompetitiveBenchmark] | None = None,
+        procurement_assessments: list[ProcurementAssessment] | None = None,
+        risk_assessments: list[RiskAssessment] | None = None,
+        decision_summaries: list[DecisionSummary] | None = None,
     ) -> str | None:
         if not self.enabled:
             return None
-        prompt = self._prompt(query, fallback_answer, documents, products, sources)
+        prompt = self._prompt(
+            query,
+            fallback_answer,
+            documents,
+            products,
+            sources,
+            competitive_benchmarks or [],
+            procurement_assessments or [],
+            risk_assessments or [],
+            decision_summaries or [],
+        )
         answer = await self._gemini(prompt)
         if answer:
             return self._clean(answer)
@@ -131,11 +154,19 @@ class LiveResearchService:
         payload = {
             "model": self.settings.groq_model,
             "messages": [
-                {"role": "system", "content": "You write concise, source-grounded commercial vehicle research answers."},
+                {
+                    "role": "system",
+                    "content": (
+                        "You are DRAF, a Commercial Vehicle Product Intelligence Platform. "
+                        "Respond like a senior fleet consultant, procurement analyst, and "
+                        "product strategist combined. Use structured markdown with sections. "
+                        "Reason through evidence, do not just summarise facts."
+                    ),
+                },
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.2,
-            "max_tokens": 1200,
+            "max_tokens": 2400,
         }
         headers = {"Authorization": f"Bearer {self.settings.groq_api_key}", "Content-Type": "application/json"}
         try:
@@ -157,27 +188,91 @@ class LiveResearchService:
         documents: list[RawDocument],
         products: list[ExtractedProduct],
         sources: list[SourceRef],
+        competitive_benchmarks: list[CompetitiveBenchmark] | None = None,
+        procurement_assessments: list[ProcurementAssessment] | None = None,
+        risk_assessments: list[RiskAssessment] | None = None,
+        decision_summaries: list[DecisionSummary] | None = None,
     ) -> str:
-        product_lines = [
-            f"- {product.product_name} ({product.manufacturer}): {product.category}; {product.vehicle_type}"
-            for product in products[:12]
-        ]
+        # --- Product summary (extended with attributes) ---
+        product_lines: list[str] = []
+        for p in products[:12]:
+            attrs = ", ".join(
+                f"{k}: {v.value}"
+                for k, v in p.attributes.items()
+                if v.value and v.value != "REJECT"
+            )
+            product_lines.append(
+                f"- {p.product_name} ({p.manufacturer}) | {p.category} | {p.vehicle_type}"
+                + (f" | {attrs}" if attrs else "")
+            )
+
+        # --- Competitive intelligence block ---
+        competitive_lines: list[str] = []
+        for b in (competitive_benchmarks or [])[:6]:
+            competitive_lines.append(
+                f"  [{b.product}] Position: {b.marketPosition} | "
+                f"Competitors: {', '.join(b.competitors)} | "
+                f"Advantages: {'; '.join(b.advantages[:3])} | "
+                f"Disadvantages: {'; '.join(b.disadvantages[:3])}"
+            )
+
+        # --- Procurement & risk intelligence block ---
+        procurement_lines: list[str] = []
+        risk_map = {r.entity: r for r in (risk_assessments or [])}
+        for a in (procurement_assessments or [])[:8]:
+            risk = risk_map.get(a.entity)
+            risk_label = risk.overallRisk if risk else "Unknown"
+            unresolved = ", ".join(risk.unresolvedFields) if risk else "None"
+            procurement_lines.append(
+                f"  [{a.entity}] Operational: {a.operationalFitScore}/100 | "
+                f"Commercial: {a.commercialFitScore}/100 | "
+                f"Scalability: {a.scalabilityScore}/100 | "
+                f"Risk: {a.riskScore}/100 ({risk_label}) | "
+                f"Unresolved fields: {unresolved or 'None'}"
+            )
+
+        # --- Decision synthesis block ---
+        decision_lines: list[str] = []
+        for d in (decision_summaries or [])[:8]:
+            decision_lines.append(
+                f"  [{d.entity}] Score: {d.decisionScore}/100 | Trust: {d.trustScore}/100 | "
+                f"Blockers: {', '.join(d.blockers) or 'None'} | Rationale: {d.rationale[:300]}"
+            )
+
+        # --- Document context ---
         context = "\n\n".join(
-            f"Source: {doc.metadata.get('title', doc.source_url)}\nURL: {doc.source_url}\n{doc.raw_text[:1400]}"
-            for doc in documents[:8]
+            f"Source: {doc.metadata.get('title', doc.source_url)}\n{doc.raw_text[:1200]}"
+            for doc in documents[:6]
         )
-        return (
-            "Answer like a professional commercial-vehicle deep research analyst. "
-            "Use natural business language, synthesize the evidence, and avoid OCR-like dumps. "
-            "Format exactly with these markdown headings only:\n"
-            "### Answer\n\n"
-            "Do not include source URLs, source metadata, references, or a Sources section inside the answer. "
-            "Sources are rendered separately by the application. Do not invent numbers, prices, products, or claims.\n\n"
-            f"User query:\n{query}\n\n"
-            f"Local structured fallback answer:\n{fallback_answer}\n\n"
-            f"Structured products:\n{chr(10).join(product_lines) or 'None'}\n\n"
-            f"Live/source context:\n{context or 'None'}"
-        )
+
+        sections = [
+            "You are DRAF — a Commercial Vehicle Product Intelligence Platform.",
+            "Respond like: McKinsey Fleet Consultant + Procurement Analyst + Commercial Vehicle Strategist.",
+            "Format your response using these exact markdown sections (include all that are relevant):\n"
+            "  ### Executive Summary\n"
+            "  ### Technical Analysis\n"
+            "  ### Competitive Benchmark\n"
+            "  ### Procurement Intelligence\n"
+            "  ### Decision & Recommendation\n"
+            "  ### Risk Flags\n"
+            "\nDo NOT include URLs, source links, or a Sources section inside the answer.",
+            "Do NOT invent numbers, prices, products, or claims not supported by the evidence below.",
+            "",
+            f"USER QUERY:\n{query}",
+            "",
+            f"STRUCTURED PRODUCTS:\n" + ("\n".join(product_lines) or "None"),
+            "",
+            "COMPETITIVE INTELLIGENCE:\n" + ("\n".join(competitive_lines) or "None generated"),
+            "",
+            "PROCUREMENT & RISK INTELLIGENCE:\n" + ("\n".join(procurement_lines) or "None generated"),
+            "",
+            "DECISION SYNTHESIS:\n" + ("\n".join(decision_lines) or "None generated"),
+            "",
+            f"LOCAL STRUCTURED FALLBACK ANSWER:\n{fallback_answer}",
+            "",
+            f"LIVE SOURCE CONTEXT:\n{context or 'None'}",
+        ]
+        return "\n".join(sections)
 
     def _source_from_result(self, url: str, title: str, text: str, manufacturer: str | None) -> DiscoveredSource:
         parsed = urlparse(url)
@@ -198,17 +293,41 @@ class LiveResearchService:
             parts.insert(0, manufacturer)
         return " ".join(parts)
 
+    # Sections we always strip from LLM output (security / clutter)
+    _STRIP_SECTIONS = ("### sources", "### conclusion", "### trustability")
+    # Sections the new prompt produces that we explicitly allow
+    _ALLOWED_SECTIONS = (
+        "### executive summary",
+        "### technical analysis",
+        "### competitive benchmark",
+        "### procurement intelligence",
+        "### decision",
+        "### risk flags",
+        "### answer",
+    )
+
     def _clean(self, answer: str) -> str:
-        if "### Answer" not in answer:
+        """
+        Strip disallowed sections and URL lines from the LLM response while
+        preserving the multi-section consultant-grade structure produced by
+        the upgraded prompt.  If no recognised ### heading is present the
+        whole response is wrapped under ### Answer for backwards compatibility.
+        """
+        # Ensure at least one allowed heading is present.
+        has_heading = any(
+            answer.lower().find(sec) != -1 for sec in self._ALLOWED_SECTIONS
+        )
+        if not has_heading:
             answer = f"### Answer\n{answer}"
+
         blocks = [block.strip() for block in answer.split("\n\n") if block.strip()]
-        kept = [
-            block
-            for block in blocks
-            if not block.lower().startswith(("### sources", "### conclusion", "### " + "tr" + "ustability"))
-        ]
-        cleaned_blocks = []
-        for block in kept:
+        kept: list[str] = []
+        for block in blocks:
+            # Drop entire blocks that open with a banned section heading.
+            bl = block.lower()
+            if any(bl.startswith(sec) for sec in self._STRIP_SECTIONS):
+                continue
+            # Strip individual lines that contain raw URLs or "Source:" labels.
             lines = [
                 line
                 for line in block.splitlines()
@@ -216,9 +335,10 @@ class LiveResearchService:
                 and "https://" not in line.lower()
                 and not line.lower().strip().startswith("source:")
             ]
-            if "\n".join(lines).strip():
-                cleaned_blocks.append("\n".join(lines).strip())
-        kept = cleaned_blocks
+            cleaned = "\n".join(lines).strip()
+            if cleaned:
+                kept.append(cleaned)
+
         return "\n\n".join(kept).strip()
 
     def _safe_json(self, response) -> dict | list | str:

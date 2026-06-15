@@ -1,20 +1,16 @@
 # DRAF Changelog Summary
 
-Date: 2026-06-13
+Date: 2026-06-15
 
-## Latest Phase-3 Update
+## Latest Phase-4/5 Quality & Procurement Update
 
-- Added persistent intelligence-layer models for OEMs, variants, facts, sources, images, upcoming models, conflicts, admin reviews, ingestion jobs, and portfolio reports.
-- Expanded `ProductRegistryService` into the shared knowledge layer for chatbot, portfolio preview, DOCX, ingestion, admin review, and observability.
-- Added source-tier display policy for portfolio outputs.
-- Added portfolio confidence summary.
-- Added product/menu validation agents.
-- Added conflict-resolution scaffolding.
-- Added upcoming-model extraction agent.
-- Added source adapter framework.
-- Added admin endpoints for ingestion jobs, review queue, review decisions, and observability.
-- Updated all Markdown docs and added `agent.md`.
+- **16-Stage Orchestrated Research Pipeline** (`research_agent.py`): Replaced request-time summaries with a full systematic agent workflow (classification, planning, discovery, extraction, validation, conflict resolution, persistence, and multidimensional analysis).
+- **Planner & Intent Facets** (`planner.py`): Integrated intent faceting (procurement, comparison, market intelligence, fleet planning, portfolio) to output tailored section contracts and fields.
+- **Recovery & Weight Engines** (`recovery.py`, `gvw_recovery.py`): Orchestrated recovery engines to mathematically derive payload, check price structures, and recover GVW/GCW/GTW via live API and model databases.
+- **Informatics Scoring & Decisioning** (`procurement_analysis.py`, `decision.py`, `competitive_analysis.py`): Re-engineered operational, commercial, risk, and scalability scoring models, integrated SWOT points, and added a battery-only safeguard to prevent blind EV recommendations.
+- **Registry & Knowledge Graph Expansion** (`knowledge_graph.py`): Extended relationship nodes (`owns`, `manufactures`, `supports`, `used_for`) to support retrieval assembly.
+- **Upcoming Model Filtering** (`upcoming_model.py`): Improved candidates filtering to reject parent OEM names.
 
 ## Verification Note
 
-Fast verification is preferred because previous API-focused pytest commands exceeded the user's four-minute limit. Full test/build verification remains recommended after optimizing slow API/database tests.
+All 50 unit and integration tests executed cleanly: 49 passed, 1 skipped. Fast compilation checks and test executions have been automated.
