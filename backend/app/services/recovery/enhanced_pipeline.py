@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from app.schemas.research import ExtractedProduct, FactValue
-from app.services.recovery.agents.base import RecoveryResult, CONFIDENCE_THRESHOLDS
+from app.services.recovery.agents.base import RecoveryResult
 
 logger = logging.getLogger(__name__)
 
@@ -144,7 +144,7 @@ class EnhancedRecoveryPipeline:
 
                 # Build search query
                 oem = product.manufacturer or "Unknown"
-                model = product.name or "Model"
+                model = product.product_name or "Model"
 
                 if field in cls.SEARCH_PATTERNS:
                     pattern = cls.SEARCH_PATTERNS[field]
@@ -158,7 +158,7 @@ class EnhancedRecoveryPipeline:
                         search_terms=primary_terms,
                         fallback_terms=fallback_terms,
                     )
-                    queries_by_field[field].append((product.id or product.name, query))
+                    queries_by_field[field].append((f"{product.manufacturer}::{product.product_name}", query))
 
         return queries_by_field
 
@@ -261,7 +261,7 @@ class EnhancedRecoveryPipeline:
         search_results: dict[str, list[dict]],
     ) -> list[ExtractedProduct]:
         """Parse search results and update products with recovered values."""
-        product_map = {p.id or p.name: p for p in products}
+        product_map = {f"{p.manufacturer}::{p.product_name}": p for p in products}
 
         for field, results in search_results.items():
             for result in results:
@@ -289,7 +289,7 @@ class EnhancedRecoveryPipeline:
                         extraction_method="web_search",
                     )
                     product.attributes[field] = fact
-                    logger.info(f"Recovered {field} for {product.name} via web search")
+                    logger.info(f"Recovered {field} for {product.product_name} via web search")
 
         return products
 

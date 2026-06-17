@@ -65,7 +65,7 @@ class VehicleClassifier:
             - vehicle_class: One of VehicleClass enum values
             - confidence_score: 0-100, higher is more confident
         """
-        product_name = product_name or product.name or ""
+        product_name = product_name or product.product_name or ""
         application = application or ""
 
         # Step 1: Check for bus/coach keywords (highest priority)

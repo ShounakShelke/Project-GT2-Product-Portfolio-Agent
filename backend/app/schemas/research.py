@@ -100,6 +100,7 @@ class ExtractedProduct(BaseModel):
     source_url: str
     extraction_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     extraction_evidence_weight: int = Field(default=80, ge=0, le=100)
+    classification_confidence: int = Field(default=0, ge=0, le=100)
 
 
 class OemCoverage(BaseModel):
