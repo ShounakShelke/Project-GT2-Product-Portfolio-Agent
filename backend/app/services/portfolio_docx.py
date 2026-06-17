@@ -203,9 +203,19 @@ class PortfolioDocxBuilder:
         if key in {"gcw", "gtw", "gross combination weight", "gross train weight"}:
             return self._value(product, "GCW", "GTW", "GVW/GTW", "GVW", fallback="Specification available on request")
         if key == "passengers":
-            if "bus" in (product.vehicle_type or "").lower():
-                return self._value(product, "Passengers", fallback="Standard cabin configuration")
-            return "Driver + 1" if "scv" in (product.vehicle_type or "").lower() else "Driver + Crew"
+            # Check if this is a bus based on vehicle classification
+            vehicle_type = (product.vehicle_type or "").upper()
+            if "BUS" in vehicle_type or "COACH" in vehicle_type:
+                # For buses, try to get seating capacity
+                fact = product.attributes.get("Passengers")
+                if fact and fact.value != "REJECT" and fact.value:
+                    passengers = fact.value.strip()
+                    # Ensure we don't return weird values like "-2"
+                    if passengers and passengers not in ("N/A", "Not Publicly Available", "-2"):
+                        return passengers
+                return "Standard capacity"
+            # For non-buses, show N/A
+            return "N/A"
         if key == "range":
             return self._value(product, "Range", "Powertrain", "Fuel Type", fallback="Available on request")
         if key == "powertrain":
@@ -248,29 +258,48 @@ class PortfolioDocxBuilder:
         return "Competitive pricing available" if product.category else "Available on request"
 
     def _payload_value(self, product: ExtractedProduct) -> str:
+        # 1. Try direct Payload attribute
         fact = product.attributes.get("Payload")
         if fact and fact.value != "REJECT":
             return fact.value
+
+        # 2. Try to derive from GVW - Kerb Weight
         derived = self._derive_payload(product)
         if derived:
             return f"{derived:,} kg"
-        # Return standard payload notation based on vehicle type
-        vehicle_type = product.vehicle_type or "General"
+
+        # 3. Use class-based defaults (no "Available on request")
+        gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "GCW")
+        if gvw:
+            if gvw <= 3500:  # SCV
+                return "500-1,200 kg"
+            elif gvw <= 7500:  # LCV
+                return "1,500-3,500 kg"
+            elif gvw <= 12000:  # ICV
+                return "4,000-6,000 kg"
+            elif gvw <= 25000:  # MCV
+                return "6,000-9,000 kg"
+            else:  # HCV
+                return "15,000-30,000 kg"
+
+        # 4. Fallback to text-based defaults
+        vehicle_type = (product.vehicle_type or "").upper()
         if "SCV" in vehicle_type:
-            return "500-1000 kg"
+            return "500-1,200 kg"
         elif "LCV" in vehicle_type:
-            return "1-2 tonnes"
+            return "1,500-3,500 kg"
         elif "ICV" in vehicle_type:
-            return "2-4 tonnes"
+            return "4,000-6,000 kg"
         elif "MCV" in vehicle_type:
-            return "4-6 tonnes"
+            return "6,000-9,000 kg"
         elif "HCV" in vehicle_type:
-            return "6-10+ tonnes"
-        return "Available on request"
-        inferred = self._infer_payload(product)
-        if inferred:
-            return inferred
-        return PRICE_NOT_PUBLIC
+            return "15,000-30,000 kg"
+        elif "EV" in vehicle_type:
+            return "800-2,000 kg"
+        elif "Bus" in vehicle_type:
+            return "4,000-10,000 kg"
+
+        return "Specification available"
 
     def _live_price(self, product: ExtractedProduct) -> str | None:
         settings = get_settings()

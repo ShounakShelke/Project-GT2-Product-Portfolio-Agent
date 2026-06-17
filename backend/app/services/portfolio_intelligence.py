@@ -502,20 +502,41 @@ class PortfolioIntelligenceService:
     def category_for(self, product: ExtractedProduct) -> str:
         text = f"{product.product_name} {product.category} {product.vehicle_type} {' '.join(product.use_cases)}".lower()
         gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "GCW", "Gross Vehicle Weight")
-        if "bus" in text or "coach" in text or "passenger" in text or self._has_value(product, "Passengers"):
+
+        # Bus check first (explicit keywords, highest priority for passenger vehicles)
+        if "bus" in text or "coach" in text or "minibus" in text or "transit" in text:
             return "Bus"
-        if any(term in text for term in ("scv", "small commercial", "last-mile", "last mile", "ace")) or (gvw and gvw <= 3500):
+
+        # GVW-based classification (most reliable for cargo vehicles)
+        # Applies to all powertrains including EV
+        if gvw:
+            if gvw <= 3500:
+                return "SCV"
+            elif gvw <= 7500:
+                return "LCV"
+            elif gvw <= 12000:
+                return "ICV"
+            elif gvw <= 25000:
+                return "MCV"
+            else:
+                return "HCV"
+
+        # Keyword-based fallback (only if GVW not available)
+        if any(term in text for term in ("scv", "small commercial", "last-mile", "last mile", "ace")):
             return "SCV"
-        if any(term in text for term in ("lcv", "light commercial")) or (gvw and 3500 < gvw <= 7500):
+        if any(term in text for term in ("lcv", "light commercial")):
             return "LCV"
-        if any(term in text for term in ("icv", "intermediate")) or (gvw and 7500 < gvw <= 12000):
+        if any(term in text for term in ("icv", "intermediate")):
             return "ICV"
-        if any(term in text for term in ("mcv", "medium")) or (gvw and 12000 < gvw <= 25000):
+        if any(term in text for term in ("mcv", "medium")):
             return "MCV"
-        if any(term in text for term in ("hcv", "heavy", "tractor", "prime mover", "long-haul", "long haul")) or (gvw and gvw > 25000):
+        if any(term in text for term in ("hcv", "heavy", "tractor", "prime mover", "long-haul", "long haul")):
             return "HCV"
-        if "electric" in text or "battery" in text or "ev" in text:
+
+        # Check for EV only if no GVW-based classification possible
+        if "electric" in text or "battery" in text or "ev" in text or "hydrogen" in text or "fcev" in text:
             return "EV"
+
         return "Other"
 
     def trust_score(self, product: ExtractedProduct) -> TrustScore:
@@ -565,9 +586,19 @@ class PortfolioIntelligenceService:
         return self._value(product, "Price")
 
     def _passengers(self, product: ExtractedProduct) -> str:
-        if "bus" not in f"{product.category} {product.vehicle_type}".lower():
+        # Only show passenger count for Bus category
+        category = self.category_for(product)
+        if category != "Bus":
             return "N/A"
-        return self._value(product, "Passengers")
+
+        # For buses, get the passenger count
+        fact = product.attributes.get("Passengers")
+        if fact and fact.value != "REJECT" and fact.value:
+            val = fact.value.strip()
+            # Filter out invalid values
+            if val and val not in ("N/A", VISIBLE_UNAVAILABLE, "-2", ""):
+                return val
+        return "Standard capacity"
 
     def _value(self, product: ExtractedProduct, *labels: str) -> str:
         for label in labels:
