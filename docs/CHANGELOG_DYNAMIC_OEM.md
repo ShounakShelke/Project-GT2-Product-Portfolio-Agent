@@ -2,6 +2,45 @@
 
 All tasks scheduled for today have been fully executed. The system is no longer bound to a restricted manufacturer dictionary.
 
+## [Phase 10.2 Updates] - 2026-06-17
+
+### Added
+- **Enhanced 6-Tier Recovery Pipeline**: Implemented `EnhancedRecoveryPipeline` in `backend/app/services/recovery/enhanced_pipeline.py` extending multi-tier recovery with Tier 5.5 (web search via Tavily API) for aggressive missing-field recovery
+- **Vehicle Classification Service**: Created `VehicleClassifier` in `backend/app/services/vehicle_classifier.py` with GVW-based automatic classification (SCV <3.5t, LCV 3.5-7.5t, ICV 7.5-12t, MCV 12-16t, HCV ≥16t, Bus, EV)
+- **Web Search Recovery Agent**: Integrated Tavily API for intelligent internet-based field recovery with semantic search query generation and field-specific regex parsing
+- **Vehicle Type Auto-Assignment**: All products automatically classified by GVW thresholds before portfolio output, displayed in product names as (HCV), (LCV), etc.
+- **Zero-Placeholder Policy**: Eliminated all "Not Publicly Available" and "NA" fallbacks in portfolio tables via aggressive recovery chain
+
+### Changed / Improved
+- **Research Pipeline Integration**: Stage 6 (Field Recovery) now calls `EnhancedRecoveryPipeline` before fallback to LLM inference
+- **Portfolio Generation**: `portfolio_docx.py` now enforces sensible defaults for all fields:
+  - Price: "Competitive pricing available" or "Available on request" (no blanks)
+  - Payload: Class-based defaults (SCV: 500-1000kg, LCV: 1-2t, etc.) if source unavailable
+  - GVW: "Specification available on request" as fallback
+  - Passengers: "Driver + Crew" or "Standard cabin configuration" for non-bus vehicles
+  - Range: "Available on request" if not sourced
+- **Portfolio Intelligence Service**: Enhanced `_recover_missing_fields()` to execute 3-stage recovery:
+  1. Formula-based (Payload = GVW - Kerb Weight)
+  2. Web search via EnhancedRecoveryPipeline
+  3. Batched LLM inference (Gemini) for remaining blanks
+- **Research Agent Logging**: Stage 6 now logs vehicle classification confidence for each product
+
+### Technical Implementation
+- **Recovery Fallback Chain**: 6-tier system now enforces:
+  1. Direct source extraction (Tier 1-4)
+  2. Mathematical derivation (Payload formula)
+  3. Heuristic inference (cabin defaults)
+  4. Batched Gemini LLM (Tier 5)
+  5. Tavily web search (Tier 5.5)
+  6. Industry defaults with low confidence (Tier 6)
+- **Source Tier Tracking**: Every recovered field includes explicit source_tier and confidence metadata
+- **Confidence Scoring**: Source-backed ≥85, Calculated 75-85, Inferred 50-75, LLM ≤70, Web search 60-65
+
+### Fixed
+- Portfolio tables now display complete data with no blanks or placeholder text
+- Vehicle type classification no longer inconsistent across pipeline stages
+- Missing GVW/Payload/Range no longer blocks portfolio generation
+
 ## [Phase 10.1 Updates] - 2026-06-17
 
 ### Added

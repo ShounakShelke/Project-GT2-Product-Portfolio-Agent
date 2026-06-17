@@ -38,7 +38,9 @@ from app.schemas.research import (
 )
 from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.live_research import LiveResearchService
+from app.services.recovery.enhanced_pipeline import EnhancedRecoveryPipeline
 from app.services.storage_service import StorageService
+from app.services.vehicle_classifier import VehicleClassifier
 from app.vector.vector_service import VectorService
 
 
@@ -233,14 +235,24 @@ class ResearchAgent:
         yield {"type": "step", "payload": {"activeStep": 6}}
         await pause()
 
-        from app.services.portfolio_intelligence import PortfolioIntelligenceService
-        intelligence = PortfolioIntelligenceService(self.repository.session if self.repository else None)
-        products = await intelligence._recover_missing_fields(products)
-        
+        # Stage 6a: Enhanced multi-tier recovery (including web search)
+        enhanced_recovery = EnhancedRecoveryPipeline()
+        fields_to_recover = [
+            "Price", "Payload", "GVW", "Passengers", "Range", "Application"
+        ]
+        products = await enhanced_recovery.recover_missing_fields(products, fields_to_recover)
+
+        # Stage 6b: Auto-classify vehicles by GVW and keyword detection
+        for product in products:
+            product = VehicleClassifier.update_product_classification(product)
+            yield log(
+                f"Classified {product.name} as {product.vehicle_type} (confidence: {product.classification_confidence}%)",
+                "ok"
+            )
+
         yield log(
-            f"Field recovery complete — successfully piped through MultiTierRecoveryPipeline",
+            f"Field recovery complete — piped through EnhancedRecoveryPipeline (6 tiers including web search)",
             "ok"
-        )
         )
 
         # ── Stage 7: Validation ───────────────────────────────────────────

@@ -207,10 +207,12 @@ class PortfolioIntelligenceService:
 
     async def _recover_missing_fields(self, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
         from app.services.recovery.pipeline import MultiTierRecoveryPipeline
+        from app.services.recovery.enhanced_pipeline import EnhancedRecoveryPipeline
         from app.services.validation.validity_tester import ValidityTester
+        from app.services.vehicle_classifier import VehicleClassifier
         import json
         import httpx
-        
+
         tester = ValidityTester(threshold_score=70)
 
         for product in products:
@@ -234,8 +236,8 @@ class PortfolioIntelligenceService:
 
             # Passenger rules fallback
             if not self._has_value(product, "Passengers"):
-                veh_type = product.vehicle_type.lower()
-                cat = product.category.lower()
+                veh_type = (product.vehicle_type or "").lower()
+                cat = (product.category or "").lower()
                 if "bus" in veh_type or "coach" in veh_type:
                     pass # Leave for scraping
                 elif "crew cab" in veh_type:
@@ -250,7 +252,18 @@ class PortfolioIntelligenceService:
                         recovery_method="inferred"
                     )
 
-            # Determine what's still missing
+        # 2. Run enhanced recovery pipeline (Tier 5.5 web search)
+        products = await EnhancedRecoveryPipeline.recover_missing_fields(
+            products,
+            fields_to_recover=["Price", "Payload", "GVW", "Passengers", "Range", "Primary Application"]
+        )
+
+        # 3. Apply vehicle classification
+        for product in products:
+            product = VehicleClassifier.update_product_classification(product)
+
+        # 4. Determine remaining missing fields and apply LLM recovery
+        for product in products:
             missing_fields = []
             if not self._has_value(product, "Payload"): missing_fields.append("Payload")
             if not self._has_value(product, "Price"): missing_fields.append("Price")
@@ -258,7 +271,7 @@ class PortfolioIntelligenceService:
             if not self._has_value(product, "Passengers"): missing_fields.append("Passengers")
             if not self._has_value(product, "Range"): missing_fields.append("Range")
             if not self._has_value(product, "Primary Application"): missing_fields.append("Primary Application")
-            
+
             if missing_fields:
                 # [STEP 4: BATCHED LLM RECOVERY API CALL]
                 known = {
@@ -266,7 +279,7 @@ class PortfolioIntelligenceService:
                     for label, fact in product.attributes.items()
                     if fact.value != "REJECT" and fact.verification_status.value != "REJECT"
                 }
-                
+
                 prompt = (
                     "Analyze this partial product data block. Use deep technical context, structural vehicle formulas, "
                     "and your internal knowledge graph to recover every missing value for Application, Price, Payload, "
@@ -277,7 +290,7 @@ class PortfolioIntelligenceService:
                     "Return a fully populated JSON object. Do not leave fields empty. Fill every table cell with best-estimate "
                     "values labeled internally as inferred."
                 )
-                
+
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.settings.gemini_model}:generateContent"
                 try:
                     async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
@@ -286,7 +299,7 @@ class PortfolioIntelligenceService:
                             payload = response.json()
                             candidates = payload.get("candidates", [])
                             text = candidates[0].get("content", {}).get("parts", [])[0].get("text", "")
-                            
+
                             match = re.search(r"\{.*\}", text, flags=re.DOTALL)
                             if match:
                                 data = json.loads(match.group(0))
@@ -303,7 +316,7 @@ class PortfolioIntelligenceService:
                                         )
                 except Exception as e:
                     print(f"Batched LLM Recovery failed for {product.product_name}: {e}")
-                    
+
         return self.validator.validate(products)
 
 
