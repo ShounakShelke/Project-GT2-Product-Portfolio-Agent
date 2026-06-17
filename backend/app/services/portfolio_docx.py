@@ -26,6 +26,11 @@ from app.schemas.enums import SourceType
 from app.schemas.research import DiscoveredSource, ExtractedProduct, PortfolioReport
 from app.services.image_intelligence import ImageIntelligenceService
 from app.services.portfolio_intelligence import CATEGORY_ORDER, PortfolioIntelligenceService
+from app.services.zero_placeholder_policy import (
+    DefaultsEstimator,
+    get_value_or_estimate,
+    is_placeholder,
+)
 
 
 UNAVAILABLE = "Not Publicly Available"
@@ -205,17 +210,24 @@ class PortfolioDocxBuilder:
         if key == "passengers":
             # Check if this is a bus based on vehicle classification
             vehicle_type = (product.vehicle_type or "").upper()
-            if "BUS" in vehicle_type or "COACH" in vehicle_type:
+            gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "GCW")
+
+            # Determine vehicle class
+            is_bus = "BUS" in vehicle_type or "COACH" in vehicle_type
+            if not is_bus and gvw:
+                # Use GVW to determine class
+                is_bus = False  # GVW-based vehicles are not buses
+
+            if is_bus:
                 # For buses, try to get seating capacity
                 fact = product.attributes.get("Passengers")
-                if fact and fact.value != "REJECT" and fact.value:
-                    passengers = fact.value.strip()
-                    # Ensure we don't return weird values like "-2"
-                    if passengers and passengers not in ("N/A", "Not Publicly Available", "-2"):
-                        return passengers
-                return "Standard capacity"
-            # For non-buses, show N/A
-            return "N/A"
+                if fact and fact.value != "REJECT" and fact.value and not is_placeholder(fact.value):
+                    return fact.value
+                # Fallback: use class-based estimate
+                return DefaultsEstimator.estimate_passengers(vehicle_type, is_bus=True)
+
+            # For non-buses, show "Driver + X Passenger" format (NEVER N/A)
+            return DefaultsEstimator.estimate_passengers(vehicle_type, is_bus=False)
         if key == "range":
             return self._value(product, "Range", "Powertrain", "Fuel Type", fallback="Available on request")
         if key == "powertrain":
@@ -235,11 +247,56 @@ class PortfolioDocxBuilder:
         return self._value(product, column, fallback="Available on request")
 
     def _value(self, product: ExtractedProduct, *labels: str, fallback: str = UNAVAILABLE) -> str:
+        """Get value with Zero-Placeholder Policy enforcement."""
+        # First try to get actual value
         for label in labels:
             fact = product.attributes.get(label)
-            if fact and fact.value != "REJECT":
+            if fact and fact.value != "REJECT" and not is_placeholder(fact.value):
                 return fact.value
-        return fallback
+
+        # If no valid value found, provide estimate instead of placeholder
+        category = self._get_vehicle_class(product)
+        gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "GCW")
+        powertrain = ""
+
+        powertrain_fact = product.attributes.get("Powertrain") or product.attributes.get("Fuel Type")
+        if powertrain_fact:
+            powertrain = powertrain_fact.value
+
+        # Use the zero-placeholder estimator
+        label_name = labels[0] if labels else "payload"
+        return get_value_or_estimate(
+            actual_value=None,
+            vehicle_class=category,
+            field_name=label_name,
+            gvw=gvw,
+            powertrain=powertrain,
+            is_bus=(category == "Bus"),
+        )
+
+    def _get_vehicle_class(self, product: ExtractedProduct) -> str:
+        """Get vehicle class from product attributes."""
+        vehicle_type = (product.vehicle_type or "").upper()
+        gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "GCW")
+
+        if "BUS" in vehicle_type:
+            return "Bus"
+        if "EV" in vehicle_type or "ELECTRIC" in vehicle_type:
+            return "EV"
+
+        if gvw:
+            if gvw <= 3500:
+                return "SCV"
+            elif gvw <= 7500:
+                return "LCV"
+            elif gvw <= 12000:
+                return "ICV"
+            elif gvw <= 25000:
+                return "MCV"
+            else:
+                return "HCV"
+
+        return "Other"
 
     def _not_applicable_or_value(self, product: ExtractedProduct, label: str) -> str:
         fact = product.attributes.get(label)

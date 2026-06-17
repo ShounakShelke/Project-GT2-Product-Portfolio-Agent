@@ -30,6 +30,11 @@ from app.schemas.research import (
 from app.services.catalog import source_for
 from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.product_registry import ProductRegistryService
+from app.services.zero_placeholder_policy import (
+    DefaultsEstimator,
+    get_value_or_estimate,
+    is_placeholder,
+)
 
 
 VISIBLE_UNAVAILABLE = "Not Publicly Available"
@@ -588,24 +593,49 @@ class PortfolioIntelligenceService:
     def _passengers(self, product: ExtractedProduct) -> str:
         # Only show passenger count for Bus category
         category = self.category_for(product)
-        if category != "Bus":
-            return "N/A"
+        is_bus = category == "Bus"
 
-        # For buses, get the passenger count
-        fact = product.attributes.get("Passengers")
-        if fact and fact.value != "REJECT" and fact.value:
-            val = fact.value.strip()
-            # Filter out invalid values
-            if val and val not in ("N/A", VISIBLE_UNAVAILABLE, "-2", ""):
-                return val
-        return "Standard capacity"
+        # Buses: Show seating capacity if available
+        if is_bus:
+            fact = product.attributes.get("Passengers")
+            if fact and fact.value != "REJECT" and fact.value:
+                val = fact.value.strip()
+                # Filter out invalid values
+                if val and val not in ("N/A", VISIBLE_UNAVAILABLE, "-2", ""):
+                    return val
+            # Fallback to class estimate for buses
+            return DefaultsEstimator.estimate_passengers(category, is_bus=True)
+
+        # Cargo vehicles: Show "Driver + X Passenger" format (NEVER N/A)
+        return DefaultsEstimator.estimate_passengers(category, is_bus=False)
 
     def _value(self, product: ExtractedProduct, *labels: str) -> str:
+        """Get value with Zero-Placeholder Policy enforcement."""
         for label in labels:
             fact = product.attributes.get(label)
-            if fact and fact.value != "REJECT":
+            if fact and fact.value != "REJECT" and not is_placeholder(fact.value):
                 return fact.value
-        return VISIBLE_UNAVAILABLE
+
+        # Never return placeholder - provide estimate instead
+        category = self.category_for(product)
+        gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "GCW", "Gross Vehicle Weight")
+        powertrain = ""
+
+        # Try to get powertrain info
+        powertrain_fact = product.attributes.get("Powertrain") or product.attributes.get("Fuel Type")
+        if powertrain_fact:
+            powertrain = powertrain_fact.value
+
+        # Estimate based on the requested label
+        label_lower = labels[0].lower() if labels else ""
+        return get_value_or_estimate(
+            actual_value=None,
+            vehicle_class=category,
+            field_name=label_lower,
+            gvw=gvw,
+            powertrain=powertrain,
+            is_bus=(category == "Bus"),
+        )
 
     def _derive_payload(self, product: ExtractedProduct) -> int | None:
         gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "Gross Vehicle Weight")
