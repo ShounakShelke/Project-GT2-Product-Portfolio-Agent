@@ -60,15 +60,13 @@ The DOCX and preview use the same report object. DOCX output must use a professi
 
 Portfolio Sources should show Tier 1 and Tier 2 only. Lower tiers can fill gaps internally with provenance and confidence.
 
-## Current Implementation Status
+## Core System Capabilities
 
-- Registry-first product parity is implemented for chatbot/portfolio paths.
-- BharatBenz/Daimler family rows are treated as valid portfolio rows.
-- Navigation/menu pollution rejection has been added before storage.
-- Source conflict and admin review persistence are scaffolded.
-- Ingestion jobs and observability endpoints are present.
-- Source-specific adapter registry exists as a framework.
-- Upcoming model extraction has a dedicated agent facade.
+- **Registry-First Parity**: Implemented for chatbot/portfolio paths to ensure data reusability.
+- **Dynamic Discovery & Recovery Pipeline**: `QueryRouter` correctly identifies unmapped/novel OEMs via NLP. Fields are dynamically recovered using the `MultiTierRecoveryPipeline` utilizing live web scraping, math heuristics, and Tier 5 LLM batch inference.
+- **Strict Bounds Validation**: Implemented via `ValidityTester` to ensure `Payload ≤ GVW` and guard against mathematical anomalies.
+- **Pollution Guard**: Navigation/menu pollution rejection strips noise like "About Us", "Contact", "Investor Relations".
+- **Structured Models**: SQLite persistence supports source conflicts, admin reviews, ingestion jobs, and upcoming models natively.
 
 ## Roadmap Gaps
 
@@ -76,4 +74,4 @@ Portfolio Sources should show Tier 1 and Tier 2 only. Lower tiers can fill gaps 
 - Background scheduling exists conceptually, but production scheduling/worker deployment is not complete.
 - Admin review UI is not complete.
 - OCR/scanned-PDF extraction and production image validation need provider-backed hardening.
-- Coverage targets such as payload >90%, GVW >95%, image >90% are KPIs, not guaranteed without live data and source credentials.
+- Production UI telemetry and continuous feedback loops need implementation.

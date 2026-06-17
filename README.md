@@ -2,18 +2,16 @@
 
 DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product intelligence platform for discovering, validating, storing, retrieving, explaining, comparing, and reporting OEM product intelligence.
 
-## Current Status
+## Core Features & Capabilities
 
-- DRAF is now moving from request-time research toward a **registry-first persistent intelligence platform**.
-- Chatbot and Portfolio Generator are wired around a shared `ProductRegistryService` so validated products can be reused instead of rediscovered separately.
-- The Portfolio Generator supports grouped catalogue preview through `POST /portfolio/preview` and downloadable DOCX through `POST /portfolio/docx`.
-- Portfolio reports use fixed business-facing columns: Image, Name, Application, Price, Payload, GVW, Passengers, Range.
-- Portfolio source display is being tightened to show only Tier 1 and Tier 2 sources, while lower-tier evidence remains internal enrichment.
-- Phase-3 SQLite models have been added additively for OEMs, product variants, product facts, product sources, product images, categories, upcoming models, source conflicts, admin reviews, ingestion jobs, and portfolio report snapshots.
-- Navigation/menu pollution guards reject text such as About Us, Contact Us, Media Center, News, Investor Relations, Careers, CSR, Press Release, and View More menus before storage.
-- The Daimler/BharatBenz parity bug is addressed at the registry level: family rows such as BharatBenz MDT, HDT R, HDT RT, HDT C, HDT T, and Bus Chassis Family are valid portfolio rows.
-- Gemini Vision, Google CSE, Tavily, Firecrawl, Gemini, and Groq remain provider-gated through environment variables.
-- Full enterprise targets such as high-coverage live extraction for all 34 OEMs, image coverage above 90%, payload coverage above 90%, production dashboards, and manual review UI remain roadmap/KPI work.
+- **Registry-First Architecture**: DRAF leverages a persistent intelligence platform. Chatbot and Portfolio Generator are wired around a shared `ProductRegistryService` so validated products can be reused instead of rediscovered separately.
+- **Dynamic OEM Discovery**: The system can identify and build intelligence for any commercial vehicle manufacturer globally using NLP entity extraction, removing the hardcoded 34-OEM limitation.
+- **Multi-Tier Recovery Pipeline**: Automatically fills in missing product dimensions (GVW, Payload, Price, Passengers) via domain-specific heuristic math (e.g. `Payload = GVW - Kerb`), cabin layout assumptions, and a centralized `TieredScraperMixin` for live searches (Tavily/Firecrawl).
+- **Batched Fallback Extraction (Tier 5)**: Utilizes Gemini API inference to process entire arrays of missing product fields in a single HTTP request to significantly reduce latency and API overhead.
+- **Portfolio Generation**: Supports grouped catalogue preview through `POST /portfolio/preview` and downloadable DOCX through `POST /portfolio/docx`. Portfolio reports use fixed business-facing columns: Image, Name, Application, Price, Payload, GVW, Passengers, Range.
+- **Strict Evidence & Validation Bounds**: Enforces hard constraints via `ValidityTester` (ensuring Payload ≤ GVW) and prevents menu/navigation pollution (About Us, Contact Us, etc.) before storage. Portfolio source display is tightened to show only Tier 1 and Tier 2 sources.
+- **Phase-3 Models**: SQLite models natively support OEMs, product variants, facts, sources, images, categories, upcoming models, conflicts, admin reviews, and portfolio report snapshots.
+- **LLM/Search Integrations**: Gemini Vision, Google CSE, Tavily, Firecrawl, Gemini, and Groq are supported through environment variables.
 
 ## Run
 

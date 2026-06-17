@@ -48,8 +48,8 @@ graph TD
 * **Goal:** Parses unstructured text into `ExtractedProduct` schemas, identifying key vehicle attributes (GVW, Payload, Price, Powertrain, Applications).
 
 ### 6. Field Recovery
-* **Agent:** `RecoveryOrchestrator` + `GVWRecoveryAgent`
-* **Goal:** Runs application, payload, weight, and price recovery algorithms. Performs mathematical derivations (e.g. Payload = GVW - Kerb Weight) and LLM-assisted inferences when facts are missing.
+* **Agent:** `MultiTierRecoveryPipeline` (`PortfolioIntelligenceService`) + `GVWRecoveryAgent` + `TieredScraperMixin`
+* **Goal:** Runs application, payload, weight, passenger, and price recovery algorithms. Performs mathematical derivations (e.g. `Payload = GVW - Kerb Weight`), uses heuristics for passenger layouts, and triggers Tier 5 Batched LLM inference + live web scraping when gaps remain.
 
 ### 7. Validation
 * **Agent:** `FactValidator` + `product_validation.py`

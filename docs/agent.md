@@ -24,8 +24,9 @@ This file lists the active and scaffolded agents/services in the DRAF backend af
 | Agent | Path | Status | Responsibility |
 |---|---|---|---|
 | Extraction Agent | `backend/app/agents/extraction.py` | Active | Extracts seed products and document-derived vehicle families. |
-| Recovery Orchestrator | `backend/app/agents/recovery.py` | Active | Orchestrates Application, Payload, and Price recovery engines. |
-| Application/Payload/Price Recovery | `backend/app/agents/recovery.py` | Active | Infers usage profiles and mathematically checks payloads/pricing aliases. |
+| Multi-Tier Recovery Pipeline | `backend/app/services/portfolio_intelligence.py` | Active | Orchestrates Batched LLM field recovery (Tier 5) for payload, price, and applications. |
+| Tiered Scraper Mixin | `backend/app/utils/scraper_utils.py` | Active | Provides centralized live search capabilities via Tavily/Firecrawl with timeout boundaries. |
+| Application/Payload/Price Recovery | `backend/app/agents/recovery.py` | Active | Infers usage profiles and mathematically checks payloads/pricing aliases (`Payload = GVW - Kerb Weight`). |
 | GVW Recovery Agent | `backend/app/agents/gvw_recovery.py` | Active | Derives GVW, GCW, and GTW combinations from payload algorithms. |
 | Fact Validator | `backend/app/agents/validation.py` | Active | Marks facts verified, partial, or rejected based on source tiers. |
 | Navigation/Menu Cleaner Agents | `backend/app/agents/product_validation.py` | Active | Detects and converts menu/navigation pollution to `REJECT`. |
