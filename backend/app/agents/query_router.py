@@ -92,6 +92,27 @@ class QueryRouter:
         for _, _, canonical in sorted(manufacturer_hits):
             if canonical not in manufacturers:
                 manufacturers.append(canonical)
+                
+        # [STEP 1: NLP COMPONENT & ENTITY EXTRACTION]
+        # Dynamically isolate unknown commercial vehicle manufacturer
+        if not manufacturers:
+            import re
+            # Light NER heuristic: look for Capitalized Words before keywords like "portfolio", "trucks", "ev", "commercial"
+            # Or just take capitalized strings if they appear in a known pattern "Analyze [Brand] commercial..."
+            match = re.search(r'(?:analyze|about|for|specs of|portfolio of)\s+([A-Z][a-zA-Z0-9-]*(?:\s+[A-Z][a-zA-Z0-9-]*)*)', query, re.IGNORECASE)
+            if match:
+                extracted_brand = match.group(1).title()
+                if extracted_brand.lower() not in {"all", "the", "commercial", "electric"}:
+                    manufacturers.append(extracted_brand)
+            else:
+                # Fallback: find any sequence of capitalized words
+                caps = re.findall(r'\b[A-Z][a-zA-Z0-9-]*\b', query)
+                if caps:
+                    # Exclude common non-brands
+                    candidate = " ".join([c for c in caps if c.lower() not in {"analyze", "portfolio", "cv", "ev"}])
+                    if candidate and len(candidate) > 2:
+                        manufacturers.append(candidate)
+
         if self._asks_all_configured_oems(q):
             aliases = alias_map()
             manufacturers = [aliases.get(row["name"].lower(), row["name"]) for row in all_oems()]

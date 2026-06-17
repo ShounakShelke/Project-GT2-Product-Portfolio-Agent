@@ -19,6 +19,29 @@ class GVWRecoveryAgent:
                 fact.field_key = "gvw"
                 return fact
                 
+        # Fallback mathematical recovery: GVW = Payload + Kerb Weight
+        payload_fact = product.attributes.get("Payload") or product.attributes.get("loading capacity")
+        kerb_fact = product.attributes.get("Kerb Weight") or product.attributes.get("unladen weight")
+        if payload_fact and kerb_fact:
+            try:
+                p_val = float(re.sub(r'[^\d.]', '', payload_fact.value))
+                k_val = float(re.sub(r'[^\d.]', '', kerb_fact.value))
+                if p_val > 0 and k_val > 0:
+                    gvw_val = p_val + k_val
+                    return FactValue(
+                        value=f"{int(gvw_val)} kg",
+                        source=payload_fact.source,
+                        evidence_weight=85,
+                        evidence_text="Calculated explicitely using: GVW = Payload + Kerb Weight",
+                        source_tier=payload_fact.source_tier,
+                        confidence=85,
+                        recovery_method="calculated",
+                        field_key="gvw",
+                        value_type="number"
+                    )
+            except Exception:
+                pass
+
         # If no fact exists, we try LLM-assisted recovery
         if not self.settings.enable_live_fetch or not self.settings.gemini_api_key:
             return None

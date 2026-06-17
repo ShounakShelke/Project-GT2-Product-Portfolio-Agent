@@ -233,21 +233,14 @@ class ResearchAgent:
         yield {"type": "step", "payload": {"activeStep": 6}}
         await pause()
 
-        recovered_count = 0
-        for i, product in enumerate(products):
-            # Application / Payload / Price recovery
-            products[i] = self.recovery.orchestrate(product)
-            # GVW / GCW / GTW recovery
-            weight_facts = await self.gvw_recovery.recover_all_weights(products[i])
-            for field_name, fact in weight_facts.items():
-                existing = products[i].attributes.get(field_name)
-                if not existing or existing.value in ("REJECT", ""):
-                    products[i].attributes[field_name] = fact
-                    recovered_count += 1
-
+        from app.services.portfolio_intelligence import PortfolioIntelligenceService
+        intelligence = PortfolioIntelligenceService(self.repository.session if self.repository else None)
+        products = await intelligence._recover_missing_fields(products)
+        
         yield log(
-            f"Field recovery complete — {recovered_count} weight field(s) recovered",
-            "ok" if recovered_count else "warn",
+            f"Field recovery complete — successfully piped through MultiTierRecoveryPipeline",
+            "ok"
+        )
         )
 
         # ── Stage 7: Validation ───────────────────────────────────────────

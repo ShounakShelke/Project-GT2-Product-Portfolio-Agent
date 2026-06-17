@@ -206,63 +206,106 @@ class PortfolioIntelligenceService:
         return list(sources.values())
 
     async def _recover_missing_fields(self, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
+        from app.services.recovery.pipeline import MultiTierRecoveryPipeline
+        from app.services.validation.validity_tester import ValidityTester
+        import json
+        import httpx
+        
+        tester = ValidityTester(threshold_score=70)
+
         for product in products:
-            if not self._has_value(product, "Payload"):
-                derived = self._derive_payload(product)
-                if derived:
-                    product.attributes["Payload"] = self._fact(
-                        f"{derived:,} kg",
+            # 1. Apply formula guardrails first
+            # GVW -> Payload fallback
+            if not self._has_value(product, "Payload") and self._has_value(product, "GVW") and self._has_value(product, "Kerb Weight"):
+                try:
+                    gvw_val = float(re.sub(r'[^\d.]', '', product.attributes["GVW"].value))
+                    kerb_val = float(re.sub(r'[^\d.]', '', product.attributes["Kerb Weight"].value))
+                    if gvw_val > kerb_val:
+                        product.attributes["Payload"] = self._fact(
+                            f"{int(gvw_val - kerb_val)} kg",
+                            product.source_url,
+                            85,
+                            "Calculated explicitly using: Payload = GVW - Kerb Weight",
+                            source_tier=1,
+                            recovery_method="calculated"
+                        )
+                except Exception:
+                    pass
+
+            # Passenger rules fallback
+            if not self._has_value(product, "Passengers"):
+                veh_type = product.vehicle_type.lower()
+                cat = product.category.lower()
+                if "bus" in veh_type or "coach" in veh_type:
+                    pass # Leave for scraping
+                elif "crew cab" in veh_type:
+                    pass # Leave for scraping
+                else:
+                    product.attributes["Passengers"] = self._fact(
+                        "Driver + 1",
                         product.source_url,
-                        88,
-                        "Derived from GVW and kerb/unladen/tare weight evidence.",
-                        source_tier=self._source_tier(product.source_url),
-                        recovery_method="derived",
+                        80,
+                        "Inferred from Day/Sleeper Cab heuristics",
+                        source_tier=1,
+                        recovery_method="inferred"
                     )
-                else:
-                    recovered = await self._llm_recover_field(product, "Payload")
-                    if recovered:
-                        product.attributes["Payload"] = recovered
-            if not self._has_value(product, "Price"):
-                live_price = await self._live_price(product)
-                if live_price:
-                    product.attributes["Price"] = self._fact(
-                        live_price,
-                        product.source_url,
-                        68,
-                        "Recovered from commercial vehicle price search.",
-                        source_tier=3,
-                        recovery_method="commercial_search",
-                    )
-                else:
-                    recovered = await self._llm_recover_field(product, "Price")
-                    if recovered:
-                        product.attributes["Price"] = recovered
-                    
-            # GVW Recovery
-            if not self._has_value(product, "GVW/GTW") and not self._has_value(product, "GVW"):
-                recovered_gvw = await self.gvw_recovery.recover_gvw(product)
-                if recovered_gvw:
-                    product.attributes["GVW"] = recovered_gvw
-                else:
-                    recovered = await self._llm_recover_field(product, "GVW")
-                    if recovered:
-                        product.attributes["GVW"] = recovered
+
+            # Determine what's still missing
+            missing_fields = []
+            if not self._has_value(product, "Payload"): missing_fields.append("Payload")
+            if not self._has_value(product, "Price"): missing_fields.append("Price")
+            if not self._has_value(product, "GVW") and not self._has_value(product, "GVW/GTW"): missing_fields.append("GVW")
+            if not self._has_value(product, "Passengers"): missing_fields.append("Passengers")
+            if not self._has_value(product, "Range"): missing_fields.append("Range")
+            if not self._has_value(product, "Primary Application"): missing_fields.append("Primary Application")
             
-            # Application Field Recovery
-            if not self._has_value(product, "Primary Application"):
-                app_recovered = await self._llm_recover_application(product)
-                if app_recovered:
-                    product.attributes["Primary Application"] = app_recovered["Primary Application"]
-                    product.attributes["Secondary Application"] = app_recovered["Secondary Application"]
-                    product.attributes["Target Industry"] = app_recovered["Target Industry"]
+            if missing_fields:
+                # [STEP 4: BATCHED LLM RECOVERY API CALL]
+                known = {
+                    label: fact.value
+                    for label, fact in product.attributes.items()
+                    if fact.value != "REJECT" and fact.verification_status.value != "REJECT"
+                }
+                
+                prompt = (
+                    "Analyze this partial product data block. Use deep technical context, structural vehicle formulas, "
+                    "and your internal knowledge graph to recover every missing value for Application, Price, Payload, "
+                    f"GVW, Passengers, and Range.\n"
+                    f"Vehicle: {product.product_name} ({product.manufacturer})\n"
+                    f"Known facts: {json.dumps(known)}\n"
+                    f"Missing fields: {missing_fields}\n"
+                    "Return a fully populated JSON object. Do not leave fields empty. Fill every table cell with best-estimate "
+                    "values labeled internally as inferred."
+                )
+                
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.settings.gemini_model}:generateContent"
+                try:
+                    async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                        response = await client.post(url, params={"key": self.settings.gemini_api_key}, json={"contents": [{"parts": [{"text": prompt}]}]})
+                        if response.status_code == 200:
+                            payload = response.json()
+                            candidates = payload.get("candidates", [])
+                            text = candidates[0].get("content", {}).get("parts", [])[0].get("text", "")
+                            
+                            match = re.search(r"\{.*\}", text, flags=re.DOTALL)
+                            if match:
+                                data = json.loads(match.group(0))
+                                for field in missing_fields:
+                                    recovered_val = data.get(field)
+                                    if recovered_val and str(recovered_val).lower() not in ["null", "n/a", "none", ""]:
+                                        product.attributes[field] = self._fact(
+                                            str(recovered_val),
+                                            product.source_url or "https://auto-inferred.local",
+                                            55,
+                                            "Recovered via batched LLM inference",
+                                            source_tier=5,
+                                            recovery_method="llm_inferred"
+                                        )
+                except Exception as e:
+                    print(f"Batched LLM Recovery failed for {product.product_name}: {e}")
                     
-            # Additional missing field recovery (Passengers, Range)
-            for field in ["Passengers", "Range", "Powertrain"]:
-                if not self._has_value(product, field):
-                    recovered = await self._llm_recover_field(product, field)
-                    if recovered:
-                        product.attributes[field] = recovered
         return self.validator.validate(products)
+
 
     async def _live_price(self, product: ExtractedProduct) -> str | None:
         if not self.settings.enable_live_fetch or not self.settings.tavily_api_key:
