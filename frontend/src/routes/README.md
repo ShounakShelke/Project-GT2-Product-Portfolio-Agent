@@ -1,30 +1,21 @@
-# Frontend Routes
+# Routes
 
-TanStack Start uses file-based routing.
+TanStack Start uses **file-based routing**. Every `.tsx` file in this directory
+is a route. Do **not** create `src/pages/`, `src/routes/_app/index.tsx`, or
+`app/layout.tsx` — those are Next.js / Remix conventions. The only root layout
+is `src/routes/__root.tsx`.
 
-| File | URL | Purpose |
-|---|---|---|
-| `__root.tsx` | all routes | App shell and providers. |
-| `index.tsx` | `/` | DRAF workstation. |
+## Conventions
 
-## API Client
+| File | URL |
+| --- | --- |
+| `index.tsx` | `/` |
+| `about.tsx` | `/about` |
+| `users/index.tsx` | `/users` |
+| `users/$id.tsx` | `/users/:id` (dynamic — bare `$`, no curly braces) |
+| `posts/{-$category}.tsx` | `/posts/:category?` (optional segment) |
+| `files/$.tsx` | `/files/*` (splat — read via `_splat` param, never `*`) |
+| `_layout.tsx` | layout route (renders children via `<Outlet />`) |
+| `__root.tsx` | app shell — wraps every page; preserve `<Outlet />` |
 
-The workstation uses `frontend/src/lib/draf-api.ts`.
-
-Primary endpoints:
-
-```text
-POST /query/stream
-POST /portfolio/preview
-POST /portfolio/docx
-```
-
-The UI renders the chatbot Answer and Sources separately. The Portfolio Generator renders grouped category preview data and downloads the DOCX catalogue.
-
-## Phase-3 UI Status
-
-- Existing UI supports the chatbot, `draf-system.log`, portfolio preview, and DOCX generation.
-- Admin review, ingestion-job history, and observability endpoints are available backend surfaces.
-- Dedicated frontend panels for review queue and observability are still roadmap work.
-
-Do not edit generated `routeTree.gen.ts` by hand.
+`routeTree.gen.ts` is auto-generated. Don't edit it by hand.

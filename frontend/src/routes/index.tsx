@@ -1,33 +1,52 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DrafWorkstation } from "@/components/draf/DrafWorkstation";
+import { Toaster } from "sonner";
+import { WorkspaceProvider } from "@/lib/workspace-context";
+import { TopBar } from "@/components/workspace/TopBar";
+import { SystemLogPanel } from "@/components/workspace/SystemLogPanel";
+import { ChatPanel } from "@/components/workspace/ChatPanel";
+import { PortfolioPanel } from "@/components/workspace/PortfolioPanel";
+import { Dashboard } from "@/components/workspace/Dashboard";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "DRAF (Deep Research Agent Flow)" },
+      { title: "Product Portfolio Agent" },
       {
         name: "description",
-        content:
-          "AI research workstation for commercial vehicle product intelligence, source discovery, fact extraction, cross-verification, and structured reports.",
+        content: "Commercial vehicle portfolio intelligence, observability, and DOCX generation.",
       },
-      { property: "og:title", content: "DRAF (Deep Research Agent Flow)" },
+      { property: "og:title", content: "Product Portfolio Agent" },
       {
         property: "og:description",
-        content: "AI-powered product intelligence research agent for commercial vehicles.",
-      },
-    ],
-    links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+        content: "AI-powered commercial vehicle portfolio intelligence for OEM research workflows.",
       },
     ],
   }),
-  component: Index,
+  component: Page,
 });
 
-function Index() {
-  return <DrafWorkstation />;
+function Page() {
+  return (
+    <WorkspaceProvider>
+      <Workspace />
+      <Toaster
+        position="bottom-center"
+        toastOptions={{
+          className: "glass-strong rounded-2xl",
+        }}
+      />
+    </WorkspaceProvider>
+  );
+}
+
+function Workspace() {
+  return (
+    <div className="min-h-screen">
+      <TopBar />
+      <Dashboard />
+      <SystemLogPanel />
+      <ChatPanel />
+      <PortfolioPanel />
+    </div>
+  );
 }

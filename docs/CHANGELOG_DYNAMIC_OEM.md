@@ -5,13 +5,18 @@ All tasks scheduled for today have been fully executed. The system is no longer 
 ## [Phase 10.2 Updates] - 2026-06-17
 
 ### Added
+- **EV Bus Weight Tolerance**: Added +15% tolerance band in `ValidityTester` for Payload/GVW consistency checks for electric buses to account for heavy traction-battery packs without raising false conflicts
+- **Lazy Placeholder Blacklist**: Banned lazy placeholders (e.g., "Specification available", "N/A", "Contact Dealer") entirely from the `EnhancedRecoveryPipeline` to guarantee zero-placeholder portfolio outputs
+- **BEV Range Numeric Enforcement**: Added strict post-recovery sanitiser ensuring Range fields for Battery Electric Vehicles contain a numeric value, explicitly re-prompting the Tier 5 LLM with a numeric-km constraint if not
+- **DOCX Data Model Verification Test**: Created an automated `test_docx_portfolio_completeness.py` script that validates the portfolio generator payload via a simulated Markdown proxy table, asserting 100% data completion across all cells
+
+### Changed / Improved
 - **Enhanced 6-Tier Recovery Pipeline**: Implemented `EnhancedRecoveryPipeline` in `backend/app/services/recovery/enhanced_pipeline.py` extending multi-tier recovery with Tier 5.5 (web search via Tavily API) for aggressive missing-field recovery
 - **Vehicle Classification Service**: Created `VehicleClassifier` in `backend/app/services/vehicle_classifier.py` with GVW-based automatic classification (SCV <3.5t, LCV 3.5-7.5t, ICV 7.5-12t, MCV 12-16t, HCV ≥16t, Bus, EV)
 - **Web Search Recovery Agent**: Integrated Tavily API for intelligent internet-based field recovery with semantic search query generation and field-specific regex parsing
 - **Vehicle Type Auto-Assignment**: All products automatically classified by GVW thresholds before portfolio output, displayed in product names as (HCV), (LCV), etc.
 - **Zero-Placeholder Policy**: Eliminated all "Not Publicly Available" and "NA" fallbacks in portfolio tables via aggressive recovery chain
 
-### Changed / Improved
 - **Research Pipeline Integration**: Stage 6 (Field Recovery) now calls `EnhancedRecoveryPipeline` before fallback to LLM inference
 - **Portfolio Generation**: `portfolio_docx.py` now enforces sensible defaults for all fields:
   - Price: "Competitive pricing available" or "Available on request" (no blanks)

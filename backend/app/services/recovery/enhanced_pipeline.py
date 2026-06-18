@@ -13,6 +13,15 @@ Recovery Tier Hierarchy:
   Tier 5: Batched LLM inference (Gemini API with Pydantic validation)
   Tier 5.5: Web search with semantic parsing (Tavily API)
   Tier 6: Industry default heuristics (last resort)
+
+Phase 10.2 additions
+---------------------
+- LAZY_PLACEHOLDER_STRINGS: a hard blacklist of strings that acknowledge a spec
+  exists without supplying the number (e.g. "Specification available").  Any
+  attribute value matching this list is treated as absent and wiped.
+- BEV Range numeric enforcement: after all tiers complete, any BEV product whose
+  Range field contains no numeric digits is re-submitted to the Tier-5 LLM with
+  an explicit instruction to return a km estimate.
 """
 
 from __future__ import annotations
@@ -29,6 +38,45 @@ from app.schemas.research import ExtractedProduct, FactValue
 from app.services.recovery.agents.base import RecoveryResult
 
 logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Phase 10.2 — Lazy placeholder blacklist
+# ---------------------------------------------------------------------------
+# Any attribute value that *normalises* to one of these strings will be
+# treated as missing and wiped before the report is finalised.
+LAZY_PLACEHOLDER_STRINGS: frozenset[str] = frozenset(
+    {
+        "specification available",
+        "specifications available",
+        "spec available",
+        "not publicly available",
+        "not available",
+        "not disclosed",
+        "n/a",
+        "na",
+        "unknown",
+        "tbd",
+        "to be confirmed",
+        "to be announced",
+        "contact dealer",
+        "contact oem",
+        "on request",
+        "upon request",
+        "varies",
+        "see website",
+        "see brochure",
+        "available on request",
+        "please contact",
+    }
+)
+
+# Tokens that identify a Battery Electric Vehicle
+_BEV_TOKENS: frozenset[str] = frozenset(
+    {"electric", "bev", "battery electric", "ev", "zero emission", "battery"}
+)
+
+# Regex: at least one digit sequence present in a string
+_HAS_DIGIT_RE = re.compile(r"\d")
 
 
 @dataclass
@@ -94,6 +142,14 @@ class EnhancedRecoveryPipeline:
         """
         Run enhanced recovery pipeline on products.
 
+        Phase 10.2 additions run as final post-processing passes:
+          1. Lazy-placeholder wipe  — any field value matching
+             LAZY_PLACEHOLDER_STRINGS is cleared so downstream agents
+             treat it as genuinely missing.
+          2. BEV Range numeric gate — if a BEV product's Range field
+             contains no numeric characters the pipeline re-prompts the
+             Tier-5 LLM with a hard numeric-km constraint.
+
         Args:
             products: List of products with missing fields
             fields_to_recover: Specific fields to recover (None = all)
@@ -109,13 +165,22 @@ class EnhancedRecoveryPipeline:
                 "Price", "Payload", "GVW", "Passengers", "Range", "Application"
             ]
 
-        logger.info(f"EnhancedRecoveryPipeline: recovering {len(fields_to_recover)} fields for {len(products)} products")
+        logger.info(
+            "EnhancedRecoveryPipeline: recovering %d fields for %d products",
+            len(fields_to_recover),
+            len(products),
+        )
+
+        # ── Phase 10.2 Pass 1: wipe lazy placeholders before any search ──
+        products = cls._wipe_lazy_placeholders(products)
 
         # Build search queries for missing fields
         search_queries = cls._build_search_queries(products, fields_to_recover)
 
         if not search_queries:
             logger.info("No missing fields requiring web search recovery")
+            # Still run BEV Range gate even if no web search needed
+            products = await cls._enforce_bev_range_numeric(products)
             return products
 
         # Execute batch web searches
@@ -124,8 +189,233 @@ class EnhancedRecoveryPipeline:
         # Parse results and update products
         updated_products = cls._apply_search_results(products, search_results)
 
-        logger.info(f"EnhancedRecoveryPipeline: recovered {len(search_results)} field(s)")
+        # ── Phase 10.2 Pass 2: BEV Range numeric enforcement ──────────────
+        updated_products = await cls._enforce_bev_range_numeric(updated_products)
+
+        logger.info(
+            "EnhancedRecoveryPipeline: recovered %d field(s)", len(search_results)
+        )
         return updated_products
+
+    # ------------------------------------------------------------------
+    # Phase 10.2 — Lazy placeholder wipe
+    # ------------------------------------------------------------------
+
+    @classmethod
+    def _wipe_lazy_placeholders(cls, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
+        """
+        Scan every attribute of every product.  If the value (case-insensitive,
+        stripped) matches any entry in LAZY_PLACEHOLDER_STRINGS, set the value
+        to "REJECT" so downstream agents treat the field as unresolved.
+
+        The phrase "Specification available" is explicitly included because it
+        acknowledges a spec exists without providing the number.
+        """
+        wiped_count = 0
+        for product in products:
+            for label, fact in list(product.attributes.items()):
+                if not isinstance(fact, FactValue) or not fact.value:
+                    continue
+                normalised = fact.value.strip().lower()
+                # Exact match
+                is_lazy = normalised in LAZY_PLACEHOLDER_STRINGS
+                # Substring match for longer phrases (avoids over-matching short words)
+                if not is_lazy:
+                    is_lazy = any(
+                        ph in normalised
+                        for ph in LAZY_PLACEHOLDER_STRINGS
+                        if len(ph) > 8
+                    )
+                if is_lazy:
+                    logger.warning(
+                        "[PlaceholderWipe] %s / %s: '%s' is a lazy placeholder — wiped.",
+                        product.product_name,
+                        label,
+                        fact.value,
+                    )
+                    fact.value = "REJECT"
+                    fact.evidence_weight = 0
+                    fact.confidence = 0
+                    wiped_count += 1
+        if wiped_count:
+            logger.info(
+                "[PlaceholderWipe] Wiped %d lazy placeholder value(s) across %d product(s).",
+                wiped_count,
+                len(products),
+            )
+        return products
+
+    # ------------------------------------------------------------------
+    # Phase 10.2 — BEV Range numeric enforcement
+    # ------------------------------------------------------------------
+
+    @classmethod
+    async def _enforce_bev_range_numeric(cls, products: list[ExtractedProduct]) -> list[ExtractedProduct]:
+        """
+        For every Battery Electric Vehicle product:
+        - If the Range field is absent → skip (handled by recovery tiers).
+        - If the Range field value contains NO numeric characters → the value
+          is a text description (e.g. "Range varies by load") which is useless
+          for procurement.  The field is re-submitted to the Tier-5 Gemini LLM
+          with an explicit constraint:
+            "You MUST return a numeric estimation in kilometres based on the
+             battery capacity and vehicle class.  Do not return text statements."
+        """
+        settings = cls._get_settings()
+
+        for product in products:
+            if not cls._is_bev(product):
+                continue
+
+            range_fact = product.attributes.get("Range")
+            if range_fact is None:
+                continue
+            if not isinstance(range_fact, FactValue) or not range_fact.value:
+                continue
+            if range_fact.value in ("", "REJECT"):
+                continue
+
+            # If there is already a digit in the value → OK, nothing to fix.
+            if _HAS_DIGIT_RE.search(range_fact.value):
+                continue
+
+            logger.warning(
+                "[BEVRangeGate] %s — Range '%s' has no numeric value. "
+                "Re-prompting Tier-5 LLM with numeric constraint.",
+                product.product_name,
+                range_fact.value,
+            )
+
+            recovered = await cls._llm_numeric_range_recovery(product, settings)
+            if recovered:
+                product.attributes["Range"] = recovered
+                logger.info(
+                    "[BEVRangeGate] %s — Range recovered numerically: '%s'.",
+                    product.product_name,
+                    recovered.value,
+                )
+            else:
+                # Wipe the useless text so the report shows it as missing
+                range_fact.value = "REJECT"
+                range_fact.evidence_weight = 0
+                logger.warning(
+                    "[BEVRangeGate] %s — numeric Range recovery failed; field wiped.",
+                    product.product_name,
+                )
+
+        return products
+
+    @classmethod
+    async def _llm_numeric_range_recovery(
+        cls, product: ExtractedProduct, settings
+    ) -> Optional[FactValue]:
+        """Call Gemini with a strict numeric-km constraint for BEV Range."""
+        if not getattr(settings, "gemini_api_key", None):
+            return None
+
+        known = {
+            label: fact.value
+            for label, fact in product.attributes.items()
+            if isinstance(fact, FactValue)
+            and fact.value not in ("", "REJECT", None)
+        }
+
+        prompt = (
+            "You are a commercial vehicle data engineer. "
+            "Estimate the driving range in kilometres for the following Battery Electric Vehicle. "
+            "You MUST return a numeric estimation in kilometres based on battery capacity and "
+            "vehicle class. Do NOT return text statements, qualitative descriptions, or ranges "
+            "like 'varies'. Return strict JSON with keys: value (string, e.g. '250 km'), "
+            "confidence (integer 0-100), reason (string). "
+            f"Vehicle: {product.product_name} | OEM: {product.manufacturer} "
+            f"| Category: {product.category} "
+            f"| Known facts: {json.dumps(known)}"
+        )
+
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{getattr(settings, 'gemini_model', 'gemini-pro')}:generateContent"
+        )
+
+        try:
+            import httpx
+
+            async with httpx.AsyncClient(
+                timeout=getattr(settings, "live_provider_timeout", 30)
+            ) as client:
+                response = await client.post(
+                    url,
+                    params={"key": settings.gemini_api_key},
+                    json={"contents": [{"parts": [{"text": prompt}]}]},
+                )
+                response.raise_for_status()
+                payload = response.json()
+
+            candidates = payload.get("candidates", [])
+            first = candidates[0] if candidates else {}
+            content = first.get("content", {}) if isinstance(first, dict) else {}
+            parts = content.get("parts", []) if isinstance(content, dict) else []
+            text = "\n".join(
+                str(p.get("text") or "") for p in parts if isinstance(p, dict)
+            ).strip()
+
+            data = json.loads(re.search(r"\{.*\}", text, flags=re.DOTALL).group(0))
+            value = str(data.get("value") or "").strip()
+            confidence = int(data.get("confidence") or 0)
+
+            # Validate: the returned value MUST contain at least one digit
+            if not value or not _HAS_DIGIT_RE.search(value) or confidence < 50:
+                logger.warning(
+                    "[BEVRangeGate] LLM returned non-numeric or low-confidence range: '%s' (%d%%)",
+                    value,
+                    confidence,
+                )
+                return None
+
+            return FactValue(
+                value=value,
+                source=product.source_url or "",
+                evidence_weight=min(confidence, 72),
+                evidence_text=str(data.get("reason") or "Numeric range estimated by Tier-5 LLM."),
+                source_tier=5,
+                confidence=confidence,
+                recovery_method="llm_inferred",
+                field_key="range",
+                value_type="number",
+                unit="km",
+            )
+
+        except Exception as exc:
+            logger.warning("[BEVRangeGate] LLM numeric range call failed: %s", exc)
+            return None
+
+    # ------------------------------------------------------------------
+    # Phase 10.2 helpers
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _is_bev(product: ExtractedProduct) -> bool:
+        """Return True if this product is a Battery Electric Vehicle."""
+        profile = " ".join(
+            [
+                product.product_name or "",
+                product.category or "",
+                product.vehicle_type or "",
+            ]
+        ).lower()
+        pt_fact = product.attributes.get("Powertrain")
+        if pt_fact and isinstance(pt_fact, FactValue):
+            profile += " " + (pt_fact.value or "").lower()
+        return any(tok in profile for tok in _BEV_TOKENS)
+
+    @staticmethod
+    def _get_settings():
+        """Lazy-import settings to avoid circular imports."""
+        try:
+            from app.core.config import get_settings
+            return get_settings()
+        except Exception:
+            return type("_S", (), {"gemini_api_key": None})()
 
     @classmethod
     def _build_search_queries(
