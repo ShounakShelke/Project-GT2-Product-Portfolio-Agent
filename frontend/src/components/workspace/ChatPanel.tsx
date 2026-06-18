@@ -153,7 +153,7 @@ export function ChatPanel() {
     >
       <header className="flex items-center justify-between border-b border-border/70 px-5 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-foreground text-background">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/15 text-primary">
             <Sparkles className="h-4 w-4" />
           </span>
           <div className="min-w-0">
@@ -178,12 +178,12 @@ export function ChatPanel() {
         <div ref={scrollRef} className="mx-auto max-w-3xl px-5 py-6">
           {messages.length === 0 ? (
             <div className="flex min-h-[42vh] flex-col items-center justify-center text-center">
-              <div className="grid h-14 w-14 place-items-center rounded-2xl bg-foreground text-background">
+              <div className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/15 text-primary">
                 <Sparkles className="h-6 w-6" />
               </div>
               <h3 className="mt-5 text-xl font-semibold">Ask a portfolio intelligence question</h3>
               <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                The assistant streams from the backend research pipeline and keeps this conversation available across reloads.
+                Ask about OEMs, compare models, or explore portfolio intelligence. Each session starts fresh.
               </p>
             </div>
           ) : (
@@ -191,7 +191,7 @@ export function ChatPanel() {
               {messages.map((message, index) => (
                 <li key={message.id} className={cn("flex", message.role === "user" ? "justify-end" : "justify-start")}>
                   {message.role === "user" ? (
-                    <div className="max-w-[80%] rounded-2xl rounded-br-md bg-foreground px-4 py-2.5 text-sm leading-6 text-background shadow-[var(--shadow-soft)]">
+                    <div className="max-w-[80%] rounded-3xl rounded-br-md bg-primary px-4 py-2.5 text-sm leading-6 text-primary-foreground shadow-[var(--shadow-soft)]">
                       {message.content}
                     </div>
                   ) : (
@@ -252,7 +252,7 @@ export function ChatPanel() {
             type="button"
             onClick={submit}
             disabled={!input.trim() || isStreaming}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-foreground text-background transition hover:opacity-90 disabled:opacity-40"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
             aria-label="Send"
           >
             <Send className="h-4 w-4" />

@@ -9,6 +9,7 @@ import {
   type AgentReport,
   type PortfolioPreview,
 } from "@/lib/product-portfolio-api";
+import { pickRandomTestingScenario } from "@/lib/testing-samples";
 
 export type PanelId = "chat" | "portfolio" | null;
 
@@ -59,9 +60,8 @@ type WorkspaceState = {
   logs: LogEntry[];
   addLog: (entry: Omit<LogEntry, "id" | "timestamp">) => void;
   reports: AgentReport[];
-  latestArtifact: LatestArtifact | null;
-  setLatestArtifact: (artifact: LatestArtifact | null) => void;
-  downloadLatest: () => boolean;
+  testingArtifact: LatestArtifact | null;
+  downloadTestingReport: () => boolean;
   testingRunning: boolean;
   testingSteps: TestingStep[];
   testingError: string | null;
@@ -72,7 +72,6 @@ type WorkspaceState = {
 
 const Ctx = createContext<WorkspaceState | null>(null);
 
-const HISTORY_KEY = "ppa.chat.history.v1";
 const uid = () => crypto.randomUUID?.() ?? Math.random().toString(36).slice(2, 10);
 
 const testLabels = [
@@ -94,7 +93,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [reports, setReports] = useState<AgentReport[]>([]);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [latestArtifact, setLatestArtifact] = useState<LatestArtifact | null>(null);
+  const [testingArtifact, setTestingArtifact] = useState<LatestArtifact | null>(null);
   const [testingRunning, setTestingRunning] = useState(false);
   const [testingComplete, setTestingComplete] = useState(false);
   const [testingError, setTestingError] = useState<string | null>(null);
@@ -106,13 +105,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(HISTORY_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as ChatMessage[];
-        setMessages(parsed.filter((item) => item.role === "user" || item.role === "assistant").slice(-80));
-      }
+      localStorage.removeItem("ppa.chat.history.v1");
     } catch {
-      localStorage.removeItem(HISTORY_KEY);
+      // Ignore stale chat storage cleanup failures.
     }
 
     setLogs([
@@ -125,14 +120,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       },
     ]);
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(messages.slice(-80)));
-    } catch {
-      // History persistence is best-effort only.
-    }
-  }, [messages]);
 
   const addLog = useCallback((entry: Omit<LogEntry, "id" | "timestamp">) => {
     setLogs((current) => [
@@ -235,8 +222,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const clearChat = useCallback(() => {
     setMessages([]);
     setReports([]);
-    localStorage.removeItem(HISTORY_KEY);
-    addLog({ level: "info", source: "chat", message: "Conversation history cleared" });
+    addLog({ level: "info", source: "chat", message: "Conversation cleared" });
   }, [addLog]);
 
   const generatePortfolioArtifact = useCallback(async (oem: string) => {
@@ -246,7 +232,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     addLog({ level: "success", source: "portfolio", message: `Preview ready: ${preview.categories.length} groups, ${vehicleCount} vehicles` });
     const blob = await generatePortfolioDocx(oem, fixedPortfolioColumns);
     const filename = `${slug(oem)}_portfolio.docx`;
-    setLatestArtifact({ blob, filename, source: "portfolio", createdAt: Date.now() });
     addLog({ level: "success", source: "portfolio", message: `DOCX ready: ${filename}` });
     return { preview, blob, filename };
   }, [addLog]);
@@ -259,18 +244,38 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const runTestingWorkflow = useCallback(async () => {
     if (testingRunning) return;
+    const scenario = pickRandomTestingScenario();
     const startedAt = new Date().toISOString();
+    const conversationLog: Array<{ role: string; content: string; timestamp: number; report?: AgentReport }> = [];
+    const reportsCollected: AgentReport[] = [];
+
     setTestingRunning(true);
     setTestingComplete(false);
     setTestingError(null);
     setTestingSteps(initialTestingSteps());
     setLogVisible(true);
-    addLog({ level: "info", source: "testing", message: "Automated testing workflow started" });
+    addLog({
+      level: "info",
+      source: "testing",
+      message: `Automated testing workflow started (${scenario.company})`,
+    });
+    addLog({ level: "info", source: "testing", message: `Query 1: ${scenario.comparisonQuery}` });
+    addLog({ level: "info", source: "testing", message: `Query 2: ${scenario.reasoningQuery}` });
 
     try {
       markTestingStep(0, "running");
       setActivePanel("chat");
-      await sendMessage("Compare Tata Motors CV and BharatBenz HCV lineups for last-mile and regional haulage.", { silentOpen: true });
+      conversationLog.push({ role: "user", content: scenario.comparisonQuery, timestamp: Date.now() });
+      const comparisonReport = await sendMessage(scenario.comparisonQuery, { silentOpen: true });
+      if (comparisonReport) {
+        reportsCollected.push(comparisonReport);
+        conversationLog.push({
+          role: "assistant",
+          content: comparisonReport.answer,
+          timestamp: Date.now(),
+          report: comparisonReport,
+        });
+      }
       markTestingStep(0, "done");
 
       markTestingStep(1, "running");
@@ -279,7 +284,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
       markTestingStep(2, "running");
       setActivePanel("portfolio");
-      const portfolio = await generatePortfolioArtifact("Tata Motors Commercial Vehicles");
+      const portfolio = await generatePortfolioArtifact(scenario.company);
       markTestingStep(2, "done");
 
       markTestingStep(3, "running");
@@ -288,30 +293,44 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
       markTestingStep(4, "running");
       setActivePanel("chat");
-      await sendMessage("Given the generated portfolio, which OEM has the strongest EV readiness for last-mile deployment and why?", { silentOpen: true });
+      conversationLog.push({ role: "user", content: scenario.reasoningQuery, timestamp: Date.now() });
+      const reasoningReport = await sendMessage(scenario.reasoningQuery, { silentOpen: true });
+      if (reasoningReport) {
+        reportsCollected.push(reasoningReport);
+        conversationLog.push({
+          role: "assistant",
+          content: reasoningReport.answer,
+          timestamp: Date.now(),
+          report: reasoningReport,
+        });
+      }
       markTestingStep(4, "done");
 
       markTestingStep(5, "running");
       const completedAt = new Date().toISOString();
-      const conversation = [...messages];
-      const collectedReports = [...reports];
       markTestingStep(5, "done");
 
       markTestingStep(6, "running");
       const blob = await generateTestingDocx({
-        conversation,
-        reports: collectedReports,
+        conversation: conversationLog,
+        reports: reportsCollected,
         metadata: {
           workflow: "automated-testing",
           portfolioOem: portfolio.preview.oem,
           portfolioFilename: portfolio.filename,
-          reportCount: collectedReports.length,
-          messageCount: conversation.length,
+          portfolioPreview: portfolio.preview,
+          reportCount: reportsCollected.length,
+          messageCount: conversationLog.length,
+          queries: {
+            comparison: scenario.comparisonQuery,
+            reasoning: scenario.reasoningQuery,
+          },
+          company: scenario.company,
         },
         timestamps: { startedAt, completedAt },
       });
       const filename = `product_portfolio_agent_testing_${new Date().toISOString().slice(0, 10)}.docx`;
-      setLatestArtifact({ blob, filename, source: "testing", createdAt: Date.now() });
+      setTestingArtifact({ blob, filename, source: "testing", createdAt: Date.now() });
       markTestingStep(6, "done");
       setTestingComplete(true);
       setActivePanel(null);
@@ -325,14 +344,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     } finally {
       setTestingRunning(false);
     }
-  }, [addLog, generatePortfolioArtifact, markTestingStep, messages, reports, sendMessage, setActivePanel, testingRunning]);
+  }, [addLog, generatePortfolioArtifact, markTestingStep, sendMessage, setActivePanel, testingRunning]);
 
-  const downloadLatest = useCallback(() => {
-    if (!latestArtifact) return false;
-    downloadBlob(latestArtifact.blob, latestArtifact.filename);
-    addLog({ level: "success", source: "api", message: `Downloaded ${latestArtifact.filename}` });
+  const downloadTestingReport = useCallback(() => {
+    if (!testingArtifact) return false;
+    downloadBlob(testingArtifact.blob, testingArtifact.filename);
+    addLog({ level: "success", source: "api", message: `Downloaded ${testingArtifact.filename}` });
     return true;
-  }, [addLog, latestArtifact]);
+  }, [addLog, testingArtifact]);
 
   const value = useMemo<WorkspaceState>(() => ({
     activePanel,
@@ -353,16 +372,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     logs,
     addLog,
     reports,
-    latestArtifact,
-    setLatestArtifact,
-    downloadLatest,
+    testingArtifact,
+    downloadTestingReport,
     testingRunning,
     testingSteps,
     testingError,
     testingComplete,
     runTestingWorkflow,
     generatePortfolioArtifact,
-  }), [activePanel, addLog, clearChat, downloadLatest, generatePortfolioArtifact, goBack, goForward, isStreaming, latestArtifact, logVisible, logs, messages, regenerateLast, reports, runTestingWorkflow, sendMessage, setActivePanel, testingComplete, testingError, testingRunning, testingSteps, toggleLog, togglePanel]);
+  }), [activePanel, addLog, clearChat, downloadTestingReport, generatePortfolioArtifact, goBack, goForward, isStreaming, logVisible, logs, messages, regenerateLast, reports, runTestingWorkflow, sendMessage, setActivePanel, testingArtifact, testingComplete, testingError, testingRunning, testingSteps, toggleLog, togglePanel]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

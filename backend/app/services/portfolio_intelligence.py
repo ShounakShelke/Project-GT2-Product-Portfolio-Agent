@@ -164,7 +164,13 @@ class PortfolioIntelligenceService:
         tier1_count = sum(1 for s in sources.values() if self._source_tier(s.source_url) == 1)
         tier2_count = sum(1 for s in sources.values() if self._source_tier(s.source_url) == 2)
         
-        if (tier1_count >= 5 and tier2_count >= 3) or not self.settings.enable_live_fetch or not self.settings.tavily_api_key:
+        if (tier1_count >= 5 and tier2_count >= 3) or not self.settings.enable_live_fetch:
+            return list(sources.values())
+
+        # Primary provider: Tavily, fallback: Firecrawl
+        primary_has_key = bool(self.settings.tavily_api_key)
+        secondary_has_key = bool(self.settings.firecrawl_api_key)
+        if not primary_has_key and not secondary_has_key:
             return list(sources.values())
             
         queries = []
@@ -310,7 +316,7 @@ class PortfolioIntelligenceService:
                                 data = json.loads(match.group(0))
                                 for field in missing_fields:
                                     recovered_val = data.get(field)
-                                    if recovered_val and str(recovered_val).lower() not in ["null", "n/a", "none", ""]:
+                                    if recovered_val and str(recovered_val).lower() not in ["null", "n/a", "none", ""] and not is_placeholder(str(recovered_val)):
                                         product.attributes[field] = self._fact(
                                             str(recovered_val),
                                             product.source_url or "https://auto-inferred.local",
@@ -321,6 +327,93 @@ class PortfolioIntelligenceService:
                                         )
                 except Exception as e:
                     print(f"Batched LLM Recovery failed for {product.product_name}: {e}")
+
+        # 5. EV battery-range numeric enforcement (Groq)
+        # Ensure EV products show a numeric range (e.g., "150-200 km") instead of placeholders.
+        for product in products:
+            try:
+                # Apply enforcement whenever product is/contains battery-electric context,
+                # even if category is not EV (some EV variants show up under SCV/LCV in classification).
+                product_text = f"{product.product_name} {product.category} {product.vehicle_type} {' '.join(product.use_cases)}".lower()
+                is_battery_electric = (
+                    "battery" in product_text
+                    or "battery-electric" in product_text
+                    or "electric" in product_text
+                    or " ev" in product_text
+                    or "bev" in product_text
+                    or "fcev" in product_text
+                )
+
+                if not is_battery_electric:
+                    continue
+
+                range_fact = product.attributes.get("Range")
+                if range_fact and range_fact.value != "REJECT" and not is_placeholder(range_fact.value):
+                    continue
+
+                if not self.settings.enable_live_fetch or not self.settings.groq_api_key:
+                    continue
+
+                known = {
+                    label: fact.value
+                    for label, fact in product.attributes.items()
+                    if fact.value != "REJECT" and fact.verification_status.value != "REJECT"
+                }
+
+                groq_prompt = (
+                    "You are an expert EV commercial-vehicle analyst. "
+                    "Given this partial product facts, infer a realistic BATTERY ELECTRIC range in kilometers. "
+                    "Return STRICT JSON with keys: range_km (string in format 'min-max km' like '150-200 km'), "
+                    "confidence (0-100), reason (short).\n\n"
+                    f"Vehicle: {product.product_name} ({product.manufacturer})\n"
+                    f"Known facts: {json.dumps(known, ensure_ascii=False)}\n"
+                    "Rules: range_km MUST contain two numbers and the unit 'km'."
+                )
+
+                payload = {
+                    "model": self.settings.groq_model,
+                    "messages": [
+                        {"role": "system", "content": "Return only strict JSON. No markdown."},
+                        {"role": "user", "content": groq_prompt},
+                    ],
+                    "temperature": 0,
+                    "max_tokens": 260,
+                }
+
+                headers = {"Authorization": f"Bearer {self.settings.groq_api_key}", "Content-Type": "application/json"}
+                url = "https://api.groq.com/openai/v1/chat/completions"
+
+                async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                    response = await client.post(url, json=payload, headers=headers)
+                    response.raise_for_status()
+                    text = self._groq_text(response.json())
+
+                match = re.search(r"\{.*\}", text, flags=re.DOTALL)
+                if not match:
+                    continue
+                data = json.loads(match.group(0)) if match else None
+                if not isinstance(data, dict):
+                    continue
+
+                range_km = str(data.get("range_km") or "").strip()
+                confidence = int(data.get("confidence") or 55)
+
+                if not range_km or is_placeholder(range_km):
+                    continue
+                if not re.search(r"\d+\s*-\s*\d+\s*km", range_km, flags=re.IGNORECASE):
+                    continue
+
+                product.attributes["Range"] = self._fact(
+                    range_km,
+                    product.source_url or "https://auto-inferred.local",
+                    60,
+                    "EV battery range inferred via Groq (numeric range enforcement)",
+                    source_tier=5,
+                    recovery_method="llm_inferred",
+                    confidence=min(confidence, 85),
+                )
+            except Exception as e:
+                print(f"EV range Groq recovery failed for {product.product_name}: {e}")
 
         return self.validator.validate(products)
 
@@ -585,7 +678,20 @@ class PortfolioIntelligenceService:
         )
 
     def _application(self, product: ExtractedProduct) -> str:
-        return ", ".join(product.use_cases) or self._value(product, "Use Cases")
+        primary = self._value(product, "Primary Application")
+        secondary = self._value(product, "Secondary Application")
+        industry = self._value(product, "Target Industry")
+        parts = [part for part in (primary, secondary, industry) if part and not is_placeholder(part)]
+        if parts:
+            return ", ".join(dict.fromkeys(parts))
+
+        use_cases = ", ".join(
+            case for case in product.use_cases if case and not is_placeholder(case)
+        )
+        if use_cases:
+            return use_cases
+
+        return DefaultsEstimator.estimate_application(self.category_for(product))
 
     def _price(self, product: ExtractedProduct) -> str:
         return self._value(product, "Price")
@@ -623,8 +729,15 @@ class PortfolioIntelligenceService:
 
         # Try to get powertrain info
         powertrain_fact = product.attributes.get("Powertrain") or product.attributes.get("Fuel Type")
-        if powertrain_fact:
+        if powertrain_fact and not is_placeholder(powertrain_fact.value):
             powertrain = powertrain_fact.value
+
+        if category == "EV" and (not powertrain or is_placeholder(powertrain)):
+            powertrain = "Battery Electric"
+
+        product_text = f"{product.product_name} {product.category} {product.vehicle_type}".lower()
+        if not powertrain and any(token in product_text for token in ("electric", " ev", "bev", "battery")):
+            powertrain = "Battery Electric"
 
         # Estimate based on the requested label
         label_lower = labels[0].lower() if labels else ""
@@ -656,7 +769,7 @@ class PortfolioIntelligenceService:
 
     def _has_value(self, product: ExtractedProduct, label: str) -> bool:
         fact = product.attributes.get(label)
-        return bool(fact and fact.value != "REJECT")
+        return bool(fact and fact.value != "REJECT" and not is_placeholder(fact.value))
 
     def _fact(self, value: str, source: str, weight: int, evidence: str, source_tier: int, confidence: int = 100, recovery_method: str = "source") -> FactValue:
         return FactValue(

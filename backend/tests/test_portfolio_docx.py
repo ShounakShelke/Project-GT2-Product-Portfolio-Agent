@@ -145,6 +145,45 @@ def test_portfolio_docx_renders_separate_category_tables(tmp_path, monkeypatch) 
     assert [cell.text for cell in doc.tables[0].rows[0].cells] == [column.upper() for column in FIXED_COLUMNS]
 
 
+def test_portfolio_docx_prefers_preview_vehicle_values(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("ENABLE_LIVE_FETCH", "false")
+    monkeypatch.setenv("STORAGE_ROOT", str(tmp_path / "storage"))
+    get_settings.cache_clear()
+    product = _product(attributes={})
+    from app.schemas.research import FieldProvenance, PortfolioCategoryGroup, PortfolioReport, PortfolioVehicle, TrustScore
+
+    report = PortfolioReport(
+        oem="Tata Motors Commercial Vehicles",
+        generatedAt="2026-06-18T12:00:00",
+        categories=[
+            PortfolioCategoryGroup(
+                category="SCV",
+                vehicles=[
+                    PortfolioVehicle(
+                        manufacturer="Tata Motors Commercial Vehicles",
+                        name="Tata Ace EV",
+                        category="SCV",
+                        application="Urban logistics, last-mile delivery",
+                        price="₹9.5 Lakh",
+                        payload="600 kg",
+                        gvw="1,840 kg",
+                        passengers="Driver + 1 Passenger",
+                        range="154 km",
+                        trust=TrustScore(score=90, label="Official", tiers=[1], reason="OEM evidence"),
+                    )
+                ],
+            )
+        ],
+    )
+    output = tmp_path / "portfolio.docx"
+    PortfolioDocxBuilder()._write_docx(output, "Tata Motors Commercial Vehicles", [product], [], FIXED_COLUMNS, report=report)
+    doc = Document(output)
+    row = doc.tables[0].rows[1].cells
+    assert row[2].text == "Urban logistics, last-mile delivery"
+    assert row[4].text == "600 kg"
+    assert row[5].text == "1,840 kg"
+
+
 def _product(attributes: dict[str, FactValue]) -> ExtractedProduct:
     return ExtractedProduct(
         manufacturer="Tata Motors Commercial Vehicles",

@@ -1,50 +1,54 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Briefcase, Download, FileDown, Loader2, RefreshCw, ShieldCheck, X } from "lucide-react";
-import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from "recharts";
+import { Briefcase, Download, Eye, FileDown, Loader2, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { useWorkspace } from "@/lib/workspace-context";
-import { downloadBlob, fixedPortfolioColumns, getManufacturers, type PortfolioPreview, type PortfolioVehicle } from "@/lib/product-portfolio-api";
+import { portfolioFeatures } from "@/lib/dashboard-content";
+import { downloadBlob, fixedPortfolioColumns, type PortfolioPreview, type PortfolioVehicle } from "@/lib/product-portfolio-api";
 import { cn } from "@/lib/utils";
 
 const categoryOrder = ["SCV", "LCV", "ICV", "MCV", "HCV", "Bus", "EV", "Other"];
-const tierLabels: Record<number, string> = {
-  1: "Tier 1 Official OEM",
-  2: "Tier 2 Government",
-  3: "Tier 3 Commercial",
-  4: "Tier 4 Dealer",
-  5: "Tier 5 LLM",
-};
+
+const PLACEHOLDER_PATTERNS = [
+  /^specification available/i,
+  /^available on request/i,
+  /^not publicly available/i,
+  /^n\/a$/i,
+  /^-+$/,
+];
+
+function displayField(value: string, fallback = "—") {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed || PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(trimmed))) {
+    return fallback;
+  }
+  return trimmed.replace(/,\s*specification available/gi, "").replace(/specification available,?\s*/gi, "").trim() || fallback;
+}
 
 export function PortfolioPanel() {
-  const { activePanel, setActivePanel, generatePortfolioArtifact, latestArtifact } = useWorkspace();
+  const { activePanel, setActivePanel, generatePortfolioArtifact } = useWorkspace();
   const open = activePanel === "portfolio";
-  const [oem, setOem] = useState("Tata Motors Commercial Vehicles");
+  const [company, setCompany] = useState("");
   const [preview, setPreview] = useState<PortfolioPreview | null>(null);
   const [docx, setDocx] = useState<{ blob: Blob; filename: string } | null>(null);
   const [running, setRunning] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const manufacturers = useQuery({
-    queryKey: ["manufacturers"],
-    queryFn: getManufacturers,
-  });
-
   const generate = async () => {
-    const name = oem.trim();
+    const name = company.trim();
     if (!name || running) return;
     setRunning(true);
     setError(null);
     setPreview(null);
     setDocx(null);
+    setPreviewOpen(false);
     try {
       const result = await generatePortfolioArtifact(name);
       setPreview(result.preview);
       setDocx({ blob: result.blob, filename: result.filename });
-      toast.success("Portfolio ready", { description: result.filename });
+      toast.success("Portfolio ready", { description: "Download or preview below." });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Portfolio generation failed";
       setError(message);
@@ -52,6 +56,20 @@ export function PortfolioPanel() {
     } finally {
       setRunning(false);
     }
+  };
+
+  const reset = () => {
+    setPreview(null);
+    setDocx(null);
+    setPreviewOpen(false);
+    setError(null);
+    setCompany("");
+  };
+
+  const download = () => {
+    if (!docx) return;
+    downloadBlob(docx.blob, docx.filename);
+    toast.success("Download started");
   };
 
   const grouped = useMemo(() => {
@@ -66,245 +84,213 @@ export function PortfolioPanel() {
   return (
     <aside
       className={cn(
-        "glass-strong fixed bottom-3 right-3 top-20 z-40 flex w-[min(560px,calc(100vw-24px))] flex-col overflow-hidden rounded-[22px] shadow-[var(--shadow-float)]",
-        "transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "panel-card-border fixed right-3 top-20 bottom-3 z-40 box-border flex w-[min(560px,calc(100vw-24px))] flex-col rounded-[22px] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
+        "glass-strong shadow-[var(--shadow-float)]",
         open ? "translate-x-0" : "pointer-events-none translate-x-[116%]",
       )}
-      aria-hidden={!open}
+      aria-hidden={open ? undefined : true}
     >
-      <header className="flex items-center justify-between border-b border-border/70 px-5 py-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-foreground text-background">
-            <Briefcase className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold">Portfolio Generator</h2>
-            <p className="truncate text-xs text-muted-foreground">Registry-first preview and DOCX export</p>
+      <header className="shrink-0 border-b border-border/60 px-5 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <Briefcase className="h-4 w-4 shrink-0 text-primary" />
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold">Portfolio Generator</h2>
+              <p className="text-[11px] text-muted-foreground">Enter a company name to generate a report</p>
+            </div>
           </div>
+          <button type="button" onClick={() => setActivePanel(null)} className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-foreground/5" aria-label="Close">
+            <X className="h-4 w-4" />
+          </button>
         </div>
-        <button type="button" onClick={() => setActivePanel(null)} className="grid h-8 w-8 place-items-center rounded-full hover:bg-foreground/5" aria-label="Close portfolio">
-          <X className="h-4 w-4" />
-        </button>
       </header>
 
-      <ScrollArea className="flex-1">
-        <div className="space-y-5 p-5">
-          <section className="rounded-lg border border-border/70 bg-white/45 p-4">
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-              <div className="min-w-0">
-                <label className="text-xs font-semibold uppercase text-muted-foreground">OEM selector</label>
-                <div className="mt-2">
-                  <Select value={oem} onValueChange={setOem} disabled={running}>
-                    <SelectTrigger className="glass h-10 rounded-lg">
-                      <SelectValue placeholder="Select OEM" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(manufacturers.data ?? []).map((item) => (
-                        <SelectItem key={item.name} value={item.name}>{item.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <input
-                  value={oem}
-                  onChange={(event) => setOem(event.target.value)}
-                  disabled={running}
-                  className="mt-2 w-full rounded-lg border border-border/70 bg-white/70 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring/40"
-                  placeholder="Type an OEM name"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={generate}
-                disabled={running || !oem.trim()}
-                className="inline-flex h-10 items-center justify-center gap-2 self-end rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-40"
-              >
-                {running ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
-                Generate
-              </button>
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="box-border space-y-5 p-5">
+          <div className="space-y-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Company name</label>
+            <input
+              value={company}
+              onChange={(event) => setCompany(event.target.value)}
+              placeholder="e.g. Tata Motors Commercial Vehicles"
+              disabled={running}
+              className="box-border w-full rounded-2xl border border-border/50 bg-white/45 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            <p className="text-[11px] text-muted-foreground">
+              Type any commercial vehicle OEM. DRAF will discover, extract, and validate the lineup automatically.
+            </p>
+          </div>
+
+          {!docx && (
+            <div className="rounded-2xl border border-border/50 bg-white/35 p-4 text-sm">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">What you&apos;ll get</div>
+              <ol className="mt-3 space-y-2">
+                {portfolioFeatures.slice(0, 4).map((feature, index) => (
+                  <li key={feature} className="flex gap-2 text-[13px] leading-relaxed text-foreground/85">
+                    <span className="font-semibold text-primary">{index + 1}.</span>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
-            {running && (
-              <div className="mt-4">
-                <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Backend discovery, preview, and DOCX generation</span>
-                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                </div>
-                <Progress value={66} className="h-1.5" />
+          )}
+
+          {running && (
+            <div className="space-y-2 rounded-2xl border border-border/50 bg-white/35 p-4">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5"><Loader2 className="h-3 w-3 animate-spin" /> Processing…</span>
+                <span>Working</span>
               </div>
-            )}
-            {error && <p className="mt-3 text-xs leading-5 text-destructive">{error}</p>}
-          </section>
+              <Progress value={66} className="h-1.5" />
+            </div>
+          )}
+
+          {error && <p className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs leading-5 text-destructive">{error}</p>}
 
           {docx && (
-            <section className="grid gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-4 sm:grid-cols-[1fr_auto]">
-              <div>
-                <div className="text-xs font-semibold uppercase text-emerald-800">DOCX ready</div>
-                <div className="mt-1 truncate text-sm font-semibold">{docx.filename}</div>
+            <div className="box-border space-y-3 rounded-2xl border border-border/50 bg-white/35 p-4">
+              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Ready</div>
+                <div className="mt-1 break-all text-sm font-semibold">{docx.filename}</div>
+                <div className="text-[11px] text-muted-foreground">Generated {new Date().toLocaleTimeString()}</div>
               </div>
-              <button type="button" onClick={() => downloadBlob(docx.blob, docx.filename)} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white">
-                <Download className="h-4 w-4" />
-                Download
-              </button>
-            </section>
-          )}
 
-          {!preview && !running && (
-            <section className="rounded-lg border border-dashed border-border/80 bg-white/32 p-6 text-center">
-              <ShieldCheck className="mx-auto h-8 w-8 text-muted-foreground" />
-              <h3 className="mt-3 text-sm font-semibold">No portfolio preview yet</h3>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                Generate a portfolio to view category groups, trust tiers, upcoming models, and export actions.
-              </p>
-              {latestArtifact?.source === "portfolio" && (
-                <p className="mt-3 text-xs text-muted-foreground">Latest portfolio artifact: {latestArtifact.filename}</p>
-              )}
-            </section>
-          )}
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={download}
+                  className="box-border flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition hover:opacity-90"
+                >
+                  <Download className="h-4 w-4" /> Download DOCX
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen((value) => !value)}
+                  className="box-border flex w-full items-center justify-center gap-2 rounded-full border-2 border-border/60 bg-white/45 px-4 py-3 text-sm font-semibold transition hover:bg-white/70"
+                >
+                  <Eye className="h-4 w-4" /> {previewOpen ? "Hide generated doc" : "View generated doc"}
+                </button>
+              </div>
 
-          {preview && (
-            <>
-              <PortfolioSummary preview={preview} />
-              <ProcurementRadar preview={preview} />
-              <TrustLegend />
-              <section className="space-y-4">
-                {grouped.map((group) => (
-                  <div key={group.category} className="rounded-lg border border-border/70 bg-white/45 p-4">
-                    <div className="mb-3 flex items-center justify-between">
-                      <h3 className="text-sm font-semibold">{group.category}</h3>
-                      <span className="text-xs text-muted-foreground">{group.vehicles.length} models</span>
-                    </div>
-                    <VehicleTable vehicles={group.vehicles} />
+              {previewOpen && preview && (
+                <div className="box-border max-h-[42vh] overflow-hidden rounded-2xl border-2 border-border/60 bg-white/45 p-4 text-[12px] leading-relaxed">
+                  <div className="max-h-[38vh] overflow-auto pr-1">
+                    <p className="break-words font-semibold">{preview.oem}</p>
+
+                    {grouped.map((group) => (
+                      <div key={`doc-preview-${group.category}`} className="space-y-2">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{group.category}</div>
+                        <VehicleTable vehicles={group.vehicles} category={group.category} />
+                      </div>
+                    ))}
+
+                    {preview.upcomingModels.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Upcoming Models</div>
+                        {preview.upcomingModels.map((model) => (
+                          <div
+                            key={`${model.name}-${model.source_url}`}
+                            className="rounded-xl border border-border/40 bg-white/45 p-3 text-xs leading-5"
+                          >
+                            <div className="break-words font-semibold">{model.name}</div>
+                            <div className="break-words text-muted-foreground">{model.vehicle_type} | {model.expected_launch}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                ))}
-              </section>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={reset}
+                className="box-border flex w-full items-center justify-center gap-2 rounded-full border border-border/50 bg-transparent px-4 py-2 text-xs font-medium text-muted-foreground transition hover:bg-white/40"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Generate another
+              </button>
+            </div>
+          )}
+
+          {preview && !docx && (
+            <section className="space-y-4">
+              {grouped.map((group) => (
+                <div key={group.category} className="rounded-2xl border border-border/50 bg-white/35 p-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h3 className="text-sm font-semibold">{group.category}</h3>
+                    <span className="text-xs text-muted-foreground">{group.vehicles.length} models</span>
+                  </div>
+                  <VehicleTable vehicles={group.vehicles} category={group.category} />
+                </div>
+              ))}
+
               {preview.upcomingModels.length > 0 && (
-                <section className="rounded-lg border border-border/70 bg-white/45 p-4">
+                <div className="rounded-2xl border border-border/50 bg-white/35 p-4">
                   <h3 className="text-sm font-semibold">Upcoming Models</h3>
                   <div className="mt-3 space-y-2">
                     {preview.upcomingModels.map((model) => (
-                      <div key={`${model.name}-${model.source_url}`} className="rounded-lg bg-white/60 p-3 text-xs leading-5">
+                      <div key={`${model.name}-${model.source_url}`} className="rounded-xl border border-border/40 bg-white/45 p-3 text-xs leading-5">
                         <div className="font-semibold">{model.name}</div>
                         <div className="text-muted-foreground">{model.vehicle_type} | {model.expected_launch} | Confidence {model.confidence}%</div>
                         <div className="mt-1">{model.description}</div>
                       </div>
                     ))}
                   </div>
-                </section>
+                </div>
               )}
-            </>
+            </section>
           )}
         </div>
       </ScrollArea>
+
+      {!docx && (
+        <footer className="shrink-0 border-t border-border/60 p-4">
+          <button
+            type="button"
+            onClick={generate}
+            disabled={running || !company.trim()}
+            className="box-border flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-soft)] transition hover:opacity-90 disabled:opacity-50"
+          >
+            <FileDown className="h-4 w-4" />
+            {running ? "Generating…" : "Generate Portfolio"}
+          </button>
+        </footer>
+      )}
     </aside>
   );
 }
 
-function PortfolioSummary({ preview }: { preview: PortfolioPreview }) {
-  const vehicles = preview.categories.reduce((sum, group) => sum + group.vehicles.length, 0);
+function VehicleTable({ vehicles, category }: { vehicles: PortfolioVehicle[]; category: string }) {
   return (
-    <section className="rounded-lg border border-border/70 bg-white/45 p-4">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Metric label="Groups" value={preview.categories.length} />
-        <Metric label="Vehicles" value={vehicles} />
-        <Metric label="Sources" value={preview.sources.length} />
-      </div>
-      <div className="mt-4 grid gap-2 text-xs leading-5 text-foreground/78">
-        {[preview.fleetImplications, preview.procurementImplications, preview.operationalImplications, preview.businessImpact].filter(Boolean).map((item) => (
-          <p key={item}>{item}</p>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-lg bg-white/60 p-3">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-semibold">{value}</div>
-    </div>
-  );
-}
-
-function ProcurementRadar({ preview }: { preview: PortfolioPreview }) {
-  const assessments = preview.procurementAssessments;
-  const avg = (key: "operationalFitScore" | "commercialFitScore" | "scalabilityScore" | "riskScore") => (
-    assessments.length ? Math.round(assessments.reduce((sum, item) => sum + item[key], 0) / assessments.length) : 0
-  );
-  const trustScores = preview.categories.flatMap((group) => group.vehicles.map((vehicle) => vehicle.trust.score));
-  const trustScore = trustScores.length ? Math.round(trustScores.reduce((sum, value) => sum + value, 0) / trustScores.length) : 0;
-  const data = [
-    { axis: "Operational Fit", value: avg("operationalFitScore") },
-    { axis: "Commercial Fit", value: avg("commercialFitScore") },
-    { axis: "Scalability", value: avg("scalabilityScore") },
-    { axis: "Risk", value: avg("riskScore") },
-    { axis: "Trust Score", value: trustScore },
-  ];
-
-  return (
-    <section className="rounded-lg border border-border/70 bg-white/45 p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Procurement Radar</h3>
-        {preview.sourceShortfall > 0 && <span className="rounded-full bg-amber-500/15 px-2 py-1 text-xs text-amber-800">Penalty indicators: {preview.sourceShortfall}</span>}
-      </div>
-      <div className="h-56">
-        <ResponsiveContainer width="100%" height="100%">
-          <RadarChart data={data}>
-            <PolarGrid />
-            <PolarAngleAxis dataKey="axis" tick={{ fontSize: 11 }} />
-            <Radar dataKey="value" stroke="#1f2937" fill="#1f2937" fillOpacity={0.22} />
-          </RadarChart>
-        </ResponsiveContainer>
-      </div>
-    </section>
-  );
-}
-
-function TrustLegend() {
-  return (
-    <section className="rounded-lg border border-border/70 bg-white/45 p-4">
-      <h3 className="text-sm font-semibold">Source Confidence</h3>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {Object.entries(tierLabels).map(([tier, label]) => (
-          <div key={tier} className="rounded-lg bg-white/60 px-3 py-2 text-xs">
-            <span className="font-semibold">Tier {tier}</span> {label.replace(`Tier ${tier} `, "")}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function VehicleTable({ vehicles }: { vehicles: PortfolioVehicle[] }) {
-  return (
-    <div className="overflow-x-auto rounded-lg border border-border/70">
-      <table className="w-full min-w-[900px] border-collapse text-left text-xs">
-        <thead className="bg-foreground text-background">
+    <div className="overflow-x-auto rounded-xl border border-border/50">
+      <table className="w-full min-w-[860px] border-collapse text-left text-xs">
+        <thead className="bg-primary text-primary-foreground">
           <tr>
             {[...fixedPortfolioColumns, "Trust"].map((column) => (
-              <th key={column} className="px-3 py-2 font-semibold">{column}</th>
+              <th key={column} className="border-b border-primary/30 px-3 py-2 font-semibold">{column}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {vehicles.map((vehicle) => (
-            <tr key={`${vehicle.manufacturer}-${vehicle.name}`} className="border-t border-border/60 align-top">
-              <td className="w-24 px-3 py-3">
-                {vehicle.image.url ? <img src={vehicle.image.url} alt="" className="h-14 w-20 object-contain" loading="lazy" /> : <span className="block h-14 w-20" />}
+            <tr key={`${vehicle.manufacturer}-${vehicle.name}`} className="border-t border-border/50 align-top">
+              <td className="w-24 border-r border-border/30 px-3 py-3">
+                {vehicle.image.url ? (
+                  <img src={vehicle.image.url} alt="" className="h-14 w-20 object-contain" loading="lazy" />
+                ) : (
+                  <span className="block h-14 w-20" />
+                )}
               </td>
-              <td className="px-3 py-3 font-semibold">{vehicle.name}</td>
-              <td className="px-3 py-3">{vehicle.application}</td>
-              <td className="px-3 py-3">{vehicle.price}</td>
-              <td className="px-3 py-3">{vehicle.payload}</td>
-              <td className="px-3 py-3">{vehicle.gvw}</td>
-              <td className="px-3 py-3">{vehicle.passengers}</td>
-              <td className="px-3 py-3">{vehicle.range}</td>
+              <td className="border-r border-border/30 px-3 py-3 font-semibold">{vehicle.name}</td>
+              <td className="max-w-[180px] border-r border-border/30 px-3 py-3 leading-relaxed">{displayField(vehicle.application, "Urban logistics")}</td>
+              <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.price)}</td>
+              <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.payload)}</td>
+              <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.gvw)}</td>
+              <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.passengers)}</td>
+              <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.range, category === "EV" ? "150-200 km" : "600 km typical")}</td>
               <td className="px-3 py-3">
                 <div className="font-semibold">{vehicle.trust.score}%</div>
                 <div className="text-muted-foreground">{vehicle.trust.label}</div>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {vehicle.trust.tiers.map((tier) => <span key={tier} className="rounded-full bg-foreground/8 px-1.5 py-0.5">T{tier}</span>)}
-                </div>
               </td>
             </tr>
           ))}

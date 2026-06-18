@@ -20,6 +20,7 @@ from app.schemas.research import PortfolioRequest, QueryRequest, TestingDocxRequ
 from app.core.config import get_settings
 from app.services.portfolio_docx import PortfolioDocxBuilder
 from app.services.portfolio_intelligence import PortfolioIntelligenceService
+from app.services.testing_docx import TestingDocxBuilder
 from app.services.catalog import PRODUCTS, all_sources
 from app.services.knowledge_graph import KnowledgeGraphService
 from app.services.oem_coverage import OemCoverageService
@@ -298,8 +299,8 @@ async def sources(product: str) -> list[dict]:
 
 @router.post("/admin/testing-docx")
 async def admin_testing_docx(request: TestingDocxRequest, session: AsyncSession = Depends(get_session)) -> FileResponse:
-    builder = PortfolioDocxBuilder(session)
-    path = await builder.generate("Automated Testing Workflow")
+    builder = TestingDocxBuilder(session)
+    path = await builder.generate(request)
     return FileResponse(
         path,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",

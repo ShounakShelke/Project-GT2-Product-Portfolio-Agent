@@ -23,7 +23,7 @@ from app.agents.reader import PDFReader, WebReader
 from app.agents.validation import FactValidator
 from app.core.config import get_settings
 from app.schemas.enums import SourceType
-from app.schemas.research import DiscoveredSource, ExtractedProduct, PortfolioReport
+from app.schemas.research import DiscoveredSource, ExtractedProduct, PortfolioReport, PortfolioVehicle
 from app.services.image_intelligence import ImageIntelligenceService
 from app.services.portfolio_intelligence import CATEGORY_ORDER, PortfolioIntelligenceService
 from app.services.zero_placeholder_policy import (
@@ -106,6 +106,7 @@ class PortfolioDocxBuilder:
         portfolio_heading.add_run("PRODUCT PORTFOLIO").bold = True
         widths = self._widths(columns)
         rows = self._vehicle_rows(products)
+        vehicle_lookup = self._vehicle_lookup_from_report(report)
         field_metadata: list[dict[str, str]] = []
         temp_parent = Path(get_settings().storage_root) / "temp"
         temp_parent.mkdir(parents=True, exist_ok=True)
@@ -130,7 +131,8 @@ class PortfolioDocxBuilder:
                             record = self._cell_image(row[index], product, image_dir)
                             field_metadata.append(record)
                             continue
-                        value = self._portfolio_value(product, column)
+                        preview_vehicle = vehicle_lookup.get(product.product_name.strip().lower())
+                        value = self._portfolio_value(product, column, preview_vehicle=preview_vehicle)
                         field_metadata.append(self._field_record(product, column, value))
                         self._cell_text(
                             row[index],
@@ -176,10 +178,43 @@ class PortfolioDocxBuilder:
         doc.save(path)
         self._write_report_metadata(path, field_metadata)
 
-    def _portfolio_value(self, product: ExtractedProduct, column: str) -> str:
+    def _vehicle_lookup_from_report(self, report: PortfolioReport | None) -> dict[str, PortfolioVehicle]:
+        lookup: dict[str, PortfolioVehicle] = {}
+        if not report:
+            return lookup
+        for group in report.categories:
+            for vehicle in group.vehicles:
+                lookup[vehicle.name.strip().lower()] = vehicle
+        return lookup
+
+    def _preview_field_value(self, vehicle: PortfolioVehicle, column: str) -> str | None:
+        key = column.strip().lower()
+        mapping = {
+            "application": vehicle.application,
+            "price": vehicle.price,
+            "payload": vehicle.payload,
+            "gvw": vehicle.gvw,
+            "passengers": vehicle.passengers,
+            "range": vehicle.range,
+        }
+        value = mapping.get(key, "")
+        if not value or is_placeholder(value):
+            return None
+        return value
+
+    def _portfolio_value(
+        self,
+        product: ExtractedProduct,
+        column: str,
+        preview_vehicle: PortfolioVehicle | None = None,
+    ) -> str:
         key = column.strip().lower()
         if key == "image":
             return ""
+        if preview_vehicle:
+            preview_value = self._preview_field_value(preview_vehicle, column)
+            if preview_value:
+                return preview_value
         if key == "name":
             # Include vehicle type in name (HCV, LCV, SCV, etc.)
             vehicle_type = product.vehicle_type or product.category or ""
@@ -195,10 +230,18 @@ class PortfolioDocxBuilder:
             secondary = self._value(product, "Secondary Application", fallback="")
             industry = self._value(product, "Target Industry", fallback="")
 
-            parts = [p for p in (primary, secondary, industry) if p and p != UNAVAILABLE]
+            parts = [
+                p for p in (primary, secondary, industry)
+                if p and p != UNAVAILABLE and not is_placeholder(p)
+            ]
             if parts:
-                return ",\n".join(parts)
-            return ", ".join(product.use_cases) or "General commercial use"
+                return ", ".join(dict.fromkeys(parts))
+            use_cases = ", ".join(
+                case for case in product.use_cases if case and not is_placeholder(case)
+            )
+            if use_cases:
+                return use_cases
+            return DefaultsEstimator.estimate_application(self._get_vehicle_class(product))
         if key == "price":
             return self._price_value(product)
         if key == "payload":
@@ -229,7 +272,22 @@ class PortfolioDocxBuilder:
             # For non-buses, show "Driver + X Passenger" format (NEVER N/A)
             return DefaultsEstimator.estimate_passengers(vehicle_type, is_bus=False)
         if key == "range":
-            return self._value(product, "Range", "Powertrain", "Fuel Type", fallback="Available on request")
+            # Special formatting requirement:
+            # For Battery electric vehicles, show numeric range and then "Battery electric" below/after it
+            # in the SAME DOCX cell.
+            powertrain = self._value(product, "Powertrain", "Fuel Type", fallback="")
+            is_battery_electric = "battery electric" in (powertrain or "").lower() or self._get_vehicle_class(product) == "EV"
+
+            numeric_range = self._value(product, "Range", "Powertrain", "Fuel Type", fallback="Available on request")
+
+            if is_battery_electric:
+                # Keep first line numeric/range-like; second line powertrain label (as requested)
+                if numeric_range and numeric_range != "Available on request":
+                    return f"{numeric_range}\nBattery electric"
+                # If range unavailable, still include the label below for consistency
+                return f"{numeric_range or 'Available on request'}\nBattery electric"
+
+            return numeric_range
         if key == "powertrain":
             return self._value(product, "Powertrain", "Fuel Type", fallback="Diesel/Petrol")
         if key == "battery capacity":
@@ -260,8 +318,15 @@ class PortfolioDocxBuilder:
         powertrain = ""
 
         powertrain_fact = product.attributes.get("Powertrain") or product.attributes.get("Fuel Type")
-        if powertrain_fact:
+        if powertrain_fact and not is_placeholder(powertrain_fact.value):
             powertrain = powertrain_fact.value
+
+        if category == "EV" and (not powertrain or is_placeholder(powertrain)):
+            powertrain = "Battery Electric"
+
+        product_text = f"{product.product_name} {product.category} {product.vehicle_type}".lower()
+        if not powertrain and any(token in product_text for token in ("electric", " ev", "bev", "battery")):
+            powertrain = "Battery Electric"
 
         # Use the zero-placeholder estimator
         label_name = labels[0] if labels else "payload"
@@ -356,7 +421,10 @@ class PortfolioDocxBuilder:
         elif "Bus" in vehicle_type:
             return "4,000-10,000 kg"
 
-        return "Specification available"
+        return DefaultsEstimator.estimate_payload(
+            self._number_from_fact(product, "GVW/GTW", "GVW", "GCW"),
+            self._get_vehicle_class(product),
+        )
 
     def _live_price(self, product: ExtractedProduct) -> str | None:
         settings = get_settings()

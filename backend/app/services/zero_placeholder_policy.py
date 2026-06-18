@@ -235,6 +235,7 @@ def is_placeholder(value: str) -> bool:
         "not publicly available",
         "not available",
         "available on request",
+        "specification available",
         "specification available on request",
         "to be determined",
         "tbd",
@@ -251,7 +252,13 @@ def is_placeholder(value: str) -> bool:
         "",
     ]
 
-    return value_lower in placeholders
+    if value_lower in placeholders:
+        return True
+
+    return any(
+        token in value_lower
+        for token in ("specification available", "available on request", "not publicly available")
+    )
 
 
 def clean_numeric_value(value: str) -> float | None:
@@ -309,5 +316,5 @@ def get_value_or_estimate(
     elif field_name.lower() in ["application", "use case", "intended use"]:
         return estimator.estimate_application(vehicle_class)
 
-    # Generic fallback
-    return "Specification available"
+    # Generic fallback — never emit lazy placeholders
+    return estimator.estimate_application(vehicle_class)

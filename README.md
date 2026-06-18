@@ -1,6 +1,6 @@
-# DRAF
+# Project GT2 - Product Portfolio Agent
 
-DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product intelligence platform for discovering, validating, storing, retrieving, explaining, comparing, and reporting OEM product intelligence.
+Project GT2 is a commercial-vehicle product intelligence platform for discovering, validating, storing, retrieving, explaining, comparing, and reporting OEM product intelligence.
 
 ## Core Features & Capabilities
 
@@ -11,12 +11,14 @@ DRAF means **Deep Research Agent Flow**. It is a commercial-vehicle product inte
 - **Portfolio Generation**: Supports grouped catalogue preview through `POST /portfolio/preview` and downloadable DOCX through `POST /portfolio/docx`. Portfolio reports use fixed business-facing columns: Image, Name, Application, Price, Payload, GVW, Passengers, Range.
 - **Strict Evidence & Validation Bounds**: Enforces hard constraints via `ValidityTester` (ensuring Payload ≤ GVW) and prevents menu/navigation pollution (About Us, Contact Us, etc.) before storage. Portfolio source display is tightened to show only Tier 1 and Tier 2 sources.
 - **Phase-3 Models**: SQLite models natively support OEMs, product variants, facts, sources, images, categories, upcoming models, conflicts, admin reviews, and portfolio report snapshots.
+- **Premium Frontend UI**: The frontend is built on React, Vite, TailwindCSS, and TanStack Query, offering a responsive Safari-style top bar, real-time System Log Panel, metrics dashboard, and architecture visualizations.
+- **Automated Testing Workflow**: A one-click testing sequence (`POST /admin/testing-docx`) on the frontend simulates Commercial Vehicle queries and returns an automated verification `.docx` natively.
 - **LLM/Search Integrations**: Gemini Vision, Google CSE, Tavily, Firecrawl, Gemini, and Groq are supported through environment variables.
 
 ## Run
 
 ```text
-run-draf.bat
+run-gt2.bat
 ```
 
 Default URLs:

@@ -16,8 +16,7 @@ LAZY_PLACEHOLDERS = {
     "specification available", "unknown"
 }
 
-@pytest.mark.asyncio
-async def test_docx_markdown_verification():
+def test_docx_markdown_verification():
     """
     1. Simulate a POST request to generate a portfolio for a dynamic target (e.g., Mytrah Mobility).
     2. Intercept the JSON data payload.
