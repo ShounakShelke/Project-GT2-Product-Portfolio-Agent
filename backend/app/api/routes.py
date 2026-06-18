@@ -16,7 +16,7 @@ from app.ingestion.scheduler import ContinuousIngestionScheduler
 from app.repositories.knowledge_repository import KnowledgeRepository
 from app.retrieval.hybrid_retrieval import HybridRetrievalService
 from app.schemas.enums import SourceType
-from app.schemas.research import PortfolioRequest, QueryRequest
+from app.schemas.research import PortfolioRequest, QueryRequest, TestingDocxRequest
 from app.core.config import get_settings
 from app.services.portfolio_docx import PortfolioDocxBuilder
 from app.services.portfolio_intelligence import PortfolioIntelligenceService
@@ -294,3 +294,14 @@ async def sources(product: str) -> list[dict]:
     if not matched:
         matched = [source.model_dump(mode="json") for source in all_sources()]
     return matched
+
+
+@router.post("/admin/testing-docx")
+async def admin_testing_docx(request: TestingDocxRequest, session: AsyncSession = Depends(get_session)) -> FileResponse:
+    builder = PortfolioDocxBuilder(session)
+    path = await builder.generate("Automated Testing Workflow")
+    return FileResponse(
+        path,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        filename="draf_automated_test_results.docx",
+    )

@@ -246,7 +246,7 @@ class ResearchAgent:
         for product in products:
             product = VehicleClassifier.update_product_classification(product)
             yield log(
-                f"Classified {product.name} as {product.vehicle_type} (confidence: {product.classification_confidence}%)",
+                f"Classified {product.product_name} as {product.vehicle_type} (confidence: {product.classification_confidence}%)",
                 "ok"
             )
 

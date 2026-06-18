@@ -298,3 +298,10 @@ class StreamEvent(BaseModel):
     type: Literal["log", "step", "report", "error"]
     payload: dict[str, Any]
 
+
+class TestingDocxRequest(BaseModel):
+    conversation: list[dict[str, Any]] = Field(default_factory=list)
+    reports: list[dict[str, Any]] = Field(default_factory=list)
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    timestamps: dict[str, str] = Field(default_factory=dict)
+

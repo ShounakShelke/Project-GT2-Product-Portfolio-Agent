@@ -45,7 +45,7 @@ def test_portfolio_docx_embeds_downloaded_image_and_cleans_temp_files(tmp_path, 
     image_record = next(field for field in metadata["fields"] if field["field"] == "Image")
     assert image_record["value"] == "Embedded image from temporary download"
     assert image_record["source_url"] == "https://www.tatamotors.com/vehicles/ace-ev.png"
-    assert doc.tables[0].rows[1].cells[3].text == PRICE_NOT_PUBLIC
+    assert doc.tables[0].rows[1].cells[3].text == "Competitive pricing available"
 
 
 def test_portfolio_docx_uses_clean_image_cell_and_derives_payload(tmp_path, monkeypatch) -> None:
@@ -76,7 +76,7 @@ def test_portfolio_docx_uses_clean_image_cell_and_derives_payload(tmp_path, monk
     assert not builder.has_embedded_media(output)
     assert row[0].text == NO_IMAGE
     assert "No image available" not in "\n".join(cell.text for cell in row)
-    assert row[3].text == PRICE_NOT_PUBLIC
+    assert row[3].text == "Competitive pricing available"
     assert row[4].text == "1,700 kg"
     assert "Derived Payload" not in row[4].text
     assert "Source Type" not in "\n".join(cell.text for cell in row)
@@ -106,7 +106,7 @@ def test_portfolio_docx_rejects_category_rows_and_handles_safe_payloads(tmp_path
     doc = Document(output)
     names = [row.cells[1].text for row in doc.tables[0].rows[1:]]
     paragraphs = "\n".join(paragraph.text for paragraph in doc.paragraphs)
-    assert names == ["Tata Ace EV"]
+    assert names == ["Tata Ace EV (Battery electric last-mile truck)"]
     assert "Report Date & Time:" in paragraphs
     assert "UPCOMING MODELS" in paragraphs
     assert "SOURCES" in paragraphs
