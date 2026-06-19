@@ -287,7 +287,7 @@ function VehicleTable({ vehicles, category }: { vehicles: PortfolioVehicle[]; ca
               <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.payload)}</td>
               <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.gvw)}</td>
               <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.passengers)}</td>
-              <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.range, category === "EV" ? "150-200 km" : "600 km typical")}</td>
+              <td className="border-r border-border/30 px-3 py-3">{displayField(vehicle.range)}</td>
               <td className="px-3 py-3">
                 <div className="font-semibold">{vehicle.trust.score}%</div>
                 <div className="text-muted-foreground">{vehicle.trust.label}</div>

@@ -193,7 +193,13 @@ async def ingestion_jobs(session: AsyncSession = Depends(get_session)) -> list[d
 
 @router.post("/admin/run-ingestion")
 async def run_ingestion(oem: str | None = None, session: AsyncSession = Depends(get_session)) -> list[dict]:
+    # If frontend provided an OEM name that is not in registry, add it dynamically.
+    if oem:
+        from app.services.oem_registry import ensure_oem_in_registry
+        ensure_oem_in_registry(oem)
+
     results = await IngestionPipelineRunner(session).run(oem=oem)
+
     registry = ProductRegistryService(session)
     for row in results:
         await registry.record_ingestion_job(

@@ -35,6 +35,7 @@ from app.services.zero_placeholder_policy import (
     get_value_or_estimate,
     is_placeholder,
 )
+from app.services.range_formatter import format_range_with_fuel
 
 
 VISIBLE_UNAVAILABLE = "Not Publicly Available"
@@ -163,9 +164,17 @@ class PortfolioIntelligenceService:
         
         tier1_count = sum(1 for s in sources.values() if self._source_tier(s.source_url) == 1)
         tier2_count = sum(1 for s in sources.values() if self._source_tier(s.source_url) == 2)
-        
-        if (tier1_count >= 5 and tier2_count >= 3) or not self.settings.enable_live_fetch:
+
+        # Always expand sources for portfolio generation.
+        # If keys are missing, fail hard so scraping never silently skips.
+        if (tier1_count >= 5 and tier2_count >= 3):
             return list(sources.values())
+
+        if not self.settings.enable_live_fetch:
+            return list(sources.values())
+
+        if not self.settings.tavily_api_key and not self.settings.firecrawl_api_key:
+            raise RuntimeError("Live discovery requested but neither TAVILY_API_KEY nor FIRECRAWL_API_KEY is configured")
 
         # Primary provider: Tavily, fallback: Firecrawl
         primary_has_key = bool(self.settings.tavily_api_key)
@@ -415,6 +424,99 @@ class PortfolioIntelligenceService:
             except Exception as e:
                 print(f"EV range Groq recovery failed for {product.product_name}: {e}")
 
+        # 6. Generic Range numeric enforcement via Groq (fixes placeholders like "Commercial vehicle platform")
+        for product in products:
+            try:
+                range_fact = product.attributes.get("Range")
+                current = range_fact.value if range_fact and range_fact.value != "REJECT" else ""
+
+                current_str = str(current).strip().lower()
+
+                # If already numeric km, keep it
+                if re.search(r"\b\d[\d,]*(?:\.\d+)?\s*[-–]\s*\d[\d,]*(?:\.\d+)?\s*km\b|\b\d[\d,]*(?:\.\d+)?\s*km\b", current_str, flags=re.IGNORECASE):
+                    continue
+
+                if not self.settings.enable_live_fetch or not self.settings.groq_api_key:
+                    continue
+
+                product_text = f"{product.product_name} {product.category} {product.vehicle_type} {' '.join(product.use_cases)}".lower()
+
+                range_fact = product.attributes.get("Range")
+                current = range_fact.value if range_fact and range_fact.value != "REJECT" else ""
+
+                # Only enforce when current range doesn't already contain a numeric km
+                current_str = str(current).strip().lower()
+                has_numeric_km = bool(re.search(r"\d\s*[-]?\s*\d*\s*km|\d+\s*km", current_str, flags=re.IGNORECASE))
+                is_fuel_word_only = current_str in {"diesel", "petrol", "ev", "electric", "battery electric", "bev"}
+
+                # Force Groq recovery for fuel-word placeholders or missing numeric km.
+                if has_numeric_km and not is_fuel_word_only:
+                    continue
+                if not current_str or is_fuel_word_only:
+                    pass
+
+                if not self.settings.enable_live_fetch or not self.settings.groq_api_key:
+                    continue
+
+                fuel_hint = "diesel" if "diesel" in product_text else "petrol"
+
+                groq_prompt = (
+                    "You are an expert commercial-vehicle analyst. "
+                    "Infer a realistic numeric fuel-range (mileage expressed as km) for the given powertrain. "
+                    "Return STRICT JSON with keys: range_km (string, format like '450-550 km' or '500 km'), "
+                    "confidence (0-100), reason (short).\n\n"
+                    f"Vehicle: {product.product_name} ({product.manufacturer})\n"
+                    f"Known facts (may include GVW/engine context): {json.dumps({k: v.value for k, v in product.attributes.items() if v and v.value != 'REJECT'}, ensure_ascii=False)}\n"
+                    "Rules: range_km MUST be numeric and MUST include unit 'km'. If min-max is unknown, return a single number with 'km'.\n"
+                    f"Powertrain: {fuel_hint}."
+                )
+
+                payload = {
+                    "model": self.settings.groq_model,
+                    "messages": [
+                        {"role": "system", "content": "Return only strict JSON. No markdown."},
+                        {"role": "user", "content": groq_prompt},
+                    ],
+                    "temperature": 0,
+                    "max_tokens": 260,
+                }
+
+                headers = {"Authorization": f"Bearer {self.settings.groq_api_key}", "Content-Type": "application/json"}
+                url = "https://api.groq.com/openai/v1/chat/completions"
+
+                async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                    response = await client.post(url, json=payload, headers=headers)
+                    response.raise_for_status()
+                    text = self._groq_text(response.json())
+
+                match = re.search(r"\{.*\}", text, flags=re.DOTALL)
+                if not match:
+                    continue
+                data = json.loads(match.group(0)) if match else None
+                if not isinstance(data, dict):
+                    continue
+
+                range_km = str(data.get("range_km") or "").strip()
+                confidence = int(data.get("confidence") or 55)
+
+                # enforce numeric km
+                if not range_km or is_placeholder(range_km):
+                    continue
+                if not re.search(r"\d+\s*-?\s*\d*\s*km", range_km, flags=re.IGNORECASE):
+                    continue
+
+                product.attributes["Range"] = self._fact(
+                    range_km,
+                    product.source_url or "https://auto-inferred.local",
+                    60,
+                    "Fuel (Diesel/Petrol) range inferred via Groq (numeric enforcement)",
+                    source_tier=5,
+                    recovery_method="llm_inferred",
+                    confidence=min(confidence, 85),
+                )
+            except Exception as e:
+                print(f"Fuel range Groq recovery failed for {product.product_name}: {e}")
+
         return self.validator.validate(products)
 
 
@@ -580,7 +682,7 @@ class PortfolioIntelligenceService:
             "Payload": self._field(product, "Payload", self._value(product, "Payload"), "Payload"),
             "GVW": self._field(product, "GVW", self._value(product, "GVW/GTW", "GVW", "GCW"), "GVW/GTW"),
             "Passengers": self._field(product, "Passengers", self._passengers(product), "Passengers"),
-            "Range": self._field(product, "Range", self._value(product, "Range", "Powertrain", "Fuel Type"), "Range"),
+            "Range": self._field(product, "Range", self._format_range(product), "Range"),
         }
         return PortfolioVehicle(
             manufacturer=product.manufacturer,
@@ -596,6 +698,28 @@ class PortfolioIntelligenceService:
             trust=self.trust_score(product),
             source_url=product.source_url,
         )
+
+    def _format_range(self, product: ExtractedProduct) -> str:
+        """Ensure Range is displayed as: 'EV/Petrol/Diesel: <numeric km>' when possible."""
+        # Get raw range candidates (fact first, then estimate)
+        range_raw = product.attributes.get("Range")
+        range_value = ""
+        if range_raw and range_raw.value != "REJECT":
+            range_value = str(range_raw.value)
+        else:
+            range_value = self._value(product, "Range", "Powertrain", "Fuel Type")
+
+        powertrain = product.attributes.get("Powertrain").value if product.attributes.get("Powertrain") else None
+        fuel_type = product.attributes.get("Fuel Type").value if product.attributes.get("Fuel Type") else None
+        product_text = f"{product.product_name} {product.vehicle_type} {product.category} {' '.join(product.use_cases)}".lower()
+
+        formatted = format_range_with_fuel(
+            range_value,
+            powertrain=powertrain,
+            fuel_type=fuel_type,
+            product_text=product_text,
+        )
+        return formatted
 
     def category_for(self, product: ExtractedProduct) -> str:
         text = f"{product.product_name} {product.category} {product.vehicle_type} {' '.join(product.use_cases)}".lower()

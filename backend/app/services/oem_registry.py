@@ -39,6 +39,45 @@ def load_oem_registry() -> tuple[OemProfile, ...]:
     )
 
 
+def ensure_oem_in_registry(name: str, aliases: list[str] | None = None, domains: list[str] | None = None) -> None:
+    """Dynamically adds a missing OEM entered from the frontend.
+
+    - This is intentionally conservative: it only appends a record if the OEM name/alias
+      does not already exist in the local oem_registry.json.
+    - Domains are optional; ingestion can still discover sources via web discovery when
+      live fetch is enabled.
+    """
+    cleaned = (name or "").strip()
+    if not cleaned:
+        return
+
+    aliases = [a.strip() for a in (aliases or []) if a and a.strip()]
+    domains = [d.strip() for d in (domains or []) if d and d.strip()]
+
+    current_aliases = alias_map()
+    # If name or any alias already exists, do nothing.
+    if cleaned.lower() in current_aliases:
+        return
+    for a in aliases:
+        if a.lower() in current_aliases:
+            return
+
+    # Load, append, and write back.
+    rows = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    rows.append(
+        {
+            "name": cleaned,
+            "aliases": list(dict.fromkeys(aliases + [cleaned.lower()])),
+            "domains": domains,
+        }
+    )
+    REGISTRY_PATH.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+
+    # Invalidate caches.
+    load_oem_registry.cache_clear()
+
+
+
 def all_oems() -> list[dict]:
     return [
         {"name": profile.name, "official_domain": profile.domains[0] if profile.domains else "", "domains": list(profile.domains)}

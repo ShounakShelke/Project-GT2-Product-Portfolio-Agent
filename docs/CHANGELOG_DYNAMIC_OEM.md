@@ -2,13 +2,15 @@
 
 All tasks scheduled for today have been fully executed. The system is no longer bound to a restricted manufacturer dictionary.
 
-## [Phase 10.2 Updates] - 2026-06-17
+## [Phase 10.2 Updates] - 2026-06-19
 
 ### Added
 - **EV Bus Weight Tolerance**: Added +15% tolerance band in `ValidityTester` for Payload/GVW consistency checks for electric buses to account for heavy traction-battery packs without raising false conflicts
 - **Lazy Placeholder Blacklist**: Banned lazy placeholders (e.g., "Specification available", "N/A", "Contact Dealer") entirely from the `EnhancedRecoveryPipeline` to guarantee zero-placeholder portfolio outputs
 - **BEV Range Numeric Enforcement**: Added strict post-recovery sanitiser ensuring Range fields for Battery Electric Vehicles contain a numeric value, explicitly re-prompting the Tier 5 LLM with a numeric-km constraint if not
 - **DOCX Data Model Verification Test**: Created an automated `test_docx_portfolio_completeness.py` script that validates the portfolio generator payload via a simulated Markdown proxy table, asserting 100% data completion across all cells
+- **Vehicle Spec Evidence Source Compilation**: Compiled TESTED-TYPE vehicle information sources (>=3 sources per OEM) for Jupiter Wagons, Chanje Energy, Mytrah Mobility, Hyzon Motors, Wrightbus, Atul Auto, and Piaggio to strengthen portfolio evidence gathering
+- **Commercial Vehicle Taxonomy Expanded**: Introduced a new **miscellaneous** category for all unclassified commercial vehicle types to prevent taxonomy drop-offs and keep recovery outputs consistent
 
 ### Changed / Improved
 - **Enhanced 6-Tier Recovery Pipeline**: Implemented `EnhancedRecoveryPipeline` in `backend/app/services/recovery/enhanced_pipeline.py` extending multi-tier recovery with Tier 5.5 (web search via Tavily API) for aggressive missing-field recovery
