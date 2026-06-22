@@ -23,7 +23,45 @@ import {
 } from "@/lib/product-portfolio-api";
 import { cn } from "@/lib/utils";
 
-const categoryOrder = ["SCV", "LCV", "ICV", "MCV", "HCV", "Bus", "EV", "Other"];
+const categoryOrder = ["THREE_WHEELER", "SCV", "LCV", "ICV", "MCV", "HCV", "BUS", "VAN", "OTHER"];
+
+/** All 34 OEMs in the registry. `special` = backed by canonical JSON file. */
+const OEM_COMPANIES: { name: string; short: string; special?: boolean }[] = [
+  { name: "Altigreen", short: "Altigreen" },
+  { name: "Arrival", short: "Arrival" },
+  { name: "Ashok Leyland", short: "Ashok Leyland" },
+  { name: "Ashwa Mobility", short: "Ashwa Mobility" },
+  { name: "Atul Auto", short: "Atul Auto" },
+  { name: "Blue Energy Motors", short: "Blue Energy" },
+  { name: "DAF Trucks", short: "DAF Trucks" },
+  { name: "BharatBenz (Daimler India)", short: "BharatBenz" },
+  { name: "Einride", short: "Einride" },
+  { name: "Eka Mobility", short: "Eka Mobility" },
+  { name: "Euler Motors", short: "Euler Motors" },
+  { name: "Force Motors", short: "Force Motors" },
+  { name: "GreenPower Motor", short: "GreenPower" },
+  { name: "Isuzu India", short: "Isuzu India" },
+  { name: "JBM Auto", short: "JBM Auto" },
+  { name: "Kinetic Green", short: "Kinetic Green" },
+  { name: "Lion Electric", short: "Lion Electric" },
+  { name: "Montra Electric", short: "Montra Electric" },
+  { name: "Nikola", short: "Nikola" },
+  { name: "Olectra Greentech", short: "Olectra" },
+  { name: "Omega Seiki Mobility", short: "Omega Seiki" },
+  { name: "Piaggio Vehicles India", short: "Piaggio" },
+  { name: "Proterra", short: "Proterra" },
+  { name: "Scania India", short: "Scania India" },
+  { name: "SML Isuzu", short: "SML Isuzu" },
+  { name: "Strom Motors", short: "Strom Motors" },
+  { name: "Switch Mobility", short: "Switch Mobility" },
+  { name: "Tata Motors CV", short: "Tata Motors CV", special: true },
+  { name: "Vayve Mobility", short: "Vayve Mobility" },
+  { name: "VE Commercial Vehicles (Eicher)", short: "VECV / Eicher" },
+  { name: "Volta Trucks", short: "Volta Trucks" },
+  { name: "Volvo Buses India", short: "Volvo Buses" },
+  { name: "Wardwizard Innovations", short: "Wardwizard" },
+  { name: "XOS Trucks", short: "XOS Trucks" },
+];
 
 const PLACEHOLDER_PATTERNS = [
   /^specification available/i,
@@ -196,6 +234,46 @@ export function PortfolioPanel() {
                   </li>
                 ))}
               </ol>
+            </div>
+          )}
+
+          {/* ── Supported OEMs ─────────────────────────────── */}
+          {!docx && !running && (
+            <div className="rounded-2xl border border-border/50 bg-white/35 p-4">
+              <div className="flex items-center justify-between">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Supported Companies
+                </div>
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                  {OEM_COMPANIES.length}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[10.5px] text-muted-foreground/70">
+                <span className="inline-block h-2 w-2 rounded-full bg-amber-400 mr-1" />
+                Gold = JSON-backed canonical source &nbsp;·&nbsp; Others use live web research
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {OEM_COMPANIES.map((oem) => (
+                  <button
+                    key={oem.name}
+                    type="button"
+                    title={oem.name}
+                    onClick={() => setCompany(oem.name)}
+                    className={cn(
+                      "rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition-all",
+                      "hover:scale-105 active:scale-95 cursor-pointer",
+                      oem.special
+                        ? "border-amber-400/60 bg-amber-50/60 text-amber-800 hover:bg-amber-100/80"
+                        : "border-border/50 bg-white/40 text-foreground/75 hover:bg-white/70 hover:text-foreground",
+                    )}
+                  >
+                    {oem.special && (
+                      <span className="mr-1 text-amber-500">★</span>
+                    )}
+                    {oem.short}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 

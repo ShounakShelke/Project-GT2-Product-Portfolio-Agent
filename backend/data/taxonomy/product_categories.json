@@ -1,124 +1,95 @@
 {
   "categories": [
     {
+      "code": "THREE_WHEELER",
+      "name": "Three Wheeler",
+      "parent": "Commercial Vehicle",
+      "aliases": [
+        "Three Wheeler", "3 Wheeler", "3W", "Auto Rickshaw", "E-Rickshaw",
+        "Cargo Auto", "Passenger Auto", "Tuk Tuk", "Three Wheeler Cargo",
+        "Three Wheeler Passenger", "3W Cargo", "3W Passenger"
+      ],
+      "gvw_range": [0, 1000]
+    },
+    {
       "code": "SCV",
       "name": "Small Commercial Vehicle",
       "parent": "Commercial Vehicle",
-      "aliases": ["Mini Truck", "Compact Truck", "SCV", "Micro Truck", "Small Truck"],
-      "gvw_range": [0, 2000]
-    },
-    {
-      "code": "PICKUP",
-      "name": "Pickup",
-      "parent": "Commercial Vehicle",
-      "aliases": ["Pickup Truck", "Pick-up", "Pickup", "Crew Cab"],
-      "gvw_range": [2000, 3500]
+      "aliases": [
+        "SCV", "Mini Truck", "Compact Truck", "Micro Truck", "Small Truck",
+        "Last Mile", "Last-Mile", "Mini Cargo", "Ace", "Ultra Small"
+      ],
+      "gvw_range": [1000, 3500]
     },
     {
       "code": "LCV",
       "name": "Light Commercial Vehicle",
       "parent": "Commercial Vehicle",
-      "aliases": ["LCV", "Light Truck", "Light Commercial", "Electric Truck (Light)"],
+      "aliases": [
+        "LCV", "Light Truck", "Light Commercial", "Pickup Truck",
+        "Pick-up", "Pickup", "Crew Cab", "Electric Truck Light"
+      ],
       "gvw_range": [3500, 7500]
     },
     {
       "code": "ICV",
       "name": "Intermediate Commercial Vehicle",
       "parent": "Commercial Vehicle",
-      "aliases": ["ICV", "Intermediate Truck", "Medium-Light Truck"],
+      "aliases": [
+        "ICV", "Intermediate Truck", "Medium-Light Truck", "Intermediate Commercial"
+      ],
       "gvw_range": [7500, 15000]
     },
     {
       "code": "MCV",
       "name": "Medium Commercial Vehicle",
       "parent": "Commercial Vehicle",
-      "aliases": ["MCV", "Medium Duty Truck", "Medium Truck"],
+      "aliases": [
+        "MCV", "Medium Duty Truck", "Medium Truck", "Medium Commercial"
+      ],
       "gvw_range": [15000, 25000]
     },
     {
       "code": "HCV",
       "name": "Heavy Commercial Vehicle",
       "parent": "Commercial Vehicle",
-      "aliases": ["HCV", "Heavy Duty Truck", "Heavy Truck", "Multi-Axle Truck"],
-      "gvw_range": [25000, 60000]
+      "aliases": [
+        "HCV", "Heavy Duty Truck", "Heavy Truck", "Multi-Axle Truck",
+        "Tractor", "Tractor-Trailer", "Prime Mover", "Articulated Truck",
+        "Semi Truck", "Tipper", "Dump Truck", "Tipper Truck",
+        "Construction Truck", "Long Haul", "Long-Haul"
+      ],
+      "gvw_range": [25000, 999999]
     },
     {
-      "code": "TRACTOR",
-      "name": "Tractor Trailer",
-      "parent": "Commercial Vehicle",
-      "aliases": ["Tractor", "Tractor-Trailer", "Prime Mover", "Articulated Truck", "Semi Truck"]
-    },
-    {
-      "code": "TIPPER",
-      "name": "Tipper",
-      "parent": "Commercial Vehicle",
-      "aliases": ["Tipper", "Dump Truck", "Tipper Truck", "Construction Truck"]
-    },
-    {
-      "code": "BUS_CITY",
-      "name": "City Bus",
+      "code": "BUS",
+      "name": "Bus",
       "parent": "Bus",
-      "aliases": ["City Bus", "Transit Bus", "Urban Bus", "CityRide"]
-    },
-    {
-      "code": "BUS_ELECTRIC",
-      "name": "Electric Bus",
-      "parent": "Bus",
-      "aliases": ["Electric Bus", "E-Bus", "EV Bus", "Battery Electric Bus"]
-    },
-    {
-      "code": "BUS_COACH",
-      "name": "Coach Bus",
-      "parent": "Bus",
-      "aliases": ["Coach", "Coach Bus", "Intercity Bus", "Luxury Coach"]
-    },
-    {
-      "code": "BUS_SCHOOL",
-      "name": "School Bus",
-      "parent": "Bus",
-      "aliases": ["School Bus", "Staff Bus", "Institution Bus", "Starbus"]
-    },
-    {
-      "code": "THREE_WHEELER_CARGO",
-      "name": "Three Wheeler Cargo",
-      "parent": "Commercial Vehicle",
-      "aliases": ["Cargo Auto", "Auto Rickshaw Cargo", "3W Cargo", "Three Wheeler Cargo"]
-    },
-    {
-      "code": "THREE_WHEELER_PASSENGER",
-      "name": "Three Wheeler Passenger",
-      "parent": "Commercial Vehicle",
-      "aliases": ["Auto Rickshaw Passenger", "3W Passenger", "Three Wheeler Passenger", "Passenger Auto"]
+      "aliases": [
+        "Bus", "Coach", "Minibus", "City Bus", "Transit Bus", "Urban Bus",
+        "Electric Bus", "E-Bus", "EV Bus", "Battery Electric Bus",
+        "Coach Bus", "Intercity Bus", "Luxury Coach", "School Bus",
+        "Staff Bus", "Institution Bus", "Starbus", "CityRide", "Mini Bus"
+      ]
     },
     {
       "code": "VAN",
       "name": "Van",
       "parent": "Commercial Vehicle",
-      "aliases": ["Van", "Delivery Van", "Panel Van", "Cargo Van", "Passenger Van", "Winger"]
+      "aliases": [
+        "Van", "Delivery Van", "Panel Van", "Cargo Van",
+        "Passenger Van", "Winger", "Tempo Traveller", "Minivan"
+      ]
     },
     {
-      "code": "SPECIAL_PURPOSE",
-      "name": "Special Purpose Vehicle",
+      "code": "OTHER",
+      "name": "Other",
       "parent": "Commercial Vehicle",
-      "aliases": ["Special Purpose", "Ambulance", "Fire Truck", "Refrigerated Truck", "Reefer"]
-    },
-    {
-      "code": "AUTONOMOUS",
-      "name": "Autonomous Vehicle",
-      "parent": "Commercial Vehicle",
-      "aliases": ["Autonomous", "Self-Driving"]
-    },
-    {
-      "code": "HYDROGEN",
-      "name": "Hydrogen Fuel Cell Vehicle",
-      "parent": "Commercial Vehicle",
-      "aliases": ["Hydrogen", "FCEV", "Fuel Cell"]
-    },
-    {
-      "code": "CONCEPT",
-      "name": "Concept Vehicle",
-      "parent": "Commercial Vehicle",
-      "aliases": ["Concept", "Prototype"]
+      "aliases": [
+        "Special Purpose", "Ambulance", "Fire Truck", "Refrigerated Truck",
+        "Reefer", "Autonomous", "Self-Driving", "Hydrogen", "FCEV",
+        "Fuel Cell", "Concept", "Prototype", "Electric", "EV"
+      ]
     }
   ]
 }

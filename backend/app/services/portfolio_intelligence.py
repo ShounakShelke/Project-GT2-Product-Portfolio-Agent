@@ -10,7 +10,6 @@ from app.agents.discovery import SourceDiscoveryService
 from app.agents.extraction import ExtractionAgent
 from app.agents.gvw_recovery import GVWRecoveryAgent
 from app.agents.query_router import QueryRouter
-from app.agents.reader import PDFReader, WebReader
 from app.agents.upcoming_model import UpcomingModelAgent
 from app.agents.validation import FactValidator
 from app.core.config import get_settings
@@ -42,12 +41,28 @@ from app.services.range_formatter import format_range_with_fuel
 
 
 VISIBLE_UNAVAILABLE = "Not Publicly Available"
+# Exactly 9 display categories — no sub-categories
 CATEGORY_ORDER = (
-    "SCV", "PICKUP", "LCV", "ICV", "MCV", "HCV", "TRACTOR", "TIPPER", 
-    "BUS_CITY", "BUS_ELECTRIC", "BUS_COACH", "BUS_SCHOOL", 
-    "THREE_WHEELER_CARGO", "THREE_WHEELER_PASSENGER", "VAN", 
-    "SPECIAL_PURPOSE", "AUTONOMOUS", "HYDROGEN", "CONCEPT"
+    "THREE_WHEELER", "SCV", "LCV", "ICV", "MCV", "HCV", "BUS", "VAN", "OTHER"
 )
+
+# Map any legacy/old taxonomy codes that may be stored in the DB → new codes
+_LEGACY_CATEGORY_MAP: dict[str, str] = {
+    "PICKUP":                   "LCV",
+    "TRACTOR":                  "HCV",
+    "TIPPER":                   "HCV",
+    "BUS_CITY":                 "BUS",
+    "BUS_ELECTRIC":             "BUS",
+    "BUS_COACH":                "BUS",
+    "BUS_SCHOOL":               "BUS",
+    "THREE_WHEELER_CARGO":      "THREE_WHEELER",
+    "THREE_WHEELER_PASSENGER":  "THREE_WHEELER",
+    "SPECIAL_PURPOSE":          "OTHER",
+    "AUTONOMOUS":               "OTHER",
+    "HYDROGEN":                 "OTHER",
+    "CONCEPT":                  "OTHER",
+    "EV":                       "OTHER",
+}
 GOVERNMENT_SOURCES = (
     ("Vahan Dashboard", "https://vahan.parivahan.gov.in/vahan4dashboard/", "Government registration intelligence"),
     ("MoRTH", "https://morth.nic.in/", "Government transport and homologation context"),
@@ -126,71 +141,18 @@ class PortfolioIntelligenceService:
         self,
         oem: str,
     ) -> tuple[list[ExtractedProduct], list[DiscoveredSource], list]:
-        tata_aliases = ["tata motors cv", "tata motors limited cv", "tata commercial vehicles", "tata motors commercial vehicles", "tata motors"]
-        if oem.lower() in tata_aliases:
-            tata_file_path = os.path.join(
-                os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-                "data", "sources", "companies", "TATA_MOTORS_CV.json"
-            )
-            if os.path.exists(tata_file_path):
-                with open(tata_file_path, "r", encoding="utf-8") as f:
-                    tata_data = json.load(f)
-                products = []
-                sources_dict = {}
-                for item in tata_data:
-                    source_url = item.get("sources", {}).get("official product URL", "local_file")
-                    attributes = {}
-                    for k in ["price", "payload", "gvw", "passengers", "range"]:
-                        if k in item and item[k]:
-                            attributes[k.capitalize() if k != "gvw" else "GVW"] = FactValue(
-                                value=item[k],
-                                source=source_url,
-                                evidence_weight=95,
-                                evidence_text="Loaded from local canonical JSON",
-                                verification_status="verified",
-                                source_tier=1,
-                                recovery_method="local_json"
-                            )
-                    if "application" in item and item["application"]:
-                        attributes["Application"] = FactValue(
-                            value=item["application"],
-                            source=source_url,
-                            evidence_weight=95,
-                            evidence_text="Loaded from local canonical JSON",
-                            verification_status="verified",
-                            source_tier=1,
-                            recovery_method="local_json"
-                        )
-                    
-                    product = ExtractedProduct(
-                        manufacturer=oem,
-                        product_name=item.get("name", "Unknown"),
-                        category="Commercial Vehicle",
-                        vehicle_type="Commercial Vehicle",
-                        source_url=source_url,
-                        attributes=attributes
-                    )
-                    products.append(product)
-                    if source_url not in sources_dict and source_url != "local_file":
-                        sources_dict[source_url] = DiscoveredSource(
-                            source_url=source_url,
-                            source_type=SourceType.WEB,
-                            source_level=SourceLevel.OFFICIAL,
-                            manufacturer=oem,
-                            title=f"Tata Official {item.get('name')}",
-                            seed_text="Loaded from local JSON bypass"
-                        )
-                return products, list(sources_dict.values()), []
+        """
+        Adapter entry-point — routes to the correct specialist agent via OEMRouter:
 
-        plan = self.router.classify(f"Analyze {oem} commercial vehicle portfolio")
-        sources = await self._discover_expanded_sources(plan, oem)
-        documents = []
-        for source in sources:
-            reader = PDFReader() if source.source_type == SourceType.PDF else WebReader()
-            documents.append(await reader.read(source))
-        products = await self.extractor.extract(plan, documents)
-        products = self.validator.validate(products)
-        return products, sources, documents
+          • Tata Motors CV  →  TataSpecializedAgent
+                               (JSON-first + targeted Tavily gap-fill)
+          • All other OEMs  →  DynamicResearchAgent
+                               (JSON baseline if available + full crawl pipeline)
+
+        Both agents return the same (products, sources, documents) tuple.
+        """
+        from app.services.oem_router import route_bootstrap
+        return await route_bootstrap(oem, self.settings)
 
     def _tiered_sources(self, plan: QueryPlan, oem: str) -> list[DiscoveredSource]:
         sources: dict[str, DiscoveredSource] = {}
@@ -882,42 +844,65 @@ class PortfolioIntelligenceService:
 
 
     def category_for(self, product: ExtractedProduct) -> str:
+        """Return one of the 9 standard categories: THREE_WHEELER / SCV / LCV / ICV / MCV / HCV / BUS / VAN / OTHER."""
+        # 1. If already classified, remap any legacy codes then return
         if hasattr(product, "category_code") and product.category_code:
-            return product.category_code
-            
-        text = f"{product.product_name} {product.category} {product.vehicle_type} {' '.join(product.use_cases)}".lower()
+            return _LEGACY_CATEGORY_MAP.get(product.category_code, product.category_code)
+
+        text = (
+            f"{product.product_name} {product.category} "
+            f"{product.vehicle_type} {' '.join(product.use_cases)}"
+        ).lower()
         gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "GCW", "Gross Vehicle Weight")
 
-        if "bus" in text or "coach" in text or "minibus" in text or "transit" in text:
-            return "BUS_CITY"
+        # 2. Bus / Coach / Minibus — checked before GVW (buses can be large)
+        if any(t in text for t in (
+            "bus", "coach", "minibus", "mini bus", "transit bus",
+            "city bus", "school bus", "staff bus", "starbus",
+        )):
+            return "BUS"
 
+        # 3. Van
+        if any(t in text for t in ("van", "winger", "tempo traveller", "minivan", "panel van")):
+            return "VAN"
+
+        # 4. Three Wheeler
+        if any(t in text for t in (
+            "three wheeler", "3 wheeler", "3w", "auto rickshaw",
+            "e-rickshaw", "erickshaw", "tuk tuk", "three-wheeler",
+        )):
+            return "THREE_WHEELER"
+
+        # 5. GVW-based classification (primary signal)
         if gvw:
+            if gvw <= 1000:
+                return "THREE_WHEELER"
             if gvw <= 3500:
                 return "SCV"
-            elif gvw <= 7500:
+            if gvw <= 7500:
                 return "LCV"
-            elif gvw <= 12000:
+            if gvw <= 15000:
                 return "ICV"
-            elif gvw <= 25000:
+            if gvw <= 25000:
                 return "MCV"
-            else:
-                return "HCV"
-
-        if any(term in text for term in ("scv", "small commercial", "last-mile", "last mile", "ace")):
-            return "SCV"
-        if any(term in text for term in ("lcv", "light commercial")):
-            return "LCV"
-        if any(term in text for term in ("icv", "intermediate")):
-            return "ICV"
-        if any(term in text for term in ("mcv", "medium")):
-            return "MCV"
-        if any(term in text for term in ("hcv", "heavy", "tractor", "prime mover", "long-haul", "long haul")):
             return "HCV"
 
-        if "electric" in text or "battery" in text or "ev" in text or "hydrogen" in text or "fcev" in text:
-            return "EV"
+        # 6. Keyword fallback (no GVW)
+        if any(t in text for t in ("scv", "small commercial", "last-mile", "last mile", "ace", "mini truck")):
+            return "SCV"
+        if any(t in text for t in ("lcv", "light commercial", "pickup", "pick-up", "crew cab")):
+            return "LCV"
+        if any(t in text for t in ("icv", "intermediate")):
+            return "ICV"
+        if any(t in text for t in ("mcv", "medium duty")):
+            return "MCV"
+        if any(t in text for t in (
+            "hcv", "heavy", "tractor", "prime mover",
+            "long-haul", "long haul", "tipper", "dump truck", "articulated",
+        )):
+            return "HCV"
 
-        return "SPECIAL_PURPOSE"
+        return "OTHER"
 
     def trust_score(self, product: ExtractedProduct) -> TrustScore:
         tiers = sorted({
@@ -979,22 +964,19 @@ class PortfolioIntelligenceService:
         return self._value(product, "Price")
 
     def _passengers(self, product: ExtractedProduct) -> str:
-        # Only show passenger count for Bus category
         category = self.category_for(product)
-        is_bus = category == "Bus"
+        is_bus = category == "BUS"
 
-        # Buses: Show seating capacity if available
+        # Buses: show seating capacity if available
         if is_bus:
             fact = product.attributes.get("Passengers")
             if fact and fact.value != "REJECT" and fact.value:
                 val = fact.value.strip()
-                # Filter out invalid values
                 if val and val not in ("N/A", VISIBLE_UNAVAILABLE, "-2", ""):
                     return val
-            # Fallback to class estimate for buses
             return DefaultsEstimator.estimate_passengers(category, is_bus=True)
 
-        # Cargo vehicles: Show "Driver + X Passenger" format (NEVER N/A)
+        # All other categories: "Driver + X Passenger" format
         return DefaultsEstimator.estimate_passengers(category, is_bus=False)
 
     def _value(self, product: ExtractedProduct, *labels: str) -> str:

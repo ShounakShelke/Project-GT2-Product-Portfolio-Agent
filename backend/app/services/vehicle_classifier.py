@@ -70,7 +70,7 @@ class VehicleClassifier:
             if best_match:
                 break
                 
-        # 2. Electric / Fuel check
+        # 2. Electric / Fuel check (no sub-category promotion — all buses → BUS)
         is_ev = False
         if re.search(r'\b(electric|ev|e-?truck|battery|bev|battery-?electric)\b', text_to_search):
             is_ev = True
@@ -78,17 +78,6 @@ class VehicleClassifier:
             pt = product.attributes['Powertrain']
             if isinstance(pt, FactValue) and 'electric' in str(pt.value).lower():
                 is_ev = True
-                
-        if is_ev and best_match:
-            # If it's a bus, convert to electric bus
-            if best_match["code"].startswith("BUS"):
-                ev_bus = next((c for c in cls._taxonomy["categories"] if c["code"] == "BUS_ELECTRIC"), None)
-                if ev_bus:
-                    best_match = ev_bus
-                    confidence = 95
-        elif is_ev and not best_match:
-            # Maybe electric truck, fallback to LCV/SCV based on GVW if we can
-            pass
 
         # 3. GVW Fallback
         if not best_match:
@@ -108,12 +97,11 @@ class VehicleClassifier:
                             break
 
         if not best_match:
-            # default to something
             return {
                 "original_category": original_cat,
-                "normalized_category": "Special Purpose Vehicle",
+                "normalized_category": "Other",
                 "parent_category": "Commercial Vehicle",
-                "category_code": "SPECIAL_PURPOSE",
+                "category_code": "OTHER",
                 "confidence": 40
             }
 
@@ -161,14 +149,16 @@ class VehicleClassifier:
         """
         classification = cls.classify(product)
 
+        # Remap any legacy codes to the 9-category system
+        from app.services.portfolio_intelligence import _LEGACY_CATEGORY_MAP
+        code = _LEGACY_CATEGORY_MAP.get(classification["category_code"], classification["category_code"])
+
         product.original_category = classification["original_category"]
         product.normalized_category = classification["normalized_category"]
         product.parent_category = classification["parent_category"]
-        product.category_code = classification["category_code"]
-        product.category = classification["category_code"] # Fallback for old code
+        product.category_code = code
+        product.category = code
         product.classification_confidence = classification["confidence"]
-        
-        # update vehicle type for backward compatibility
-        product.vehicle_type = classification["category_code"]
+        product.vehicle_type = code
 
         return product
