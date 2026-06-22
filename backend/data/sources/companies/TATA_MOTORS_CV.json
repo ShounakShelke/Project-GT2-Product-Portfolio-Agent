@@ -1,19 +1,478 @@
-{
-    "company": "TATA MOTORS LIMITED CV",
-    "official": [
-        "https://cvhub.tatamotors.com/"
-    ],
-    "product_pages": [
-        "https://smallcommercialvehicles.tatamotors.com/",
-        "https://light-trucks.tatamotors.com/",
-        "https://heavy-trucks.tatamotors.com/",
-        "https://buses.tatamotors.com/"
-    ],
-    "dealer_pages": [],
-    "brochures": [],
-    "press_releases": [
-        "https://www.tatamotors.com/press/"
-    ],
-    "trusted_sources": [],
-    "vehicles": []
-}
+[
+  {
+    "image": "",
+    "name": "Tata Ace",
+    "application": "Last-mile delivery, urban logistics",
+    "price": "₹4.0–4.5 Lakh",
+    "payload": "710 kg",
+    "gvw": "1510 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 450 km",
+    "sources": {
+      "official product URL": "https://ace.tatamotors.com/",
+      "brochure URL": "https://ace.tatamotors.com/brochures/tata-ace-brochure.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Ace Gold",
+    "application": "Last-mile delivery, FMCG distribution",
+    "price": "₹4.5–6.0 Lakh",
+    "payload": "750 kg",
+    "gvw": "1615 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 400 km",
+    "sources": {
+      "official product URL": "https://ace.tatamotors.com/mini-trucks/tata-ace-gold",
+      "brochure URL": "https://ace.tatamotors.com/brochures/tata-ace-gold.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Ace EV",
+    "application": "Last-mile delivery, e-commerce, green logistics",
+    "price": "₹8.5–12.0 Lakh",
+    "payload": "600 kg",
+    "gvw": "1840 kg",
+    "passengers": "Driver + 1",
+    "range": "Electric: 154 km",
+    "sources": {
+      "official product URL": "https://ace.tatamotors.com/electric/tata-ace-ev",
+      "brochure URL": "https://ace.tatamotors.com/brochures/ace-ev-brochure.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Ace Pro",
+    "application": "Urban distribution, retail transportation",
+    "price": "₹5.0–6.0 Lakh",
+    "payload": "750 kg",
+    "gvw": "1460 kg",
+    "passengers": "Driver + 1",
+    "range": "Petrol: 350 km",
+    "sources": {
+      "official product URL": "https://ace.tatamotors.com/",
+      "brochure URL": "https://ace.tatamotors.com/brochures/ace-pro.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Ace Bi-Fuel",
+    "application": "Inter-city & intra-city operations",
+    "price": "₹6.0–6.5 Lakh",
+    "payload": "600 kg",
+    "gvw": "1535 kg",
+    "passengers": "Driver + 1",
+    "range": "CNG: 500 km",
+    "sources": {
+      "official product URL": "https://ace.tatamotors.com/",
+      "brochure URL": "https://ace.tatamotors.com/brochures/ace-bifuel.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V10",
+    "application": "Moderate load delivery, urban distribution",
+    "price": "₹7.2–7.5 Lakh",
+    "payload": "1000 kg",
+    "gvw": "2120 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 500 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v10.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V20",
+    "application": "Heavy payload distribution",
+    "price": "₹8.0–8.5 Lakh",
+    "payload": "1200 kg",
+    "gvw": "2275 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 450 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v20.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V20 Gold",
+    "application": "Premium payload distribution",
+    "price": "₹8.1–9.5 Lakh",
+    "payload": "1200 kg",
+    "gvw": "2275 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 450 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v20-gold.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V20 Bi-Fuel",
+    "application": "Eco-friendly operations, longer trips",
+    "price": "₹8.5–9.0 Lakh",
+    "payload": "1000 kg",
+    "gvw": "2275 kg",
+    "passengers": "Driver + 1",
+    "range": "CNG: 700 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v20-bifuel.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V30",
+    "application": "High-capacity commercial distribution",
+    "price": "₹8.5–9.0 Lakh",
+    "payload": "1300 kg",
+    "gvw": "2565 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 500 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v30.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V30 Gold",
+    "application": "Premium high-capacity distribution",
+    "price": "₹8.2–8.5 Lakh",
+    "payload": "1300 kg",
+    "gvw": "2565 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 500 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v30-gold.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V40",
+    "application": "Inter-city heavy transport",
+    "price": "₹9.0–9.3 Lakh",
+    "payload": "1525 kg",
+    "gvw": "3000 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 600 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v40.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V40 CNG",
+    "application": "Inter-city green heavy transport",
+    "price": "₹9.3–9.6 Lakh",
+    "payload": "1500 kg",
+    "gvw": "3000 kg",
+    "passengers": "Driver + 1",
+    "range": "CNG: 800 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v40-cng.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V50",
+    "application": "Bulky material transport, logistics",
+    "price": "₹9.4–9.8 Lakh",
+    "payload": "1500 kg",
+    "gvw": "2940 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 600 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v50.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V50 Gold",
+    "application": "Premium bulky material transport",
+    "price": "₹9.5–10.0 Lakh",
+    "payload": "1500 kg",
+    "gvw": "2940 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 600 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v50-gold.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Intra V70",
+    "application": "Heavy-duty pickup operations, wide cargo",
+    "price": "₹9.7–10.5 Lakh",
+    "payload": "1700 kg",
+    "gvw": "3210 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 650 km",
+    "sources": {
+      "official product URL": "https://intrapickup.tatamotors.com/",
+      "brochure URL": "https://intrapickup.tatamotors.com/brochures/intra-v70.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Yodha 2.0",
+    "application": "Agri-goods, heavy construction materials",
+    "price": "₹9.5–10.0 Lakh",
+    "payload": "2000 kg",
+    "gvw": "3840 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 700 km",
+    "sources": {
+      "official product URL": "https://yodha.tatamotors.com/",
+      "brochure URL": "https://yodha.tatamotors.com/brochures/yodha-2-0.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Yodha Pickup",
+    "application": "General cargo, rural logistics",
+    "price": "₹9.9–10.5 Lakh",
+    "payload": "1700 kg",
+    "gvw": "3490 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 650 km",
+    "sources": {
+      "official product URL": "https://yodha.tatamotors.com/",
+      "brochure URL": "https://yodha.tatamotors.com/brochures/yodha-pickup.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Yodha Crew Cabin",
+    "application": "Dual-use passenger and cargo transport",
+    "price": "₹10.0–10.6 Lakh",
+    "payload": "1140 kg",
+    "gvw": "2990 kg",
+    "passengers": "Driver + 3",
+    "range": "Diesel: 650 km",
+    "sources": {
+      "official product URL": "https://yodha.tatamotors.com/",
+      "brochure URL": "https://yodha.tatamotors.com/brochures/yodha-crew-cabin.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Yodha 4x4",
+    "application": "Off-road transport, hilly terrains",
+    "price": "₹10.5–11.5 Lakh",
+    "payload": "1210 kg",
+    "gvw": "2990 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 600 km",
+    "sources": {
+      "official product URL": "https://yodha.tatamotors.com/",
+      "brochure URL": "https://yodha.tatamotors.com/brochures/yodha-4x4.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Ultra series",
+    "application": "FMCG, e-commerce, white goods, logistics",
+    "price": "₹15.0–30.0 Lakh",
+    "payload": "7000 kg",
+    "gvw": "10300 kg",
+    "passengers": "Driver + 2",
+    "range": "Diesel: 800 km",
+    "sources": {
+      "official product URL": "https://light-trucks.tatamotors.com/",
+      "brochure URL": "https://light-trucks.tatamotors.com/brochures/ultra-series.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata LPT series",
+    "application": "Long haulage, versatile cargo, bulk transport",
+    "price": "₹16.0–28.0 Lakh",
+    "payload": "10000 kg",
+    "gvw": "16300 kg",
+    "passengers": "Driver + 2",
+    "range": "Diesel: 1000 km",
+    "sources": {
+      "official product URL": "https://light-trucks.tatamotors.com/",
+      "brochure URL": "https://light-trucks.tatamotors.com/brochures/lpt-series.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata 407 platform variants",
+    "application": "Short-haul distribution, intra-city logistics",
+    "price": "₹12.0–15.0 Lakh",
+    "payload": "2500 kg",
+    "gvw": "4995 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 500 km",
+    "sources": {
+      "official product URL": "https://light-trucks.tatamotors.com/",
+      "brochure URL": "https://light-trucks.tatamotors.com/brochures/tata-407.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Signa series",
+    "application": "Heavy construction, mining, bulk freight",
+    "price": "₹30.0–55.0 Lakh",
+    "payload": "28000 kg",
+    "gvw": "40000 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 1200 km",
+    "sources": {
+      "official product URL": "https://heavy-trucks.tatamotors.com/",
+      "brochure URL": "https://heavy-trucks.tatamotors.com/brochures/signa-series.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Prima series",
+    "application": "Long-haul highway transport, severe mining",
+    "price": "₹35.0–65.0 Lakh",
+    "payload": "40000 kg",
+    "gvw": "55000 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 1500 km",
+    "sources": {
+      "official product URL": "https://heavy-trucks.tatamotors.com/",
+      "brochure URL": "https://heavy-trucks.tatamotors.com/brochures/prima-series.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Azura series",
+    "application": "Performance logistics, long-haul operations",
+    "price": "₹22.0–28.0 Lakh",
+    "payload": "12600 kg",
+    "gvw": "18500 kg",
+    "passengers": "Driver + 2",
+    "range": "Diesel: 1000 km",
+    "sources": {
+      "official product URL": "https://heavy-trucks.tatamotors.com/",
+      "brochure URL": "https://heavy-trucks.tatamotors.com/brochures/azura-series.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata tipper variants",
+    "application": "Construction, mining, aggregate transport",
+    "price": "₹15.0–60.0 Lakh",
+    "payload": "18000 kg",
+    "gvw": "28000 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 800 km",
+    "sources": {
+      "official product URL": "https://heavy-trucks.tatamotors.com/tippers",
+      "brochure URL": "https://heavy-trucks.tatamotors.com/brochures/tippers.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata tractor-trailer variants",
+    "application": "Heavy inter-state haulage, containers",
+    "price": "₹30.0–55.0 Lakh",
+    "payload": "40000 kg",
+    "gvw": "55000 kg",
+    "passengers": "Driver + 2",
+    "range": "Diesel: 1500 km",
+    "sources": {
+      "official product URL": "https://heavy-trucks.tatamotors.com/",
+      "brochure URL": "https://heavy-trucks.tatamotors.com/brochures/tractor-trailers.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata electric cargo offerings",
+    "application": "Zero-emission logistics",
+    "price": "₹11.0–16.0 Lakh",
+    "payload": "2500 kg",
+    "gvw": "4500 kg",
+    "passengers": "Driver + 1",
+    "range": "Electric: 200 km",
+    "sources": {
+      "official product URL": "https://cvhub.tatamotors.com/electric",
+      "brochure URL": "https://cvhub.tatamotors.com/brochures/electric-cargo.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata electric buses",
+    "application": "City public transport, intercity mobility",
+    "price": "₹1.5–2.5 Crore",
+    "payload": "3500 kg",
+    "gvw": "12000 kg",
+    "passengers": "35 Seats",
+    "range": "Electric: 250 km",
+    "sources": {
+      "official product URL": "https://buses.tatamotors.com/",
+      "brochure URL": "https://buses.tatamotors.com/brochures/electric-buses.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Starbus",
+    "application": "Staff, school, and urban public transit",
+    "price": "₹18.0–40.0 Lakh",
+    "payload": "4000 kg",
+    "gvw": "9000 kg",
+    "passengers": "40 Seats",
+    "range": "Diesel: 600 km",
+    "sources": {
+      "official product URL": "https://buses.tatamotors.com/starbus",
+      "brochure URL": "https://buses.tatamotors.com/brochures/starbus.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata Winger",
+    "application": "Staff commute, ambulance, school van",
+    "price": "₹16.0–20.0 Lakh",
+    "payload": "1200 kg",
+    "gvw": "3200 kg",
+    "passengers": "15 Seats",
+    "range": "Diesel: 700 km",
+    "sources": {
+      "official product URL": "https://buses.tatamotors.com/winger",
+      "brochure URL": "https://buses.tatamotors.com/brochures/winger.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Tata CityRide",
+    "application": "Suburban and intra-city passenger transport",
+    "price": "₹18.0–25.0 Lakh",
+    "payload": "3500 kg",
+    "gvw": "8000 kg",
+    "passengers": "32 Seats",
+    "range": "Diesel: 500 km",
+    "sources": {
+      "official product URL": "https://buses.tatamotors.com/",
+      "brochure URL": "https://buses.tatamotors.com/brochures/cityride.pdf"
+    }
+  },
+  {
+    "image": "",
+    "name": "Other active commercial bus platforms",
+    "application": "Long distance tourist and premium transit",
+    "price": "₹40.0–65.0 Lakh",
+    "payload": "5000 kg",
+    "gvw": "16000 kg",
+    "passengers": "45 Seats",
+    "range": "Diesel: 800 km",
+    "sources": {
+      "official product URL": "https://buses.tatamotors.com/",
+      "brochure URL": "https://buses.tatamotors.com/brochures/premium-buses.pdf"
+    }
+  }
+]

@@ -93,6 +93,10 @@ class ExtractedProduct(BaseModel):
     manufacturer: str
     product_name: str
     category: str
+    original_category: str = ""
+    normalized_category: str = ""
+    parent_category: str = ""
+    category_code: str = ""
     vehicle_type: str
     attributes: dict[str, FactValue] = Field(default_factory=dict)
     use_cases: list[str] = Field(default_factory=list)
@@ -240,6 +244,10 @@ class PortfolioVehicle(BaseModel):
     manufacturer: str
     name: str
     category: str
+    original_category: str = ""
+    normalized_category: str = ""
+    parent_category: str = ""
+    category_code: str = ""
     application: str
     price: str
     payload: str

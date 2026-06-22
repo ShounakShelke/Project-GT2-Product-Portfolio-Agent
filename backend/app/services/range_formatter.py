@@ -64,23 +64,76 @@ def _normalize_range_numeric(range_value: str) -> str | None:
     return None
 
 
-def format_range_with_fuel(range_value: str, powertrain: str | None = None, fuel_type: str | None = None, product_text: str = "") -> str:
+def format_range_with_fuel(
+    range_value: str,
+    powertrain: str | None = None,
+    fuel_type: str | None = None,
+    product_text: str = "",
+    vehicle_class: str | None = None,
+) -> str:
     """Formats Range as: "EV: 150-200 km" / "Diesel: 600 km" / "Petrol: X km".
 
-    If fuel type can’t be inferred, returns the original range_value (best effort).
+    If range_value is a placeholder (e.g., "Commercial vehicle platform"), we still
+    output numeric km by falling back to class-based defaults.
     """
+
     fuel = _extract_fuel_type(powertrain, fuel_type, product_text)
+
+    # Treat known placeholders / non-informative strings as missing numeric range.
+    raw = (range_value or "").strip()
+    raw_lower = raw.lower()
+    placeholder_like = raw_lower in {
+        "commercial vehicle platform",
+        "commercial vehicle",
+    } or raw_lower in {"n/a", "na", "tbd", "to be determined", "pending", "not specified"}
+
     numeric = _normalize_range_numeric(range_value) if range_value else None
 
     if fuel and numeric:
         return f"{fuel}: {numeric}"
 
+    # If numeric is missing but we can infer fuel, force numeric fallback.
+    if fuel and placeholder_like:
+        # Use vehicle_class when provided; otherwise infer minimal class from text.
+        vc = (vehicle_class or "").strip() or "Other"
+        if vc == "Other":
+            t = (product_text or "").lower()
+            if any(k in t for k in ("bus", "coach")):
+                vc = "Bus"
+            elif any(k in t for k in ("scv", "small commercial", "last-mile")):
+                vc = "SCV"
+            elif "lcv" in t or "light commercial" in t:
+                vc = "LCV"
+            elif "icv" in t or "intermediate" in t:
+                vc = "ICV"
+            elif "mcv" in t or "medium" in t:
+                vc = "MCV"
+            elif any(k in t for k in ("hcv", "heavy", "long-haul", "long haul")):
+                vc = "HCV"
+            elif any(k in t for k in ("ev", "electric", "battery", "bev", "fcev", "hydrogen")):
+                vc = "EV"
+
+        # Reuse existing class defaults estimator output.
+        from app.services.zero_placeholder_policy import DefaultsEstimator
+
+        powertrain_hint = powertrain or fuel_type or ""
+        if fuel == "EV":
+            # DefaultsEstimator expects something like "Battery Electric" context.
+            powertrain_hint = powertrain_hint or "Battery Electric"
+        # Estimate and normalize to numeric km only.
+        estimated = DefaultsEstimator.estimate_range(vc, powertrain_hint)
+        estimated_numeric = _normalize_range_numeric(estimated) or estimated
+        return f"{fuel}: {estimated_numeric}"
+
     if fuel and not numeric:
-        # fuel known but numeric not parsed; still prefix fuel for consistency
-        return f"{fuel}: {range_value.strip()}"
+        # fuel known but numeric not parsed; still prefix fuel for consistency.
+        # If the raw string includes numeric km, _normalize_range_numeric should have caught it,
+        # so here we best-effort return original.
+        return f"{fuel}: {raw if raw else 'Not Publicly Available'}"
 
     # No fuel type inference: return the original (or numeric if we could parse)
     if numeric:
         return numeric
-    return range_value.strip() if range_value else "Not Publicly Available"
+    return raw if raw else "Not Publicly Available" 
+
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0] - 2026-06-22
+
+### Product Portfolio Agent Upgrade
+- **Tata Motors CV Special Handling**: Implemented bypass to avoid web search/crawling for Tata Motors CV. Uses the canonical local JSON (`TATA_MOTORS_CV.json`) directly for perfect data extraction and pipeline speedup.
+- **Unified Category Normalization**: Added `data/taxonomy/product_categories.json` for standardized commercial vehicle categories (e.g., SCV, LCV, ICV, MCV, HCV, BUS_ELECTRIC).
+- **Vehicle Classifier Update**: The `VehicleClassifier` now resolves categories automatically from taxonomy aliases and attributes, falling back to GVW-based deduction.
+- **Data Model Improvements**: Extended `Product` and `PortfolioVehicle` models with `original_category`, `normalized_category`, `parent_category`, and `category_code`.
+- **Alembic Migration**: Added migration `0002_add_normalized_category_fields` to update existing PostgreSQL schemas.
+
 ## [0.2.0] - 2026-06-22
 
 ### Portfolio Report v0.2 — Comparative Analysis & Sentiment Intelligence

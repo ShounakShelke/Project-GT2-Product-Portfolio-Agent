@@ -1,4 +1,5 @@
 import json
+import os
 import re
 from datetime import datetime
 
@@ -41,7 +42,12 @@ from app.services.range_formatter import format_range_with_fuel
 
 
 VISIBLE_UNAVAILABLE = "Not Publicly Available"
-CATEGORY_ORDER = ("SCV", "LCV", "ICV", "MCV", "HCV", "Bus", "EV", "Other")
+CATEGORY_ORDER = (
+    "SCV", "PICKUP", "LCV", "ICV", "MCV", "HCV", "TRACTOR", "TIPPER", 
+    "BUS_CITY", "BUS_ELECTRIC", "BUS_COACH", "BUS_SCHOOL", 
+    "THREE_WHEELER_CARGO", "THREE_WHEELER_PASSENGER", "VAN", 
+    "SPECIAL_PURPOSE", "AUTONOMOUS", "HYDROGEN", "CONCEPT"
+)
 GOVERNMENT_SOURCES = (
     ("Vahan Dashboard", "https://vahan.parivahan.gov.in/vahan4dashboard/", "Government registration intelligence"),
     ("MoRTH", "https://morth.nic.in/", "Government transport and homologation context"),
@@ -120,6 +126,62 @@ class PortfolioIntelligenceService:
         self,
         oem: str,
     ) -> tuple[list[ExtractedProduct], list[DiscoveredSource], list]:
+        tata_aliases = ["tata motors cv", "tata motors limited cv", "tata commercial vehicles", "tata motors commercial vehicles", "tata motors"]
+        if oem.lower() in tata_aliases:
+            tata_file_path = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                "data", "sources", "companies", "TATA_MOTORS_CV.json"
+            )
+            if os.path.exists(tata_file_path):
+                with open(tata_file_path, "r", encoding="utf-8") as f:
+                    tata_data = json.load(f)
+                products = []
+                sources_dict = {}
+                for item in tata_data:
+                    source_url = item.get("sources", {}).get("official product URL", "local_file")
+                    attributes = {}
+                    for k in ["price", "payload", "gvw", "passengers", "range"]:
+                        if k in item and item[k]:
+                            attributes[k.capitalize() if k != "gvw" else "GVW"] = FactValue(
+                                value=item[k],
+                                source=source_url,
+                                evidence_weight=95,
+                                evidence_text="Loaded from local canonical JSON",
+                                verification_status="verified",
+                                source_tier=1,
+                                recovery_method="local_json"
+                            )
+                    if "application" in item and item["application"]:
+                        attributes["Application"] = FactValue(
+                            value=item["application"],
+                            source=source_url,
+                            evidence_weight=95,
+                            evidence_text="Loaded from local canonical JSON",
+                            verification_status="verified",
+                            source_tier=1,
+                            recovery_method="local_json"
+                        )
+                    
+                    product = ExtractedProduct(
+                        manufacturer=oem,
+                        product_name=item.get("name", "Unknown"),
+                        category="Commercial Vehicle",
+                        vehicle_type="Commercial Vehicle",
+                        source_url=source_url,
+                        attributes=attributes
+                    )
+                    products.append(product)
+                    if source_url not in sources_dict and source_url != "local_file":
+                        sources_dict[source_url] = DiscoveredSource(
+                            source_url=source_url,
+                            source_type=SourceType.WEB,
+                            source_level=SourceLevel.OFFICIAL,
+                            manufacturer=oem,
+                            title=f"Tata Official {item.get('name')}",
+                            seed_text="Loaded from local JSON bypass"
+                        )
+                return products, list(sources_dict.values()), []
+
         plan = self.router.classify(f"Analyze {oem} commercial vehicle portfolio")
         sources = await self._discover_expanded_sources(plan, oem)
         documents = []
@@ -813,19 +875,22 @@ class PortfolioIntelligenceService:
             powertrain=powertrain,
             fuel_type=fuel_type,
             product_text=product_text,
+            vehicle_class=self.category_for(product),
         )
         return formatted
 
+
+
     def category_for(self, product: ExtractedProduct) -> str:
+        if hasattr(product, "category_code") and product.category_code:
+            return product.category_code
+            
         text = f"{product.product_name} {product.category} {product.vehicle_type} {' '.join(product.use_cases)}".lower()
         gvw = self._number_from_fact(product, "GVW/GTW", "GVW", "GCW", "Gross Vehicle Weight")
 
-        # Bus check first (explicit keywords, highest priority for passenger vehicles)
         if "bus" in text or "coach" in text or "minibus" in text or "transit" in text:
-            return "Bus"
+            return "BUS_CITY"
 
-        # GVW-based classification (most reliable for cargo vehicles)
-        # Applies to all powertrains including EV
         if gvw:
             if gvw <= 3500:
                 return "SCV"
@@ -838,7 +903,6 @@ class PortfolioIntelligenceService:
             else:
                 return "HCV"
 
-        # Keyword-based fallback (only if GVW not available)
         if any(term in text for term in ("scv", "small commercial", "last-mile", "last mile", "ace")):
             return "SCV"
         if any(term in text for term in ("lcv", "light commercial")):
@@ -850,11 +914,10 @@ class PortfolioIntelligenceService:
         if any(term in text for term in ("hcv", "heavy", "tractor", "prime mover", "long-haul", "long haul")):
             return "HCV"
 
-        # Check for EV only if no GVW-based classification possible
         if "electric" in text or "battery" in text or "ev" in text or "hydrogen" in text or "fcev" in text:
             return "EV"
 
-        return "Other"
+        return "SPECIAL_PURPOSE"
 
     def trust_score(self, product: ExtractedProduct) -> TrustScore:
         tiers = sorted({

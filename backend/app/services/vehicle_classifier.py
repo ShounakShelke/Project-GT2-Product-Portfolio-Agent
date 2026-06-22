@@ -2,46 +2,35 @@
 Vehicle Classification Service for DRAF Commercial Vehicle Intelligence Platform.
 
 Automatically classifies vehicles into standard Indian commercial vehicle categories
-based on GVW thresholds and keyword detection. Supports SCV, LCV, ICV, MCV, HCV,
-Bus, EV, and Other categories per Indian vehicle classification standards.
+based on taxonomy configuration.
 """
 
 from __future__ import annotations
 
+import json
+import os
 import re
 from enum import Enum
-from typing import Optional
+from typing import Optional, Any
 
 from app.schemas.research import ExtractedProduct, FactValue
 
 
-class VehicleClass(str, Enum):
-    """Indian commercial vehicle classification standards."""
-    SCV = "SCV"      # Small Commercial Vehicle: < 3.5 tonnes
-    LCV = "LCV"      # Light Commercial Vehicle: 3.5 - 7.5 tonnes
-    ICV = "ICV"      # Intermediate Commercial Vehicle: 7.5 - 12 tonnes
-    MCV = "MCV"      # Medium Commercial Vehicle: 12 - 16 tonnes
-    HCV = "HCV"      # Heavy Commercial Vehicle: >= 16 tonnes
-    BUS = "Bus"      # Passenger vehicle (any GVW)
-    EV = "EV"        # Electric vehicle (any GVW)
-    OTHER = "Other"  # Unclassifiable
-
-
 class VehicleClassifier:
-    """Classifies commercial vehicles based on GVW and keyword detection."""
+    """Classifies commercial vehicles based on taxonomy, aliases and GVW."""
 
-    # GVW thresholds in tonnes
-    GVW_THRESHOLDS = {
-        VehicleClass.SCV: (0, 3.5),
-        VehicleClass.LCV: (3.5, 7.5),
-        VehicleClass.ICV: (7.5, 12.0),
-        VehicleClass.MCV: (12.0, 16.0),
-        VehicleClass.HCV: (16.0, float('inf')),
-    }
-
-    # Keywords for bus/coach classification
-    BUS_KEYWORDS = r'\b(bus|coach|minibus|school\s+bus|inter-?city|transit)\b'
-    EV_KEYWORDS = r'\b(electric|ev|e-?truck|battery|bev|battery-?electric|hydrogen|fcev)\b'
+    _taxonomy: dict[str, Any] = {}
+    
+    @classmethod
+    def _load_taxonomy(cls):
+        if not cls._taxonomy:
+            taxonomy_path = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                "data", "taxonomy", "product_categories.json"
+            )
+            if os.path.exists(taxonomy_path):
+                with open(taxonomy_path, "r", encoding="utf-8") as f:
+                    cls._taxonomy = json.load(f)
 
     @classmethod
     def classify(
@@ -50,74 +39,96 @@ class VehicleClassifier:
         gvwr_value: Optional[float] = None,
         product_name: Optional[str] = None,
         application: Optional[str] = None,
-    ) -> tuple[str, int]:
+    ) -> dict[str, Any]:
         """
         Classify a vehicle into standard categories.
 
-        Args:
-            product: Extracted product to classify
-            gvwr_value: GVW in tonnes (uses product.attributes if not provided)
-            product_name: Product name (uses product.name if not provided)
-            application: Application field (uses product attributes if not provided)
-
         Returns:
-            Tuple of (vehicle_class, confidence_score)
-            - vehicle_class: One of VehicleClass enum values
-            - confidence_score: 0-100, higher is more confident
+            dict containing: original_category, normalized_category, parent_category, category_code, confidence
         """
+        cls._load_taxonomy()
+        
         product_name = product_name or product.product_name or ""
         application = application or ""
+        original_cat = product.category or ""
+        
+        text_to_search = f"{original_cat} {product_name} {application} {' '.join(product.use_cases)}".lower()
 
-        # Step 1: Check for bus/coach keywords (highest priority)
-        if cls._check_bus_keywords(product_name, application):
-            return VehicleClass.BUS, 95
+        best_match = None
+        confidence = 0
+        
+        # 1. Alias Matching (Highest Priority)
+        for cat in cls._taxonomy.get("categories", []):
+            aliases = [a.lower() for a in cat.get("aliases", [])]
+            # Exact word match for aliases
+            for alias in aliases:
+                pattern = r'\b' + re.escape(alias) + r'\b'
+                if re.search(pattern, text_to_search):
+                    best_match = cat
+                    confidence = 90
+                    break
+            if best_match:
+                break
+                
+        # 2. Electric / Fuel check
+        is_ev = False
+        if re.search(r'\b(electric|ev|e-?truck|battery|bev|battery-?electric)\b', text_to_search):
+            is_ev = True
+        if 'Powertrain' in product.attributes:
+            pt = product.attributes['Powertrain']
+            if isinstance(pt, FactValue) and 'electric' in str(pt.value).lower():
+                is_ev = True
+                
+        if is_ev and best_match:
+            # If it's a bus, convert to electric bus
+            if best_match["code"].startswith("BUS"):
+                ev_bus = next((c for c in cls._taxonomy["categories"] if c["code"] == "BUS_ELECTRIC"), None)
+                if ev_bus:
+                    best_match = ev_bus
+                    confidence = 95
+        elif is_ev and not best_match:
+            # Maybe electric truck, fallback to LCV/SCV based on GVW if we can
+            pass
 
-        # Step 2: Check for EV keywords
-        if cls._check_ev_keywords(product_name, application, product.attributes):
-            return VehicleClass.EV, 92
+        # 3. GVW Fallback
+        if not best_match:
+            if gvwr_value is None:
+                gvwr_value = cls._extract_gvw(product)
+            
+            if gvwr_value is not None and gvwr_value > 0:
+                # convert to kg for taxonomy rules if needed. 
+                # wait, old _extract_gvw returned tonnes. Let's convert to kg
+                gvw_kg = gvwr_value * 1000
+                for cat in cls._taxonomy.get("categories", []):
+                    gvw_range = cat.get("gvw_range")
+                    if gvw_range and len(gvw_range) == 2:
+                        if gvw_range[0] <= gvw_kg < gvw_range[1]:
+                            best_match = cat
+                            confidence = 80
+                            break
 
-        # Step 3: Classify by GVW (most reliable for cargo vehicles)
-        if gvwr_value is None:
-            gvwr_value = cls._extract_gvw(product)
+        if not best_match:
+            # default to something
+            return {
+                "original_category": original_cat,
+                "normalized_category": "Special Purpose Vehicle",
+                "parent_category": "Commercial Vehicle",
+                "category_code": "SPECIAL_PURPOSE",
+                "confidence": 40
+            }
 
-        if gvwr_value is not None and gvwr_value > 0:
-            vehicle_class = cls._classify_by_gvw(gvwr_value)
-            # High confidence if we have direct GVW
-            confidence = 90
-            return vehicle_class, confidence
-
-        # Step 4: Fallback to keyword-based classification
-        vehicle_class = cls._classify_by_keywords(product_name, application)
-        confidence = 65 if vehicle_class != VehicleClass.OTHER else 40
-
-        return vehicle_class, confidence
-
-    @classmethod
-    def _check_bus_keywords(cls, product_name: str, application: str) -> bool:
-        """Check if product is a bus/coach."""
-        text = f"{product_name} {application}".lower()
-        return bool(re.search(cls.BUS_KEYWORDS, text))
-
-    @classmethod
-    def _check_ev_keywords(cls, product_name: str, application: str, attributes: dict) -> bool:
-        """Check if product is electric vehicle."""
-        text = f"{product_name} {application}".lower()
-        if re.search(cls.EV_KEYWORDS, text):
-            return True
-
-        # Check powertrain attribute for EV
-        if 'Powertrain' in attributes or 'powertrain' in attributes:
-            powertrain = attributes.get('Powertrain') or attributes.get('powertrain')
-            if powertrain and isinstance(powertrain, FactValue):
-                if 'electric' in str(powertrain.value).lower():
-                    return True
-
-        return False
+        return {
+            "original_category": original_cat or best_match["name"],
+            "normalized_category": best_match["name"],
+            "parent_category": best_match.get("parent", "Commercial Vehicle"),
+            "category_code": best_match["code"],
+            "confidence": confidence
+        }
 
     @classmethod
     def _extract_gvw(cls, product: ExtractedProduct) -> Optional[float]:
         """Extract GVW from product attributes in tonnes."""
-        for key in ('GVW', 'gross vehicle weight', 'gvwr'):
+        for key in ('GVW', 'gross vehicle weight', 'gvwr', 'GVW/GTW'):
             if key in product.attributes:
                 fact = product.attributes[key]
                 if isinstance(fact, FactValue):
@@ -141,60 +152,23 @@ class VehicleClassifier:
         return None
 
     @classmethod
-    def _classify_by_gvw(cls, gvwr_tonnes: float) -> str:
-        """Classify vehicle based on GVW threshold."""
-        for vehicle_class, (min_gvw, max_gvw) in cls.GVW_THRESHOLDS.items():
-            if min_gvw <= gvwr_tonnes < max_gvw:
-                return vehicle_class
-
-        return VehicleClass.OTHER
-
-    @classmethod
-    def _classify_by_keywords(cls, product_name: str, application: str) -> str:
-        """Classify vehicle based on keyword patterns."""
-        text = f"{product_name} {application}".lower()
-
-        # HCV indicators
-        hcv_keywords = r'\b(tractor|truck|articulated|prime mover|traction unit)\b'
-        if re.search(hcv_keywords, text):
-            return VehicleClass.HCV
-
-        # MCV indicators
-        mcv_keywords = r'\b(tipper|trailer|multi-axle|rigid|dump|mixer)\b'
-        if re.search(mcv_keywords, text):
-            return VehicleClass.MCV
-
-        # ICV indicators
-        icv_keywords = r'\b(cargo|flatbed|container|pantech)\b'
-        if re.search(icv_keywords, text):
-            return VehicleClass.ICV
-
-        # LCV indicators
-        lcv_keywords = r'\b(delivery|light|van|lorry|tempo|pickup)\b'
-        if re.search(lcv_keywords, text):
-            return VehicleClass.LCV
-
-        return VehicleClass.OTHER
-
-    @classmethod
     def update_product_classification(
         cls,
         product: ExtractedProduct,
     ) -> ExtractedProduct:
         """
-        Update product's vehicle_type field with classification.
-
-        Args:
-            product: Product to classify
-
-        Returns:
-            Updated product with vehicle_type assigned
+        Update product's category fields with classification.
         """
-        vehicle_class, confidence = cls.classify(product)
+        classification = cls.classify(product)
 
-        # Update vehicle_type
-        if vehicle_class != VehicleClass.OTHER:
-            product.vehicle_type = vehicle_class
-            product.classification_confidence = confidence
+        product.original_category = classification["original_category"]
+        product.normalized_category = classification["normalized_category"]
+        product.parent_category = classification["parent_category"]
+        product.category_code = classification["category_code"]
+        product.category = classification["category_code"] # Fallback for old code
+        product.classification_confidence = classification["confidence"]
+        
+        # update vehicle type for backward compatibility
+        product.vehicle_type = classification["category_code"]
 
         return product

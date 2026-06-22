@@ -48,6 +48,10 @@ class ProductRegistryService:
             await self._upsert_oem(maker.name)
             row = await self._get_or_create_product(product, maker.id)
             row.category = product.category
+            row.original_category = product.original_category
+            row.normalized_category = product.normalized_category
+            row.parent_category = product.parent_category
+            row.category_code = product.category_code
             row.vehicle_type = product.vehicle_type
             row.powertrain = self._powertrain(product)
             await self._replace_attributes(row.id, product)
@@ -105,6 +109,10 @@ class ProductRegistryService:
                     manufacturer=maker.name,
                     product_name=display_name,
                     category=product.category,
+                    original_category=product.original_category,
+                    normalized_category=product.normalized_category,
+                    parent_category=product.parent_category,
+                    category_code=product.category_code,
                     vehicle_type=product.vehicle_type,
                     attributes=attributes,
                     use_cases=use_cases,

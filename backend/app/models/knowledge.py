@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from uuid import uuid4
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, func
@@ -25,6 +25,10 @@ class Product(Base):
     name: Mapped[str] = mapped_column(String(255), index=True)
     canonical_name: Mapped[str] = mapped_column(String(255), default="", index=True)
     category: Mapped[str] = mapped_column(String(255))
+    original_category: Mapped[str] = mapped_column(String(255), default="")
+    normalized_category: Mapped[str] = mapped_column(String(255), default="")
+    parent_category: Mapped[str] = mapped_column(String(255), default="")
+    category_code: Mapped[str] = mapped_column(String(255), default="")
     vehicle_type: Mapped[str] = mapped_column(String(255))
     powertrain: Mapped[str] = mapped_column(String(255), default="")
     primary_application: Mapped[str] = mapped_column(String(255), default="")
