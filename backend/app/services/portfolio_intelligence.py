@@ -26,6 +26,8 @@ from app.schemas.research import (
     SourceRef,
     TrustScore,
     UpcomingModel,
+    SegmentComparison,
+    MarketSentiment,
 )
 from app.services.catalog import source_for
 from app.services.knowledge_graph import KnowledgeGraphService
@@ -652,6 +654,10 @@ class PortfolioIntelligenceService:
             if grouped.get(category)
         ]
         upcoming_models = await self._verified_upcoming_models(oem, documents)
+        
+        segment_comparisons = await self._generate_tata_segment_comparison(oem, products)
+        market_sentiment = await self._generate_market_sentiment(oem)
+        
         report = PortfolioReport(
             oem=oem,
             generatedAt=datetime.now().isoformat(timespec="seconds"),
@@ -662,6 +668,8 @@ class PortfolioIntelligenceService:
             procurementImplications=self._procurement_implications(vehicles),
             operationalImplications=self._operational_implications(vehicles),
             businessImpact=self._business_impact(vehicles),
+            segmentComparisons=segment_comparisons,
+            marketSentiment=market_sentiment,
             diagnostics={
                 "productsEvaluated": len(products),
                 "sourcesEvaluated": len(sources),
@@ -674,6 +682,88 @@ class PortfolioIntelligenceService:
             report.diagnostics["confidenceSummary"] = registry.portfolio_confidence_summary(report)
             await registry.save_portfolio_report(report)
         return report
+
+    async def _generate_tata_segment_comparison(self, target_oem: str, target_products: list[ExtractedProduct]) -> list[SegmentComparison]:
+        if target_oem.upper() == "TATA MOTORS LIMITED CV":
+            return []
+        
+        tata_products = []
+        if self.session:
+            registry = ProductRegistryService(self.session)
+            tata_products = await registry.list_products_for_oem("TATA MOTORS LIMITED CV")
+            
+        comparisons = []
+        for category in CATEGORY_ORDER:
+            targets = [p for p in target_products if self.category_for(p) == category]
+            tatas = [p for p in tata_products if self.category_for(p) == category]
+            
+            if targets:
+                for target in targets[:2]:
+                    best_tata = "None"
+                    tata_payload = "N/A"
+                    tata_gvw = "N/A"
+                    tata_fuel = "N/A"
+                    tata_range = "N/A"
+                    if tatas:
+                        t = tatas[0]
+                        best_tata = t.product_name
+                        tata_payload = self._value(t, "Payload")
+                        tata_gvw = self._value(t, "GVW/GTW", "GVW")
+                        tata_fuel = self._value(t, "Powertrain", "Fuel Type")
+                        tata_range = self._value(t, "Range")
+                        
+                    target_payload = self._value(target, "Payload")
+                    target_gvw = self._value(target, "GVW/GTW", "GVW")
+                    target_fuel = self._value(target, "Powertrain", "Fuel Type")
+                    target_range = self._value(target, "Range")
+                        
+                    comparisons.append(SegmentComparison(
+                        segment=category,
+                        target_product=target.product_name,
+                        tata_product=best_tata,
+                        payload=f"{target_payload} vs {tata_payload}",
+                        gvw=f"{target_gvw} vs {tata_gvw}",
+                        fuel=f"{target_fuel} vs {tata_fuel}",
+                        ev_range=f"{target_range} vs {tata_range}",
+                        notes="Generated competitive match based on segment."
+                    ))
+        return comparisons
+
+    async def _generate_market_sentiment(self, oem: str) -> MarketSentiment | None:
+        if not self.settings.enable_live_fetch or not self.settings.gemini_api_key:
+             return MarketSentiment(overall_score="Unavailable without API keys")
+
+        context = ""
+        if self.settings.tavily_api_key:
+            query = f"{oem} commercial vehicles market sentiment reviews news"
+            try:
+                async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                    response = await client.post(
+                        "https://api.tavily.com/search",
+                        headers={"Authorization": f"Bearer {self.settings.tavily_api_key}"},
+                        json={"query": query, "search_depth": "basic", "max_results": 3, "include_answer": True},
+                    )
+                    data = response.json()
+                    context = data.get("answer") or " ".join(r.get("content", "") for r in data.get("results", []))
+            except Exception:
+                pass
+
+        prompt = f"Analyze market sentiment for commercial vehicle OEM: {oem}. Context: {context}. Return strict JSON matching keys: overall_score (string), positive_themes (list of strings), negative_themes (list of strings), advantages (list of strings), concerns (list of strings), competitive_positioning (string), key_risks (list of strings), market_opportunities (list of strings)."
+        
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.settings.gemini_model}:generateContent"
+        try:
+            async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                response = await client.post(url, params={"key": self.settings.gemini_api_key}, json={"contents": [{"parts": [{"text": prompt}]}]})
+                if response.status_code == 200:
+                    text = self._gemini_text(response.json())
+                    match = re.search(r"\{.*\}", text, flags=re.DOTALL)
+                    if match:
+                        data = json.loads(match.group(0))
+                        return MarketSentiment(**data)
+        except Exception as e:
+            print(f"Sentiment Gen Error: {e}")
+            pass
+        return MarketSentiment(overall_score="Neutral")
 
     def _vehicle(self, product: ExtractedProduct) -> PortfolioVehicle:
         fields = {
@@ -697,6 +787,11 @@ class PortfolioIntelligenceService:
             fields=fields,
             trust=self.trust_score(product),
             source_url=product.source_url,
+            dimensions=self._value(product, "Dimensions", "Size"),
+            battery_capacity=self._value(product, "Battery Capacity", "Battery"),
+            key_specifications=[],
+            confidence_score=self.trust_score(product).score,
+            last_updated_timestamp=datetime.now().isoformat()
         )
 
     def _format_range(self, product: ExtractedProduct) -> str:

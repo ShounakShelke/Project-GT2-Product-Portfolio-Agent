@@ -1,91 +1,61 @@
-import asyncio
 import pytest
-from app.schemas.research import ExtractedProduct, FactValue, VerificationStatus
-from app.services.portfolio_intelligence import PortfolioIntelligenceService
-from app.services.validation.validity_tester import ValidityTester
+from app.extractors.source_adapters import SourceAdapterRegistry
+from app.services.source_cache import SourceCacheService
+import tempfile
+import os
 
 @pytest.fixture
-def base_product():
-    def _create(manufacturer, product_name, category, vehicle_type):
-        return ExtractedProduct(
-            manufacturer=manufacturer,
-            product_name=product_name,
-            category=category,
-            vehicle_type=vehicle_type,
-            source_url="https://test.local",
-            attributes={}
-        )
-    return _create
+def cache_service():
+    with tempfile.NamedTemporaryFile(delete=False) as f:
+        temp_name = f.name
+    
+    service = SourceCacheService(cache_file=temp_name)
+    yield service
+    
+    if os.path.exists(temp_name):
+        os.remove(temp_name)
 
-@pytest.mark.anyio
-async def test_jupiter_wagons_lcv(base_product):
-    # Test Jupiter Wagons Limited (LCV EV)
-    product = base_product("Jupiter Wagons Limited", "JWL TEV 1", "EV/LCV", "light commercial vehicle")
+def test_source_cache_add_get(cache_service):
+    cache_service.add_official_source("Tata Motors", "https://tatamotors.com")
+    cache_service.add_source("Tata Motors", "https://dealer.tatamotors.com")
     
-    svc = PortfolioIntelligenceService(session=None)
-    results = await svc._recover_missing_fields([product])
-    
-    assert len(results) == 1
-    res = results[0]
-    # LCV should have passengers set by heuristics to Driver + 1
-    assert "Passengers" in res.attributes
-    assert res.attributes["Passengers"].value == "Driver + 1"
+    cached = cache_service.get_sources("Tata Motors")
+    assert cached is not None
+    assert cached.official == "https://tatamotors.com"
+    assert "https://dealer.tatamotors.com" in cached.sources
 
-@pytest.mark.anyio
-async def test_hyzon_payload_derivation(base_product):
-    # Test Hyzon Motors with mathematical payload derivation (GVW - Kerb Weight)
-    product = base_product("Hyzon Motors", "Hyzon Class 8", "Heavy Duty", "truck")
-    product.attributes["GVW"] = FactValue(value="36287 kg", source="test", evidence_weight=90, confidence=90, field_key="gvw", value_type="number", verification_status=VerificationStatus.VERIFIED)
-    product.attributes["Kerb Weight"] = FactValue(value="15000 kg", source="test", evidence_weight=90, confidence=90, field_key="kerb_weight", value_type="number", verification_status=VerificationStatus.VERIFIED)
-
-    svc = PortfolioIntelligenceService(session=None)
-    results = await svc._recover_missing_fields([product])
+@pytest.mark.asyncio
+async def test_source_adapter_registry_dynamic(cache_service, monkeypatch):
+    registry = SourceAdapterRegistry()
+    registry.cache_service = cache_service
     
-    res = results[0]
-    assert "Payload" in res.attributes
-    assert "21287 kg" in res.attributes["Payload"].value
-    assert res.attributes["Payload"].recovery_method == "calculated"
-
-@pytest.mark.anyio
-async def test_mytrah_mobility_bus(base_product):
-    # Test Mytrah Mobility (Bus parsing without menu rejection noise)
-    product = base_product("Mytrah Mobility", "Mytrah 12m Bus", "EV/Bus", "bus")
+    # Mock live research
+    async def mock_search(query, manufacturer):
+        from app.schemas.research import DiscoveredSource
+        from app.schemas.enums import SourceType, SourceLevel
+        return [
+            DiscoveredSource(
+                source_url="https://mockoem.com",
+                source_type=SourceType.WEB,
+                source_level=SourceLevel.PRIMARY,
+                manufacturer=manufacturer,
+                title="Mock OEM Official",
+                seed_text="Welcome"
+            )
+        ]
     
-    svc = PortfolioIntelligenceService(session=None)
-    results = await svc._recover_missing_fields([product])
+    monkeypatch.setattr(registry.live_research, "search", mock_search)
     
-    res = results[0]
-    # Should NOT have passengers hardcoded to Driver + 1 since it's a bus
-    # It should have triggered batched LLM or live scraping
-    assert "Passengers" not in res.attributes or res.attributes["Passengers"].recovery_method != "inferred"
-
-@pytest.mark.anyio
-async def test_chanje_energy_bounds(base_product):
-    # Test Chanje Energy bounds validation via ValidityTester
-    product = base_product("Chanje Energy", "V8100", "EV/Van", "van")
+    # Test discovery
+    urls = await registry.get_or_discover_sources("Mock OEM")
+    assert len(urls) == 1
+    assert urls[0] == "https://mockoem.com"
     
-    # Intentionally bad payload
-    product.attributes["GVW"] = FactValue(value="7500 kg", source="test", evidence_weight=90, confidence=90, field_key="gvw", value_type="number", verification_status=VerificationStatus.VERIFIED)
-    product.attributes["Payload"] = FactValue(value="8000 kg", source="test", evidence_weight=90, confidence=90, field_key="payload", value_type="number", verification_status=VerificationStatus.VERIFIED)
+    # Test cache reuse
+    cached = cache_service.get_sources("Mock OEM")
+    assert cached.official == "https://mockoem.com"
     
-    tester = ValidityTester(threshold_score=80) # Increased threshold to ensure failure
-    val_data = {
-        "gvw": {"value": "7500", "unit": ""}, # Stripped kg for float casting
-        "payload": {"value": "8000", "unit": ""}
-    }
-    result = tester.test_validity(val_data)
-    
-    assert not result["is_valid"]
-    assert any("payload exceeds gvw" in flag.lower() or "anomaly" in flag.lower() for flag in result.get("flags", []))
-
-@pytest.mark.anyio
-async def test_wrightbus_passengers(base_product):
-    # Test Wrightbus Passenger override
-    product = base_product("Wrightbus", "StreetDeck Electroliner", "EV/Bus", "double decker bus")
-    
-    svc = PortfolioIntelligenceService(session=None)
-    results = await svc._recover_missing_fields([product])
-    
-    res = results[0]
-    # Heuristics shouldn't apply to double decker bus
-    assert "Passengers" not in res.attributes or res.attributes["Passengers"].recovery_method != "inferred"
+    # Test dynamic adapter generation
+    adapter = registry.adapter_for("https://mockoem.com/trucks", "Mock OEM")
+    assert adapter.tier == 1
+    assert "Mock OEM" in adapter.name

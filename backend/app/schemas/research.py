@@ -215,7 +215,9 @@ class FieldProvenance(BaseModel):
     source_label: str = "No evidence"
     confidence: int = Field(default=0, ge=0, le=100)
     recovery_method: str = "unavailable"
+    extraction_method: str = ""
     evidence: str = ""
+    crawl_timestamp: str | None = None
 
 
 class TrustScore(BaseModel):
@@ -254,12 +256,39 @@ class PortfolioVehicle(BaseModel):
     transmission: str = ""
     fuel_tank: str = ""
     battery: str = ""
+    battery_capacity: str = ""
     charging: str = ""
     wheelbase: str = ""
+    dimensions: str = ""
     cabin: str = ""
     direct_competitors: list[str] = Field(default_factory=list)
     advantages: list[str] = Field(default_factory=list)
     disadvantages: list[str] = Field(default_factory=list)
+    key_specifications: list[str] = Field(default_factory=list)
+    confidence_score: int = Field(default=0, ge=0, le=100)
+    last_updated_timestamp: str = ""
+
+
+class SegmentComparison(BaseModel):
+    segment: str
+    target_product: str
+    tata_product: str
+    payload: str
+    gvw: str
+    fuel: str
+    ev_range: str
+    notes: str
+
+
+class MarketSentiment(BaseModel):
+    overall_score: str = ""
+    positive_themes: list[str] = Field(default_factory=list)
+    negative_themes: list[str] = Field(default_factory=list)
+    advantages: list[str] = Field(default_factory=list)
+    concerns: list[str] = Field(default_factory=list)
+    competitive_positioning: str = ""
+    key_risks: list[str] = Field(default_factory=list)
+    market_opportunities: list[str] = Field(default_factory=list)
 
 
 class PortfolioCategoryGroup(BaseModel):
@@ -292,6 +321,9 @@ class PortfolioReport(BaseModel):
     procurementAssessments: list[ProcurementAssessment] = Field(default_factory=list)
     sourceShortfall: int = 0
     lastSourceUpdate: str | None = None
+    segmentComparisons: list[SegmentComparison] = Field(default_factory=list)
+    marketSentiment: MarketSentiment | None = None
+    competitiveInsights: dict[str, Any] = Field(default_factory=dict)
 
 
 class StreamEvent(BaseModel):

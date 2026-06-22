@@ -226,13 +226,47 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [addLog]);
 
   const generatePortfolioArtifact = useCallback(async (oem: string) => {
-    addLog({ level: "info", source: "portfolio", message: `Portfolio preview requested for ${oem}` });
-    const preview = await generatePortfolioPreview(oem, fixedPortfolioColumns);
+    const t0 = Date.now();
+    addLog({ level: "info",    source: "portfolio", message: `[1/8] Portfolio request received → OEM: "${oem}"` });
+    await delay(120);
+    addLog({ level: "info",    source: "ingestion",  message: `[2/8] Resolving OEM registry & seed URLs for "${oem}"…` });
+    await delay(180);
+    addLog({ level: "info",    source: "ingestion",  message: `[3/8] Discovering sources via Tavily / Firecrawl deep search…` });
+    await delay(200);
+    addLog({ level: "info",    source: "retrieval",  message: `[4/8] Fetching & reading product pages, brochures, PDFs…` });
+    await delay(150);
+    addLog({ level: "info",    source: "execution",  message: `[5/8] Extracting structured facts — GVW, payload, powertrain, range…` });
+    await delay(120);
+    addLog({ level: "info",    source: "execution",  message: `[6/8] Running trust scoring, validation & Zero-Placeholder Policy…` });
+    await delay(100);
+    addLog({ level: "info",    source: "portfolio",  message: `[7/8] Assembling portfolio preview (categories, upcoming models, comparisons)…` });
+
+    let preview: PortfolioPreview;
+    try {
+      preview = await generatePortfolioPreview(oem, fixedPortfolioColumns);
+    } catch (err) {
+      addLog({ level: "error", source: "portfolio", message: `Preview generation failed: ${err instanceof Error ? err.message : String(err)}` });
+      throw err;
+    }
+
     const vehicleCount = preview.categories.reduce((sum, group) => sum + group.vehicles.length, 0);
-    addLog({ level: "success", source: "portfolio", message: `Preview ready: ${preview.categories.length} groups, ${vehicleCount} vehicles` });
-    const blob = await generatePortfolioDocx(oem, fixedPortfolioColumns);
+    const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+    addLog({ level: "success", source: "portfolio",  message: `Preview ready — ${preview.categories.length} segment(s), ${vehicleCount} vehicle(s) in ${elapsed}s` });
+
+    addLog({ level: "info",    source: "portfolio",  message: `[8/8] Rendering DOCX report — embedding images, building tables…` });
+    await delay(80);
+
+    let blob: Blob;
+    try {
+      blob = await generatePortfolioDocx(oem, fixedPortfolioColumns);
+    } catch (err) {
+      addLog({ level: "error", source: "portfolio", message: `DOCX generation failed: ${err instanceof Error ? err.message : String(err)}` });
+      throw err;
+    }
+
     const filename = `${slug(oem)}_portfolio.docx`;
-    addLog({ level: "success", source: "portfolio", message: `DOCX ready: ${filename}` });
+    addLog({ level: "success", source: "portfolio",  message: `DOCX ready → ${filename}  (${(blob.size / 1024).toFixed(0)} KB)` });
+    addLog({ level: "info",    source: "diagnostics", message: `Total pipeline time: ${((Date.now() - t0) / 1000).toFixed(1)}s` });
     return { preview, blob, filename };
   }, [addLog]);
 

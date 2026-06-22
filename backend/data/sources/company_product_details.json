@@ -1,0 +1,1100 @@
+{
+  "ALTIGREEN": {
+    "official": [
+      "https://www.altigreen.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Official Technology/Blogs: https://www.altigreen.com/blog-2/",
+        "category": "",
+        "urls": []
+      },
+      {
+        "name": "TrucksDekho: https://trucks.cardekho.com/en/",
+        "category": "",
+        "urls": []
+      },
+      {
+        "name": "Dealership Locator (Official): https://www.altigreen.com/",
+        "category": "",
+        "urls": []
+      },
+      {
+        "name": "neEV Low Deck",
+        "category": "EV Cargo 3W (SCV)",
+        "urls": []
+      },
+      {
+        "name": "neEV High Deck",
+        "category": "EV Cargo 3W (SCV)",
+        "urls": []
+      },
+      {
+        "name": "neEV TEZ",
+        "category": "EV Cargo 3W (SCV)",
+        "urls": []
+      },
+      {
+        "name": "neEV Bhai",
+        "category": "EV Cargo 3W (SCV)",
+        "urls": []
+      },
+      {
+        "name": "neEV Rahi",
+        "category": "EV Passenger 3W",
+        "urls": []
+      }
+    ]
+  },
+  "ARRIVAL": {
+    "official": [
+      "https://arrival.com"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Arrival Van",
+        "category": "Electric LCV",
+        "urls": []
+      },
+      {
+        "name": "Arrival Bus",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "Arrival XL Van",
+        "category": "Electric LCV",
+        "urls": []
+      }
+    ]
+  },
+  "ASHOK LEYLAND": {
+    "official": [
+      "https://www.ashokleyland.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Dost+",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "BADA DOST i5",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "Partner 6 Tyre",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "2820 Tipper",
+        "category": "HCV",
+        "urls": []
+      },
+      {
+        "name": "1920 Truck",
+        "category": "HCV",
+        "urls": []
+      },
+      {
+        "name": "Saathi",
+        "category": "SCV",
+        "urls": []
+      }
+    ]
+  },
+  "ASHWA MOBILITY": {
+    "official": [],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Electric Cargo 3W",
+        "category": "EV SCV",
+        "urls": []
+      },
+      {
+        "name": "Passenger Auto EV",
+        "category": "EV Passenger",
+        "urls": []
+      },
+      {
+        "name": "Cargo Loader",
+        "category": "EV Cargo",
+        "urls": []
+      }
+    ]
+  },
+  "ATUL AUTO": {
+    "official": [
+      "https://www.atulauto.co.in/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Atul GEM Cargo",
+        "category": "EV Cargo 3W",
+        "urls": []
+      },
+      {
+        "name": "Atul Elite Cargo",
+        "category": "Cargo 3W",
+        "urls": []
+      },
+      {
+        "name": "Atul Shakti Passenger",
+        "category": "Passenger 3W",
+        "urls": []
+      },
+      {
+        "name": "Atul GEM Paxx",
+        "category": "EV Passenger",
+        "urls": []
+      }
+    ]
+  },
+  "BLUE ENERGY MOTORS": {
+    "official": [
+      "https://blueenergymotors.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "LNG Heavy Truck",
+        "category": "LNG HCV",
+        "urls": []
+      },
+      {
+        "name": "Electric Heavy Truck",
+        "category": "EV HCV",
+        "urls": []
+      },
+      {
+        "name": "BEV Tractor Platform",
+        "category": "EV Tractor Truck",
+        "urls": []
+      }
+    ]
+  },
+  "DAF": {
+    "official": [
+      "https://www.daf.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "XD",
+        "category": "HCV",
+        "urls": []
+      },
+      {
+        "name": "XF",
+        "category": "HCV",
+        "urls": []
+      },
+      {
+        "name": "XG",
+        "category": "HCV",
+        "urls": []
+      },
+      {
+        "name": "XG+",
+        "category": "HCV",
+        "urls": []
+      }
+    ]
+  },
+  "Daimler India Commercial Vehicles (BharatBenz)": {
+    "official": [
+      "https://www.bharatbenz.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "1917R",
+        "category": "HCV",
+        "urls": []
+      },
+      {
+        "name": "2823C",
+        "category": "Tipper",
+        "urls": []
+      },
+      {
+        "name": "5528TT",
+        "category": "Tractor",
+        "urls": []
+      },
+      {
+        "name": "1017 Bus",
+        "category": "Bus",
+        "urls": []
+      }
+    ]
+  },
+  "EINRIDE": {
+    "official": [
+      "https://www.einride.tech/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Einride Pod",
+        "category": "Autonomous EV",
+        "urls": []
+      },
+      {
+        "name": "Flatbed Pod",
+        "category": "Autonomous Freight",
+        "urls": []
+      },
+      {
+        "name": "Freight Mobility Platform",
+        "category": "Electric Freight",
+        "urls": []
+      }
+    ]
+  },
+  "EKA Mobility": {
+    "official": [
+      "https://eka.mobility/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "EKA 9M Bus",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "EKA 12M Bus",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "EKA Electric LCV",
+        "category": "EV LCV",
+        "urls": []
+      },
+      {
+        "name": "EKA School Bus",
+        "category": "EV Bus",
+        "urls": []
+      }
+    ]
+  },
+  "EULER MOTORS": {
+    "official": [
+      "https://www.eulermotors.com/en/"
+    ],
+    "product_pages": [
+      "https://www.eulermotors.com/en/"
+    ],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "HiLoad EV",
+        "category": "Electric 3W Cargo (SCV)",
+        "urls": []
+      },
+      {
+        "name": "Storm EV T1250",
+        "category": "Electric 4W LCV",
+        "urls": []
+      },
+      {
+        "name": "Storm EV T1500",
+        "category": "Electric 4W LCV",
+        "urls": []
+      },
+      {
+        "name": "Turbo EV",
+        "category": "Electric Cargo Vehicle",
+        "urls": []
+      }
+    ]
+  },
+  "FORCE MOTORS": {
+    "official": [
+      "https://www.forcemotors.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Trax Cruiser",
+        "category": "MUV / Passenger Commercial",
+        "urls": []
+      },
+      {
+        "name": "Traveller 3350",
+        "category": "Van / Bus",
+        "urls": []
+      },
+      {
+        "name": "Traveller Delivery Van",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "Urbania",
+        "category": "Passenger Van",
+        "urls": []
+      },
+      {
+        "name": "Gurkha Pickup (where applicable)",
+        "category": "Utility Commercial",
+        "urls": []
+      }
+    ]
+  },
+  "GREENPOWER MOTOR": {
+    "official": [
+      "https://greenpowermotor.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "EV Star Cargo",
+        "category": "Electric LCV",
+        "urls": []
+      },
+      {
+        "name": "EV Star Cab & Chassis",
+        "category": "Electric Commercial",
+        "urls": []
+      },
+      {
+        "name": "Nano BEAST",
+        "category": "Electric School Bus",
+        "urls": []
+      },
+      {
+        "name": "Mega BEAST",
+        "category": "Electric Bus",
+        "urls": []
+      }
+    ]
+  },
+  "ISUZU INDIA": {
+    "official": [
+      "https://www.isuzu.in/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "D-MAX Regular Cab",
+        "category": "Pickup / LCV",
+        "urls": []
+      },
+      {
+        "name": "D-MAX S-CAB",
+        "category": "Pickup / LCV",
+        "urls": []
+      },
+      {
+        "name": "D-MAX Hi-Lander",
+        "category": "Utility Pickup",
+        "urls": []
+      }
+    ]
+  },
+  "JBM AUTO": {
+    "official": [
+      "https://www.jbmauto.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "ECOLIFE Electric City Bus",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "Luxury Coach",
+        "category": "Coach Bus",
+        "urls": []
+      },
+      {
+        "name": "Staff Bus",
+        "category": "Bus",
+        "urls": []
+      }
+    ]
+  },
+  "KINETIC GREEN": {
+    "official": [
+      "https://kineticgreen.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Safar Smart",
+        "category": "Electric 3W Passenger",
+        "urls": []
+      },
+      {
+        "name": "Safar Jumbo",
+        "category": "Electric Cargo 3W",
+        "urls": []
+      },
+      {
+        "name": "E-Luna",
+        "category": "Electric Utility Two-Wheeler",
+        "urls": []
+      },
+      {
+        "name": "DX Cargo",
+        "category": "Electric Cargo",
+        "urls": []
+      }
+    ]
+  },
+  "LION ELECTRIC": {
+    "official": [
+      "https://thelionelectric.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Lion6",
+        "category": "Electric Medium Truck",
+        "urls": []
+      },
+      {
+        "name": "Lion8",
+        "category": "Electric Heavy Truck",
+        "urls": []
+      },
+      {
+        "name": "LionC",
+        "category": "Electric School Bus",
+        "urls": []
+      },
+      {
+        "name": "LionD",
+        "category": "Electric Transit Bus",
+        "urls": []
+      }
+    ]
+  },
+  "MONTRA ELECTRIC": {
+    "official": [
+      "https://montraelectric.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Super Cargo",
+        "category": "Electric Cargo 3W",
+        "urls": []
+      },
+      {
+        "name": "Super Auto",
+        "category": "Electric Passenger 3W",
+        "urls": []
+      },
+      {
+        "name": "EViator",
+        "category": "Electric Small Commercial Vehicle",
+        "urls": []
+      }
+    ]
+  },
+  "NIKOLA": {
+    "official": [
+      "https://nikolamotor.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Nikola Tre BEV",
+        "category": "Electric HCV",
+        "urls": []
+      },
+      {
+        "name": "Nikola Tre FCEV",
+        "category": "Hydrogen Fuel Cell Truck",
+        "urls": []
+      },
+      {
+        "name": "Nikola Two (prototype/platform)",
+        "category": "Heavy Truck",
+        "urls": []
+      }
+    ]
+  },
+  "OLECTRA GREENTECH": {
+    "official": [
+      "https://www.olectra.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "CX2",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "9M Electric Bus",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "12M Electric Bus",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "Intercity Coach",
+        "category": "Electric Coach",
+        "urls": []
+      }
+    ]
+  },
+  "OMEGA SEIKI MOBILITY": {
+    "official": [
+      "https://omegaseikimobility.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [
+      "https://omegaseikimobility.com/press-release/"
+    ],
+    "trusted_sources": [
+      "https://omegaseikimobility.com/about-us1/",
+      "https://www.91trucks.com/"
+    ],
+    "vehicles": [
+      {
+        "name": "Rage+",
+        "category": "EV Cargo 3W (SCV)",
+        "urls": []
+      },
+      {
+        "name": "Rage+ Frost",
+        "category": "Refrigerated EV Cargo 3W",
+        "urls": []
+      },
+      {
+        "name": "Stream",
+        "category": "EV Passenger Auto Rickshaw",
+        "urls": []
+      },
+      {
+        "name": "Rage+ Tipper",
+        "category": "EV Municipal Cargo 3W",
+        "urls": []
+      },
+      {
+        "name": "Swayamgati Cargo",
+        "category": "Autonomous EV Cargo 3W",
+        "urls": []
+      }
+    ]
+  },
+  "PIAGGIO VEHICLES INDIA": {
+    "official": [
+      "https://www.piaggio-cv.co.in/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Ape Xtra LDX",
+        "category": "SCV 3W Cargo",
+        "urls": []
+      },
+      {
+        "name": "Ape E-Xtra FX",
+        "category": "Electric Cargo 3W",
+        "urls": []
+      },
+      {
+        "name": "Ape Auto DX",
+        "category": "Passenger 3W",
+        "urls": []
+      },
+      {
+        "name": "Porter 700",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "Ape City+",
+        "category": "Passenger Auto",
+        "urls": []
+      }
+    ]
+  },
+  "PROTERRA": {
+    "official": [],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "ZX5 Electric Bus",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "ZX5+ Bus",
+        "category": "Electric Transit Bus",
+        "urls": []
+      },
+      {
+        "name": "Powered Chassis Platform",
+        "category": "EV Bus Platform",
+        "urls": []
+      }
+    ]
+  },
+  "SCANIA INDIA": {
+    "official": [
+      "https://www.scania.com/in/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "G410 XT",
+        "category": "HCV Mining Truck",
+        "urls": []
+      },
+      {
+        "name": "R500",
+        "category": "Heavy Truck",
+        "urls": []
+      },
+      {
+        "name": "Citywide Bus",
+        "category": "Bus",
+        "urls": []
+      },
+      {
+        "name": "Touring Coach",
+        "category": "Coach Bus",
+        "urls": []
+      }
+    ]
+  },
+  "SML ISUZU": {
+    "official": [
+      "https://www.smlisuzu.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Sartaj GS HG75",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "Prestige GS",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "Samrat XT",
+        "category": "HCV",
+        "urls": []
+      },
+      {
+        "name": "Hiroi School Bus",
+        "category": "Bus",
+        "urls": []
+      }
+    ]
+  },
+  "STROM MOTORS": {
+    "official": [
+      "https://strommotors.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Strom R3",
+        "category": "Electric Quadricycle",
+        "urls": []
+      },
+      {
+        "name": "Strom R3 Urban",
+        "category": "Electric City Vehicle",
+        "urls": []
+      },
+      {
+        "name": "Strom R3 Cargo (prototype/concept)",
+        "category": "Small EV Utility",
+        "urls": []
+      }
+    ]
+  },
+  "SWITCH MOBILITY": {
+    "official": [
+      "https://switchmobility.tech/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "SWITCH EiV 12",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "SWITCH EiV 22",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "SWITCH IeV3",
+        "category": "Electric LCV",
+        "urls": []
+      },
+      {
+        "name": "SWITCH IeV4",
+        "category": "Electric LCV",
+        "urls": []
+      }
+    ]
+  },
+  "TATA MOTORS COMMERCIAL VEHICLES": {
+    "official": [
+      "https://commercial.tatamotors.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Ace Gold",
+        "category": "SCV",
+        "urls": []
+      },
+      {
+        "name": "Intra V50",
+        "category": "SCV",
+        "urls": []
+      },
+      {
+        "name": "Yodha Pickup",
+        "category": "Pickup",
+        "urls": []
+      },
+      {
+        "name": "407 Gold SFC",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "Ultra T.7",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "Prima 5530.S",
+        "category": "HCV",
+        "urls": []
+      },
+      {
+        "name": "Signa 4825 TK",
+        "category": "Tipper",
+        "urls": []
+      },
+      {
+        "name": "Starbus EV",
+        "category": "Electric Bus",
+        "urls": []
+      }
+    ]
+  },
+  "VAYVE MOBILITY": {
+    "official": [
+      "https://vayve.in/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "EVA",
+        "category": "Solar Electric Microcar",
+        "urls": []
+      },
+      {
+        "name": "EVA Nova",
+        "category": "Urban EV",
+        "urls": []
+      },
+      {
+        "name": "EVA Commercial Variant (future/concept)",
+        "category": "Compact EV Utility",
+        "urls": []
+      }
+    ]
+  },
+  "VE COMMERCIAL VEHICLES (EICHER)": {
+    "official": [
+      "https://www.eichertrucksandbuses.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Pro 2049",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "Pro 2095XP",
+        "category": "LCV",
+        "urls": []
+      },
+      {
+        "name": "Pro 3015",
+        "category": "HCV",
+        "urls": []
+      },
+      {
+        "name": "Pro 6028T",
+        "category": "Tipper",
+        "urls": []
+      },
+      {
+        "name": "Skyline Pro Bus",
+        "category": "Bus",
+        "urls": []
+      }
+    ]
+  },
+  "VOLTA TRUCKS": {
+    "official": [
+      "https://www.voltatrucks.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Volta Zero 7.5T",
+        "category": "Electric Medium Duty Truck",
+        "urls": []
+      },
+      {
+        "name": "Volta Zero 12T",
+        "category": "Electric HCV",
+        "urls": []
+      },
+      {
+        "name": "Volta Zero 16T",
+        "category": "Electric HCV",
+        "urls": []
+      }
+    ]
+  },
+  "VOLVO BUSES INDIA": {
+    "official": [
+      "https://www.volvobuses.com/in/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [
+      "https://www.vecv.in/"
+    ],
+    "vehicles": [
+      {
+        "name": "Volvo 9600",
+        "category": "Luxury Coach",
+        "urls": []
+      },
+      {
+        "name": "Volvo 9600 Sleeper",
+        "category": "Coach Bus",
+        "urls": []
+      },
+      {
+        "name": "Volvo BZL Electric Bus",
+        "category": "Electric Bus",
+        "urls": []
+      },
+      {
+        "name": "Volvo 8400 (legacy platform)",
+        "category": "City Bus",
+        "urls": []
+      }
+    ]
+  },
+  "WARDWIZARD INNOVATIONS": {
+    "official": [
+      "https://wardwizard.in/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Joy e-rik Cargo",
+        "category": "Electric Cargo 3W",
+        "urls": []
+      },
+      {
+        "name": "Joy e-rik Passenger",
+        "category": "Electric Passenger 3W",
+        "urls": []
+      },
+      {
+        "name": "Joy Bandhu",
+        "category": "Electric L5 Passenger/Cargo",
+        "urls": []
+      }
+    ]
+  },
+  "XOS TRUCKS": {
+    "official": [
+      "https://www.xostrucks.com/"
+    ],
+    "product_pages": [],
+    "dealer_pages": [],
+    "brochures": [],
+    "press_releases": [],
+    "trusted_sources": [],
+    "vehicles": [
+      {
+        "name": "Xos Stepvan",
+        "category": "Electric Step Van",
+        "urls": []
+      },
+      {
+        "name": "Xos Hub Chassis",
+        "category": "Electric Commercial Chassis",
+        "urls": []
+      },
+      {
+        "name": "Xos MDXT",
+        "category": "Electric Medium Duty Truck",
+        "urls": []
+      },
+      {
+        "name": "Xos SV05",
+        "category": "Electric Delivery Vehicle",
+        "urls": []
+      }
+    ]
+  }
+}

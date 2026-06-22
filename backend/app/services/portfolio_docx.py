@@ -162,6 +162,54 @@ class PortfolioDocxBuilder:
 
         # CONFIDENCE SUMMARY removed per user request
 
+        # ── Section 5: Segment Comparison vs Tata Motors CV ──────────────────
+        if report and report.segmentComparisons:
+            doc.add_paragraph()
+            seg_heading = doc.add_paragraph()
+            seg_heading.add_run("SEGMENT COMPARISON ASSESSMENT (vs Tata Motors CV)").bold = True
+
+            comp_table = doc.add_table(rows=1, cols=7)
+            comp_table.style = "Table Grid"
+            comp_table.autofit = False
+            headers = ["Segment", "Target Product", "Tata Baseline", "Payload", "GVW", "Fuel / Powertrain", "Notes"]
+            for i, h in enumerate(headers):
+                cell = comp_table.rows[0].cells[i]
+                self._cell_text(cell, h, bold=True, centered=True)
+            for sc in report.segmentComparisons:
+                row = comp_table.add_row().cells
+                for i, val in enumerate([
+                    sc.segment, sc.target_product, sc.tata_product,
+                    sc.payload, sc.gvw, sc.fuel, sc.notes
+                ]):
+                    self._cell_text(row[i], val or "—", centered=(i >= 3))
+            doc.add_paragraph()
+
+        # ── Section 6: Market & Sentiment Analysis ────────────────────────────
+        if report and report.marketSentiment:
+            ms = report.marketSentiment
+            doc.add_paragraph()
+            ms_heading = doc.add_paragraph()
+            ms_heading.add_run("MARKET & SENTIMENT ANALYSIS").bold = True
+
+            doc.add_paragraph(f"Overall Sentiment: {ms.overall_score}")
+
+            if ms.competitive_positioning:
+                doc.add_paragraph(f"Competitive Positioning: {ms.competitive_positioning}")
+
+            def _bullet_list(label: str, items: list[str]) -> None:
+                if not items:
+                    return
+                doc.add_paragraph(label).bold = True
+                for item in items:
+                    p = doc.add_paragraph(style="List Bullet")
+                    p.add_run(item)
+
+            _bullet_list("Positive Themes", ms.positive_themes)
+            _bullet_list("Concerns / Negative Themes", ms.negative_themes)
+            _bullet_list("Market Opportunities", ms.market_opportunities)
+            _bullet_list("Key Risks", ms.key_risks)
+            doc.add_paragraph()
+
         sources_heading = doc.add_paragraph()
         sources_heading.add_run("SOURCES").bold = True
         if sources:

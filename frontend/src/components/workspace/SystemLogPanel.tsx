@@ -1,4 +1,4 @@
-import { X, Minus } from "lucide-react";
+import { X } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace-context";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,13 @@ const levelTag: Record<string, string> = {
   error: "text-rose-400",
 };
 
+const levelBg: Record<string, string> = {
+  info: "",
+  success: "bg-emerald-500/5",
+  warn: "bg-yellow-400/5",
+  error: "bg-rose-500/8",
+};
+
 function colorFor(source: string) {
   return sourceColor[source] ?? "text-teal-200";
 }
@@ -40,53 +47,81 @@ export function SystemLogPanel() {
   return (
     <aside
       className={cn(
-        "fixed left-3 top-20 bottom-3 z-40 box-border flex w-[380px] flex-col rounded-[18px] border-2 border-white/25 transition-all duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]",
-        "bg-black/55 backdrop-blur-md shadow-[0_20px_60px_-20px_rgba(0,0,0,0.5)]",
+        "fixed left-3 top-20 bottom-3 z-40 box-border flex w-[420px] flex-col rounded-[18px] transition-all duration-400 ease-[cubic-bezier(0.32,0.72,0,1)]",
+        "border-2 border-white/20 bg-[#0d1117]/92 backdrop-blur-md shadow-[0_24px_64px_-20px_rgba(0,0,0,0.65)]",
         logVisible ? "translate-x-0 opacity-100" : "pointer-events-none -translate-x-[110%] opacity-0",
       )}
       aria-hidden={!logVisible}
     >
-      <header className="flex items-center gap-2 border-b border-white/10 px-3 py-2">
+      {/* Title bar — macOS style */}
+      <header className="flex shrink-0 items-center gap-2 border-b border-white/10 px-3 py-2.5">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setLogVisible(false)}
-            className="h-3 w-3 rounded-full bg-rose-500 transition hover:brightness-110"
+            className="h-3 w-3 rounded-full bg-rose-500 transition hover:brightness-125"
             aria-label="Close"
           />
           <button
             type="button"
             onClick={() => setLogVisible(false)}
-            className="h-3 w-3 rounded-full bg-amber-400 transition hover:brightness-110"
+            className="h-3 w-3 rounded-full bg-amber-400 transition hover:brightness-125"
             aria-label="Minimize"
           />
           <span className="h-3 w-3 rounded-full bg-emerald-500" />
         </div>
-        <div className="flex-1 text-center text-[11px] font-medium tracking-wide text-white/70">
+        <div className="flex-1 text-center text-[11px] font-medium tracking-wide text-white/60">
           product-portfolio-agent.log
         </div>
-        <span className="w-12 text-right text-[10px] text-emerald-300">LIVE</span>
+        <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
+          <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+          LIVE
+        </span>
       </header>
 
-      <ScrollArea className="flex-1">
-        <div className="px-3 py-3 font-mono text-[12px] leading-relaxed">
-          <div className="text-emerald-400">{"> DRAF system log — live stream"}</div>
-          <ol className="mt-2 space-y-1">
+      {/* Log body */}
+      <ScrollArea className="flex-1 min-h-0">
+        <div className="px-0 py-2 font-mono text-[11.5px] leading-[1.6]">
+          {/* Boot line */}
+          <div className="px-3 py-0.5 text-emerald-400">{"> DRAF system log — live stream"}</div>
+
+          <ol className="mt-1">
             {logs.map((entry) => (
-              <li key={entry.id} className="flex gap-2">
-                <span className="shrink-0 text-white/40">{fmtTime(entry.timestamp)}</span>
-                <span className={cn("shrink-0", levelTag[entry.level])}>[{entry.level.toUpperCase()}]</span>
-                <span className={cn("shrink-0 font-semibold", colorFor(entry.source))}>
+              <li
+                key={entry.id}
+                className={cn(
+                  "grid grid-cols-[56px_52px_74px_1fr] gap-x-1.5 border-b border-white/[0.04] px-3 py-[3px] last:border-0",
+                  levelBg[entry.level],
+                )}
+              >
+                {/* Time */}
+                <span className="shrink-0 text-white/35">{fmtTime(entry.timestamp)}</span>
+
+                {/* Level badge */}
+                <span className={cn("shrink-0 font-bold", levelTag[entry.level])}>
+                  [{entry.level.toUpperCase().slice(0, 4)}]
+                </span>
+
+                {/* Source */}
+                <span className={cn("shrink-0 truncate font-semibold", colorFor(entry.source))}>
                   {entry.source}
                 </span>
-                <span className="text-white/85 break-words whitespace-normal">| {entry.message}</span>
+
+                {/* Message — wraps naturally, never overflows */}
+                <span className="min-w-0 break-words text-white/80">
+                  {entry.message}
+                </span>
               </li>
             ))}
           </ol>
+
+          {logs.length === 0 && (
+            <div className="px-3 py-4 text-white/30 italic">No events yet.</div>
+          )}
         </div>
       </ScrollArea>
 
-      <footer className="border-t border-white/10 px-3 py-2 text-[10px] text-white/40">
+      <footer className="shrink-0 border-t border-white/10 px-3 py-2 text-[10px] text-white/35">
         Secrets, API keys and raw prompts are never displayed.
       </footer>
     </aside>
