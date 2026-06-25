@@ -279,13 +279,13 @@ class PortfolioVehicle(BaseModel):
 
 class SegmentComparison(BaseModel):
     segment: str
-    target_product: str
-    tata_product: str
-    payload: str
-    gvw: str
-    fuel: str
-    ev_range: str
-    notes: str
+    strengths: list[str] = Field(default_factory=list)
+    weaknesses: list[str] = Field(default_factory=list)
+    matched_tata_products: list[str] = Field(default_factory=list)
+    matched_company_products: list[str] = Field(default_factory=list)
+    market_position: str = ""
+    recommendation: str = ""
+    segment_competitiveness_score: int = Field(default=0, ge=0, le=100)
 
 
 class MarketSentiment(BaseModel):
@@ -332,6 +332,7 @@ class PortfolioReport(BaseModel):
     segmentComparisons: list[SegmentComparison] = Field(default_factory=list)
     marketSentiment: MarketSentiment | None = None
     competitiveInsights: dict[str, Any] = Field(default_factory=dict)
+    portfolioBreadthScore: int = Field(default=0, ge=0, le=100)
 
 
 class StreamEvent(BaseModel):

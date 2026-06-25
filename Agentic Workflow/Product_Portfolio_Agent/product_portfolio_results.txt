@@ -1,0 +1,1227 @@
+================================================================================
+PRODUCT PORTFOLIO PIPELINE — BATCH RESULTS
+================================================================================
+
+================================================================================
+COMPANY: ashok_leyland
+Last Updated: 2026-04-15 11:50:34.126193
+================================================================================
+
+--- CUSTOMER SENTIMENT ANALYSIS ---
+{"company_name": "Ashok Leyland", "date": "2026-04-02", "segments": [{"segment_name": "SCV", "insights": ["**Urban Maneuverability:** Compact size and tight turning radius make it ideal for navigating narrow urban lanes, enhancing its appeal in city environments.", "**Versatile Payload Options:** Offers customization for various uses like school vans and rural ambulances, with foldable rear seats for increased payload versatility.", "**Efficient Fuel Economy:** Claimed mileage of 19 to 22 km/l for a 10-seater vehicle, providing significant fuel efficiency amidst rising diesel prices.", "**Strong Build Quality:** Features a strong monocoque chassis and high-strength body frame, ensuring durability and long-term reliability for commercial use."]}, {"segment_name": "IMCV", "insights": ["**High Payload Capacity:** Capable of carrying up to 41,500 kg with a gross vehicle weight of 55,000 kg, making it suitable for transporting heavy goods across long distances.", "**Mileage Leader:** Known as the \"queen in mileage,\" achieving 7.5 km/l on Indian roads, offering a cost-effective operation with diesel and CNG variants.", "**Driver Comfort Features:** Equipped with a 6-way adjustable seat, AC cabin, and sleeper seat, enhancing driver comfort and productivity on long hauls.", "**Strong Brand Trust:** Long-time customer satisfaction and preference over other brands indicate strong brand trust and positive after-sales service experience."]}, {"segment_name": "HCV", "insights": ["**Robust Design:** Described as \"monster-looking\" with a height of 28 feet, indicating a strong and imposing design suitable for heavy-duty applications.", "**Significant Payload Capacity:** Weighs 18 tons with a container weight of 8 tons, allowing for substantial payloads and operational flexibility.", "**Competitive Pricing:** Available for 17 lakhs INR, offering a competitive price for a 14-wheel model, enhancing its value proposition in the market.", "**Durability and Reliability:** Equipped with 16 brand-new tires and described as \"tip-top,\" indicating a focus on long-term durability and maintenance."]}, {"segment_name": "Vans_Buses", "insights": ["**Spacious Cabin Design:** Offers a spacious cabin with smooth steering, providing comfort despite being non-power-assisted, enhancing urban practicality.", "**Payload Versatility:** 11 Meter Bus advantageous for government public transport routes, with a payload capacity of 1120 Kg, tested with 1200 Kg.", "**Fuel Efficiency:** Tested mileage of 23.83 Kg, with city mileage expected around 20 Kg, indicating good fuel efficiency and profitability.", "**Strong After-Sales Support:** Offers a warranty of 200,000 km or 5 years, with 4 free services in the first year, demonstrating a commitment to customer satisfaction."]}]}
+
+--- DETAILED CATALOG ---
+{
+  "company_name": "ASHOK LEYLAND LIMITED",
+  "segments": [
+    {
+      "segment_name": "SCV",
+      "products": [
+        {
+          "name": "Dost Plus",
+          "application": "Last mile delivery",
+          "price": "₹7.75L - ₹8.25L",
+          "payload": "1500 kg",
+          "gvw": "2,805 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            4
+          ]
+        },
+        {
+          "name": "Dost Plus CNG",
+          "application": "Last mile delivery",
+          "price": "₹8.62L - ₹8.82L",
+          "payload": "1390 kg",
+          "gvw": "2,870 kg",
+          "passengers": "N/A",
+          "range": "CNG",
+          "source_refs": [
+            2
+          ]
+        },
+        {
+          "name": "Dost Lite",
+          "application": "Last mile delivery",
+          "price": "₹7.25L - ₹7.50L",
+          "payload": "1375 kg",
+          "gvw": "2,590 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            2
+          ]
+        },
+        {
+          "name": "Dost XL",
+          "application": "Last mile delivery",
+          "price": "₹8.55L",
+          "payload": "1400 kg",
+          "gvw": "2,625 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Saathi",
+          "application": "Last mile delivery",
+          "price": "N/A",
+          "payload": "1120 kg",
+          "gvw": "2,288 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "LCV",
+      "products": [
+        {
+          "name": "Bada Dost i2",
+          "application": "Haulage",
+          "price": "₹8.59L",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "Bada Dost i3 Plus",
+          "application": "Haulage",
+          "price": "₹9.69L - ₹9.94L",
+          "payload": "1325 kg",
+          "gvw": "2,990 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1,
+            3
+          ]
+        },
+        {
+          "name": "Bada Dost i4 With LNT",
+          "application": "Haulage",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "Bada Dost i5",
+          "application": "Haulage",
+          "price": "₹10.28L",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "IMCV / MCV",
+      "products": [
+        {
+          "name": "Partner 4 tyre",
+          "application": "Haulage",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "Partner 6 tyre",
+          "application": "Haulage",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "Ecomet 1615 HE",
+          "application": "Haulage",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "HCV",
+      "products": [
+        {
+          "name": "AVTR 4425 4x2",
+          "application": "Tractor-trailer",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "AVTR 3532 8x4",
+          "application": "Tipper",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "AVTR 4220 10x2",
+          "application": "Multi-axle truck",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "AVTR 1920 4x2",
+          "application": "Cowl and cabin",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "AVTR 2820-6x4",
+          "application": "Haulage",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "Dost Strong",
+          "application": "Heavy-duty performance",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "Vans & Buses",
+      "products": []
+    }
+  ]
+}
+
+--- MORE DETAILS WEBSITE ---
+Ashok Leyland Limited - https://www.ashokleyland.com
+
+--- NEW MODELS PLANNED WITH TENTATIVE DATE OF LAUNCH ---
+- Upcoming model: Boss 1218 EV, electric cargo truck with 25.10-26.20 Lakh price range, currently available. [1]
+- Upcoming model: Boss 1422 EV, electric cargo truck in MCV segment, currently available. [2]
+- Upcoming model: TWIN FUEL variants of DOST and DOST+ XL, alternative fuel LCV models, launched April 16, 2026. [3]
+- Upcoming model: Premium 15-Seater Multi-Purpose Vehicle, luxury family and travel MPV with powerful engine and modern features, 2026. [4]
+
+--- SEGMENT WISE COMPARATIVE ASSESSMENT WITH TMCV ---
+- LCV Strength: Ashok Leyland achieved 30% YoY growth in LCV volumes to 20,518 units in Q3 FY26, outpacing industry growth and gaining market share. [5]
+- LCV Strength: Ashok Leyland's LCV segment exceeded industry growth rates, supporting further market share gains in Q3 FY26. [5]
+- LCV Weakness: Ashok Leyland holds only 16.60% overall CV market share in FY25 compared to Tata Motors' 33.46% market dominance. [4]
+- LCV Weakness: Tata Motors projected LCV domestic volumes of 2,06,493 units for FY26F with 11% growth versus Ashok Leyland's smaller base. [2]
+
+- IMCV_MCV Strength: Ashok Leyland maintained domestic MHCV market share above 30% in Q3 FY26, demonstrating strong positioning in medium commercial vehicles. [1]
+- IMCV_MCV Strength: Ashok Leyland's MHCV volumes grew 23% YoY to 32,929 units in Q3 FY26, outpacing overall industry growth. [5]
+- IMCV_MCV Weakness: Tata Motors achieved 23% rise in heavy commercial vehicle sales in Q3 FY26, potentially overlapping with IMCV segment performance. [1]
+- IMCV_MCV Weakness: Tata Motors' overall CV market share reached 35.5% in Q3 FY26 versus 34.5% in Q2 FY26, showing stronger momentum. [1]
+
+- HCV Strength: Ashok Leyland's operating profit margin improved 50 basis points YoY to 13.3% in Q3 FY26 despite higher input costs. [1]
+- HCV Strength: Ashok Leyland achieved all-time high net profit of Rs 796 crore in Q3 FY26 (excluding labour code impact). [1]
+- HCV Weakness: Tata Motors' HCV sales grew 23% YoY in Q3 FY26 with strong Tata Prima and Tata Signa range performance. [1]
+- HCV Weakness: Tata Motors' exports jumped 70% YoY in Q3 FY26, demonstrating superior international market penetration. [1]
+
+- Vans_and_Buses Strength: Ashok Leyland maintained market leadership in Bus segment with 40% market share in Q3 FY26. [5]
+- Vans_and_Buses Strength: Ashok Leyland's export volumes improved 20% YoY to 4,965 units in Q3 FY26, showing international bus market traction. [5]
+- Vans_and_Buses Weakness: Tata Motors' total CV sales reached 115,577 units in Q3 FY26 with 20.7% YoY growth, indicating broader portfolio strength. [1]
+- Vans_and_Buses Weakness: Tata Motors holds 34.02% overall CV market share in January 2026 versus Ashok Leyland's 17.87% share. [3]
+
+--- SOURCES ---
+[1] Ashok Leyland Trucks Price in India In 2026 - Ashok Leyland Commercial Vehicles – https://trucks.cardekho.com/en/brands/ashok-leyland.html
+[2] Top 5 Ashok Leyland SCVs In India: A Comprehensive Guide | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/best-ashok-leyland-scvs-in-2025-price-fuel-efficiency-specifications-included-2812.html
+[3] Best Ashok Leyland Mini Trucks In 2025 | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/top-5-ashok-leyland-mini-truck-in-2025-here-is-a-comprehensive-list-with-all-the-details-you-need-2755.html
+[4] Ashok Leyland Dost + Price in 2026 - Dost + Mileage, Loading Capacity – https://trucks.cardekho.com/en/trucks/ashok-leyland/dost
+[5] Ashok Leyland Saathi Price in 2026 - Saathi Mileage, Loading Capacity – https://trucks.cardekho.com/en/trucks/ashok-leyland/saathi
+[6] Ashok Leyland Boss 1218 EV  truck specifications | TrucksBuses.com – https://www.trucksbuses.com/trucks/cargo-truck/ashok-leyland-boss-1218-ev/specifications
+[7] Ashok Leyland Boss 1422 EV  truck specifications | TrucksBuses.com – https://www.trucksbuses.com/trucks/cargo-truck/ashok-leyland-boss-1422-ev/specifications
+[8] News Room - Ashok Leyland – https://www.ashokleyland.com/in/newsroom
+[9] Ashok Leyland Unveils New Premium 15-Seater Multi-Purpose ... – https://www.facebook.com/autohindinews/posts/ashok-leyland-unveils-new-premium-15-seater-multi-purpose-vehicle-2026-luxury-fa/1246567117627905/
+[10] Ashok Leyland has inaugurated a new electric vehicle ... - Facebook – https://www.facebook.com/100086016851895/posts/ashok-leyland-has-inaugurated-a-new-electric-vehicle-manufacturing-plant-in-luck/866963489514205/
+[11] The CV sector rebound: Analyzing the growth trajectories of Tata Motors and Ashok Leyland - Stock Insights News | The Financial Express – https://www.financialexpress.com/market/stock-insights/the-cv-sector-rebound-analyzing-the-growth-trajectories-of-tata-motors-and-ashok-leyland/4148797/
+[12] [PDF] Tata Motors Ltd. – https://bsmedia.business-standard.com/_media/bs/data/market-reports/equity-brokertips/2026-01/17697538340.27121700.pdf
+[13] Brand-Wise Indian Commercial Vehicle Market Share In January 2026 | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/brand-wise-indian-commercial-vehicle-market-share-in-january-2026-tata-gets-34-amp%3B-mahindra-holds-30-share-3510.html
+[14] 167f3463b1a212FADA%20Releases%20FY%202025%20and%20March%202025%20Vehicle%20Retail%20Data.pdf – https://fada.in/images/press-release/167f3463b1a212FADA%20Releases%20FY%202025%20and%20March%202025%20Vehicle%20Retail%20Data.pdf
+[15] Tata Motors CV Vs Ashok Leyland: How did these commercial vehicle companies perform in Q3? – https://tradebrains.in/tata-motors-cv-vs-ashok-leyland-how-did-these-commercial-vehicle-companies-perform-in-q3/
+
+================================================================================
+COMPANY: daimler_commercial_vehicles
+Last Updated: 2026-04-15 11:50:34.126193
+================================================================================
+
+--- CUSTOMER SENTIMENT ANALYSIS ---
+{"company_name": "Bharatbenz", "date": "2026-04-06", "segments": [{"segment_name": "IMCV", "insights": ["**Aerodynamic Design Benefits:** Premium cabin design with aerodynamic elements like wind deflectors enhances fuel efficiency and urban practicality.", "**Versatile Payload Options:** Gross vehicle weight capacities from 18,500 kg to 55,000 kg cater to diverse applications, including refrigerated and mining setups.", "**Powerful Engine Performance:** Engines ranging from 168 HP to 320 HP with torque up to 1250 Nm ensure robust performance and smooth drivability.", "**Competitive Running Costs:** Mileage varies from 2.25 to 8.5 km/l, supported by AMT gearbox and eco mode for reduced operational expenses."]}, {"segment_name": "HCV", "insights": ["**Urban-Friendly Design:** High ground clearance and low turning radius make it suitable for urban and off-road environments.", "**Heavy-Duty Payload Capacity:** Designed for applications up to 55 tonnes with payloads of 34 to 42 tonnes, ideal for mining and construction.", "**Efficient Engine Technology:** Engines from 280 to 320 HP with torque shift technology and hill assist enhance drivability and efficiency.", "**Profitability Focus:** Aerodynamic design and extended maintenance intervals contribute to reduced running costs and enhanced profitability."]}, {"segment_name": "Vans_Buses", "insights": ["**Urban Practicality:** Available in sizes from 10 to 13.5 meters with pneumatically operated doors and radium reflectors for safety and convenience.", "**High Seating Capacity:** Configurations like 35 or 49 seater with storage for scooters and bikes cater to tourist and staff transportation needs.", "**Reliable Engine Performance:** Engines from 117 HP to 240 HP with air suspension and hydraulic power steering ensure strong performance and comfort.", "**Cost-Effective Operations:** Mileage ranges from 3.5 to 7 km/l, with eco mode and efficient fuel systems reducing running costs."]}]}
+
+================================================================================
+COMPANY: euler_motors
+Last Updated: 2026-04-15 11:50:34.126193
+================================================================================
+
+--- CUSTOMER SENTIMENT ANALYSIS ---
+{"company_name": "Euler Motors", "date": "2026-04-06", "segments": [{"segment_name": "SCV", "insights": ["**Urban Maneuverability:** Compact dimensions with a 4.3-meter turning radius enhance navigation in tight city spaces, appealing to urban fleet operators.", "**Payload Capacity:** Certified 1-tonne payload and versatile deck lengths (7'6\" to 8.3') cater to diverse cargo needs, driving purchase decisions in logistics sectors.", "**Range Efficiency:** Real-world range of 150-200 km per charge supports daily operations, with fast charging offering 50 km in 15 minutes, boosting operational uptime.", "**Driver Comfort Features:** Spacious cabin with digital cluster and reverse parking camera enhances driver productivity and satisfaction, a key differentiator in the segment."]}]}
+
+--- DETAILED CATALOG ---
+{
+  "company_name": "EULER MOTORS PVT LTD",
+  "segments": [
+    {
+      "segment_name": "SCV",
+      "products": [
+        {
+          "name": "Euler HiCity",
+          "application": "Last mile delivery",
+          "price": "₹3.63L",
+          "payload": "N/A",
+          "gvw": "900 kg",
+          "passengers": "D+3",
+          "range": "Electric",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "Euler Turbo EV 1000",
+          "application": "Mini truck delivery",
+          "price": "₹5.99L - ₹8.35L",
+          "payload": "1000 kg",
+          "gvw": "1900 kg",
+          "passengers": "N/A",
+          "range": "140-170 km",
+          "source_refs": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "Euler Storm EV",
+          "application": "Last mile delivery",
+          "price": "₹9.00L - ₹13.00L",
+          "payload": "1500 kg",
+          "gvw": "2800 kg",
+          "passengers": "N/A",
+          "range": "Electric",
+          "source_refs": [
+            5
+          ]
+        },
+        {
+          "name": "Euler Storm EV T1250",
+          "application": "Mini truck delivery",
+          "price": "₹9.00L",
+          "payload": "1250 kg",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "210 km",
+          "source_refs": [
+            5
+          ]
+        },
+        {
+          "name": "NEO HiRANGE MAXX",
+          "application": "Passenger transport",
+          "price": "₹3.10L",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "200+ km",
+          "source_refs": [
+            2
+          ]
+        },
+        {
+          "name": "NEO HiRANGE PLUS",
+          "application": "Passenger transport",
+          "price": "₹3.10L",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "170+ km",
+          "source_refs": [
+            2
+          ]
+        },
+        {
+          "name": "NEO HiRANGE",
+          "application": "Passenger transport",
+          "price": "₹3.10L",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "130+ km",
+          "source_refs": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "LCV",
+      "products": []
+    },
+    {
+      "segment_name": "IMCV / MCV",
+      "products": []
+    },
+    {
+      "segment_name": "HCV",
+      "products": []
+    },
+    {
+      "segment_name": "Vans & Buses",
+      "products": []
+    }
+  ]
+}
+
+--- MORE DETAILS WEBSITE ---
+Euler Motors Pvt Ltd - https://eulermotors.com/
+
+--- NEW MODELS PLANNED WITH TENTATIVE DATE OF LAUNCH ---
+- Upcoming model: Turbo EV 1000 Series (City, Fast Charge, Maxx variants), 1-tonne electric mini truck for commercial segment, launched September 22, 2025. [1]
+
+- Upcoming model: Turbo EV 1000 City, electric mini truck variant priced at Rs 5.99 lakh, launched September 22, 2025. [3]
+
+- Upcoming model: Turbo EV 1000 Maxx, electric mini truck with 267 km certified range and Rs 7.19 lakh pricing, launched September 22, 2025. [1]
+
+- Upcoming model: Turbo EV 1000 Fast Charge, electric mini truck variant priced at Rs 8.19 lakh, launched September 22, 2025. [3]
+
+--- SEGMENT WISE COMPARATIVE ASSESSMENT WITH TMCV ---
+- LCV Strength: Euler Motors achieved 293 units in February 2026 with specialized focus on electric LCV segment while TMCV operates across multiple segments diluting focus. [2]
+- LCV Strength: Euler Motors posted year-on-year growth in electric LCV category while traditional LCV players face electrification transition challenges. [2]
+- LCV Weakness: Euler Motors holds only 3.02% market share in commercial vehicle EV segment compared to Tata Motors' dominant 33.71% share in March 2025. [3]
+- LCV Weakness: Euler Motors recorded 12.80% month-on-month decline from 336 to 293 units in February 2026 showing volatility versus TMCV's established volumes. [2]
+
+- IMCV_MCV Strength: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+- IMCV_MCV Strength: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+- IMCV_MCV Weakness: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+- IMCV_MCV Weakness: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+
+- HCV Strength: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+- HCV Strength: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+- HCV Weakness: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+- HCV Weakness: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+
+- Vans_and_Buses Strength: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+- Vans_and_Buses Strength: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+- Vans_and_Buses Weakness: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+- Vans_and_Buses Weakness: Not applicable — EULER MOTORS PVT LTD does not operate in this segment.
+
+--- SOURCES ---
+[1] Electric Commercial Vehicles In India 2025: EV Trucks, Buses, Auto Rickshaws - 91trucks – https://www.91trucks.com/electric
+[2] NEO By Euler: Euler Motors Launches NEO Brand to Revolutionize Passenger Electric Vehicles in India, ETAuto – https://auto.economictimes.indiatimes.com/news/commercial-vehicle/euler-motors-launches-neo-brand-to-revolutionize-passenger-electric-vehicles-in-india/123527599
+[3] Euler Motors Launches Turbo EV 1000: India's First 1-Tonne Electric Mini Truck at ₹5.99 Lakh, ETAuto – https://auto.economictimes.indiatimes.com/news/commercial-vehicle/euler-motors-launches-turbo-ev-1000-indias-first-1-tonne-electric-mini-truck-at-599-lakh/124047206
+[4] Euler Motors Launches Turbo EV 1000 Mini-Truck Range In India | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/euler-motors-launches-turbo-ev-1000-mini-truck-range-in-india-3206.html
+[5] 2025 Listings: Explore These 5 New Electric Mini-Trucks | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/2025-listings-explore-the-top-5-latest-electric-mini-trucks-in-india-introduced-recently-3128.html
+[6] Euler Motors Launches Turbo EV 1000 Series in India| TrucksBuses.com – https://www.trucksbuses.com/news/euler-motors-brings-turbo-ev-1000-series-to-india
+[7] Instagram – https://www.instagram.com/p/DO3x_urif9d/
+[8] Euler Motors Launches India's First 1-Tonne Electric Mini Truck | Ev Truck India posted on the topic | LinkedIn – https://www.linkedin.com/posts/ev-truck-india_electricvehicles-eulermotors-evtrucks-activity-7376886470101549057-ppEp
+[9] Euler Motors Aims to Double Revenue in FY26 With Launch of 1-Tonne E-Mini Truck – Outlook Business – https://www.outlookbusiness.com/corporate/euler-motors-aims-to-double-revenue-in-fy26-with-launch-of-1-tonne-e-mini-truck
+[10] Instagram – https://www.instagram.com/reel/DO74FDOgTz_/
+[11] H1 FY26: CV Market Grows 2% as LCV/MCV Spur Gains - 91trucks – https://www.91trucks.com/news/h1-fy26-cv-market-grows-2-as-lcv-mcv-spur-gains-hcv-demand-softens
+[12] India's Electric Commercial Vehicle Retail Holds Steady in February ... – https://www.autocarpro.in/news/indias-electric-commercial-vehicle-retail-holds-steady-in-february-2026-131515
+[13] [PDF] FADA Releases FY'25 and March'25 Vehicle Retail Data – https://fada.in/images/press-release/167f3463b1a212FADA%20Releases%20FY%202025%20and%20March%202025%20Vehicle%20Retail%20Data.pdf
+[14] India Commercial Vehicle Financing Market Size and Share - Growth Analysis Report and Forecast Trends (2026-2035) – https://www.marketresearch.com/Expert-Market-Research-v4220/India-Commercial-Vehicle-Financing-Size-44618654/
+[15] India Electric Truck Market Size, Share & Forecast 2026 – 2030 – https://marqstats.com/reports/india-electric-truck-market/
+
+================================================================================
+COMPANY: jbm_auto
+Last Updated: 2026-04-15 11:50:34.126193
+================================================================================
+
+--- CUSTOMER SENTIMENT ANALYSIS ---
+{"company_name": "Jbm Auto", "date": "2026-04-03", "segments": [{"segment_name": "Vans_Buses", "insights": ["**Aesthetic Appeal Boost:** The new Contrast color palette for 2025 enhances the visual appeal of buses, with options like midnight blue with electric lime accents, driving customer preference for urban and intercity applications.", "**Strategic Army Contract:** The major contract with the Indian army for electric buses underscores brand trust and opens opportunities for further government collaborations, leveraging local manufacturing.", "**Consistent Sales Growth:** Despite execution challenges, JBM Auto has achieved a consistent sales growth of 20% over the last 5 years, with profit growth at 23%, indicating strong market demand and financial health.", "**Electric Efficiency Advantage:** Electric buses offer significant savings on petrol and reduced maintenance costs, with battery replacements needed every 4-5 years, enhancing profitability and sustainability."]}]}
+
+--- DETAILED CATALOG ---
+{
+  "company_name": "JBM AUTO LIMITED",
+  "segments": [
+    {
+      "segment_name": "SCV",
+      "products": []
+    },
+    {
+      "segment_name": "LCV",
+      "products": []
+    },
+    {
+      "segment_name": "IMCV / MCV",
+      "products": []
+    },
+    {
+      "segment_name": "HCV",
+      "products": []
+    },
+    {
+      "segment_name": "Vans & Buses",
+      "products": [
+        {
+          "name": "JBM ECOLIFE Electric Bus",
+          "application": "School/Staff transport",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "14",
+          "range": "N/A",
+          "source_refs": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "JBM Galaxy Electric Luxury Coach",
+          "application": "Luxury passenger transport",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "N/A",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "JBM e-MediLife",
+          "application": "Mobile healthcare/Medical bus",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "N/A",
+          "source_refs": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+--- MORE DETAILS WEBSITE ---
+JBM Auto Limited / JBM Buses & EVs - https://www.jbmgroup.com/
+
+--- NEW MODELS PLANNED WITH TENTATIVE DATE OF LAUNCH ---
+- Upcoming model: JBM Galaxy, luxury electric bus with HVAC and comfort features, launched January 2025. [2]
+- Upcoming model: JBM Xpress, electric bus with permanent magnet synchronous motor and thermal management system, launched January 2025. [2]
+- Upcoming model: JBM e-MedLife, first-of-its-kind low-floor electric medical mobile unit, launched January 2025. [2]
+- Upcoming model: JBM Ecolife, flagship electric bus for European market debut, launched at UITP 2025 Barcelona. [3]
+
+--- SEGMENT WISE COMPARATIVE ASSESSMENT WITH TMCV ---
+- LCV Strength: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+- LCV Strength: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+- LCV Weakness: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+- LCV Weakness: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+
+- IMCV_MCV Strength: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+- IMCV_MCV Strength: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+- IMCV_MCV Weakness: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+- IMCV_MCV Weakness: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+
+- HCV Strength: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+- HCV Strength: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+- HCV Weakness: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+- HCV Weakness: Not applicable — JBM AUTO LIMITED does not operate in this segment. [3]
+
+- Vans_and_Buses Strength: JBM AUTO dominates airport tarmac segment with over 90% market share compared to TMCV's minimal presence. [2]
+- Vans_and_Buses Strength: JBM AUTO holds 40-45% market share in luxury coaches versus TMCV's lower positioning in premium segments. [2]
+- Vans_and_Buses Weakness: JBM AUTO produced only 298 units in Q4 2025 with -0.3% growth while TMCV produced 104,352 units with 13.8% growth. [3]
+- Vans_and_Buses Weakness: JBM AUTO achieved only 3.2% market share in electric buses (11 units) compared to TMCV's equal 3.2% but with stronger overall bus market position at 39%. [1][5]
+
+--- SOURCES ---
+[1] Bharat Mobility Global Expo: Truck, Buses, and Evs Auto Expo 2025 - 91trucks – https://www.91trucks.com/auto-expo
+[2] Explore A Range Of Commercial Trucks, EVs, Buses & Rickshaws – https://www.91trucks.com/
+[3] JBM Bus Price in India 2026 - JBM Commercial Bus – https://www.91trucks.com/buses/jbm
+[4] Top 10 Electric Bus Price in India 2025 - EV Bus Model List| TrucksBuses.com – https://www.trucksbuses.com/blog/10-best-electric-buses-in-india
+[5] Best-Selling Electric CV Brands In March 2025 | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/best-selling-electric-commercial-vehicle-brands-in-march-2025-tata-amp%3B-mahindra-jointly-hold-more-than-50-market-share-2891.html
+[6] JBM Auto Limited Establishes New EV Subsidiary | Autocar Professional – https://www.autocarpro.in/news/jbm-auto-limited-establishes-new-ev-subsidiary-125121
+[7] Auto Expo 2025: JBM Electric Vehicles Launch 4 New Sophisticated E-Buses For India – https://buses.cardekho.com/news/detail/auto-expo-2025-jbm-electric-vehicles-launch-4-new-sophisticated-e-buses-for-india-126.html
+[8] JBM Auto Unveils Ecolife Electric Bus at UITP 2025, Enters European Market – https://autoevtimes.com/jbm-auto-unveils-ecolife-electric-bus-at-uitp-2025-enters-european-market/
+[9] JBM Auto Forms New Subsidiary, JBM EV Ventures, To Focus On Electric Vehicle Battery Services – https://coachbuildersindia.com/jbm-auto-forms-new-subsidiary-ev-ventures/
+[10] JBM Auto Limited emerges India's top electric bus manufacturer, grabs 24% market share in FY26 | HT Auto – https://auto.hindustantimes.com/auto/electric-vehicles/jbm-auto-limited-emerges-indias-top-electric-bus-manufacturer-grabs-24-market-share-in-fy26-41775634980389.html
+[11] JBM & OLECTRA lead India's EV bus market with 65% share | Suddipto Mandal posted on the topic | LinkedIn – https://www.linkedin.com/posts/suddipto_ev-electricbus-publictransport-activity-7368307905550352387-LT0S
+[12] Tata Motors and 2 other stocks leading India’s EV bus market in 2025 – https://tradebrains.in/tata-motors-and-2-other-stocks-leading-indias-ev-bus-market-in-2025/
+[13] India - Automotive production in 2025 by OEM, vehicle type - MarkLines Automotive Industry Portal – https://www.marklines.com/en/statistics/flash_prod/automotive-production-in-india-by-month-2025
+[14] Tata Motors Commercial Vehicles Peer Comparison, Competitor Analysis - Groww Stocks – https://groww.in/stocks/tata-motors-ltd-22/peer-comparison
+[15] Race Auto India | Bus Market Share – July 2025
+The race for dominance in India’s bus segment is heating up!
+
+Top Players This Month:
+1️⃣ Tata Motors – 39%... | Instagram – https://www.instagram.com/p/DNSWyK7TSjN/
+
+================================================================================
+COMPANY: montra_electric
+Last Updated: 2026-04-15 11:50:34.126193
+================================================================================
+
+--- CUSTOMER SENTIMENT ANALYSIS ---
+{"company_name": "Montra Electric", "date": "2026-04-03", "segments": [{"segment_name": "SCV", "insights": ["**Spacious Cargo Area:** The vehicle features a 10.4 ft x 5.6 ft cargo space, larger than competitors, enhancing utility for diverse applications like FMCG and cold storage.", "**High Payload Capacity:** Capable of carrying up to 1.7 tons, making it ideal for transporting goods such as gas, market items, and furniture.", "**Cost Efficiency:** Offers significant savings with running costs around Rs. 300 per charge compared to Rs. 1300 for diesel, saving 2.4 lakh rupees annually.", "**Brand Trust & Support:** Montra provides a 7-year AMC package with zero-bill servicing and on-site repair within two hours, boosting customer confidence and loyalty."]}]}
+
+--- DETAILED CATALOG ---
+{
+  "company_name": "MONTRA ELECTRIC",
+  "segments": [
+    {
+      "segment_name": "SCV",
+      "products": [
+        {
+          "name": "Montra Electric Eviator",
+          "application": "Last mile delivery",
+          "price": "₹15.99L - ₹16.39L",
+          "payload": "1,707 kg",
+          "gvw": "3,490 kg",
+          "passengers": "N/A",
+          "range": "170 km (real-world), 245 km (certified)",
+          "source_refs": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "LCV",
+      "products": []
+    },
+    {
+      "segment_name": "IMCV / MCV",
+      "products": []
+    },
+    {
+      "segment_name": "HCV",
+      "products": [
+        {
+          "name": "Montra Electric Rhino 5538 EV",
+          "application": "Long-haul transport",
+          "price": "₹115L - ₹118L",
+          "payload": "N/A",
+          "gvw": "55,000 kg",
+          "passengers": "N/A",
+          "range": "N/A",
+          "source_refs": [
+            1,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "Vans & Buses",
+      "products": []
+    }
+  ]
+}
+
+--- MORE DETAILS WEBSITE ---
+Montra Electric - https://www.montraelectric.com/
+
+--- NEW MODELS PLANNED WITH TENTATIVE DATE OF LAUNCH ---
+- Upcoming model: Sub-3.5-tonne electric truck, SCV segment, 2026. [1]
+- Upcoming model: Light Commercial Vehicle, LCV in 3.5-7.5-tonne category, following the SCV launch. [1]
+- Upcoming model: e-SCV, Electric Small Commercial Vehicle, launched at Bharat Mobility Global Expo 2025. [2]
+- Upcoming model: Electric 3W Super Cargo, Electric three-wheeler, launched at Bharat Mobility Global Expo 2025. [2]
+
+--- SEGMENT WISE COMPARATIVE ASSESSMENT WITH TMCV ---
+- LCV Strength: Not applicable — MONTRA ELECTRIC does not operate in this segment. [1]
+- LCV Strength: Not applicable — MONTRA ELECTRIC does not operate in this segment. [1]
+- LCV Weakness: Not applicable — MONTRA ELECTRIC does not operate in this segment. [1]
+- LCV Weakness: Not applicable — MONTRA ELECTRIC does not operate in this segment. [1]
+
+- IMCV_MCV Strength: Not applicable — MONTRA ELECTRIC does not operate in this segment. [1]
+- IMCV_MCV Strength: Not applicable — MONTRA ELECTRIC does not operate in this segment. [1]
+- IMCV_MCV Weakness: Not applicable — MONTRA ELECTRIC does not operate in this segment. [1]
+- IMCV_MCV Weakness: Not applicable — MONTRA ELECTRIC does not operate in this segment. [1]
+
+- HCV Strength: MONTRA ELECTRIC launched the Rhino 5538 EV 4x2 TT with automated battery plant capabilities while TMCV HCV segment only achieved 7% growth to 10,737 units in October 2025. [1]
+- HCV Strength: MONTRA ELECTRIC utilizes lightweight boron steel chassis technology for optimal efficiency and battery performance compared to TMCV's conventional steel chassis designs. [5]
+- HCV Weakness: TMCV dominates with 32.11% market share in August 2025 selling 24,271 units while MONTRA ELECTRIC has negligible market presence in HCV segment. [1]
+- HCV Weakness: TMCV recorded 37,530 total CV units sold in October 2025 with established dealer network while MONTRA ELECTRIC lacks comparable sales volume and distribution infrastructure. [3]
+
+- Vans_and_Buses Strength: MONTRA ELECTRIC launched Super Cargo three-wheeler in Delhi with lightweight boron steel chassis in June 2025 while TMCV buses segment shows slower innovation pace. [5]
+- Vans_and_Buses Strength: MONTRA ELECTRIC focuses on electric three-wheeler segment with 1.5-5 kW motor power ratings and regenerative braking technology superior to TMCV's conventional offerings. [5]
+- Vans_and_Buses Weakness: TMCV passenger carriers segment contributed to 7% domestic growth reaching 35,108 units in October 2025 while MONTRA ELECTRIC has limited commercial vehicle scale. [3]
+- Vans_and_Buses Weakness: TMCV export sales grew 56% to 2,422 units in October 2025 demonstrating global reach while MONTRA ELECTRIC operates primarily in domestic three-wheeler market. [3]
+
+--- SOURCES ---
+[1] Montra Electric Trucks Price in India 2026 - Montra Electric Commercial Trucks – https://www.91trucks.com/trucks/montra
+[2] Top 5 Features Of Montra Eviator 2025 That Can Enhance Your Business | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/top-5-features-of-montra-eviator-in-india-price-included-2826.html
+[3] Montra Electric Eviator Price in 2026 - Eviator Range, Loading Capacity – https://trucks.cardekho.com/en/trucks/montra/eviator
+[4] Montra Electric Super Cargo Price in 2026 - Super Cargo Range, Loading Capacity – https://trucks.cardekho.com/en/trucks/montra/super-cargo
+[5] Montra Electric Super Auto Price in 2026 - Super Auto Range, Loading Capacity – https://trucks.cardekho.com/en/trucks/montra/super-auto
+[6] Montra Electric to Launch New SCV Next Year, LCV Entry to Follow | Autocar Professional – https://www.autocarpro.in/news/montra-electric-to-launch-new-scv-next-year-lcv-entry-to-follow-129816
+[7] Montra Electric to launch e-SCV and e-3W at Bharat Mobility Global Expo 2025 – Motorindia – https://www.motorindiaonline.in/montra-electric-to-launch-e-scv-and-e-3w-at-bharat-mobility-global-expo-2025/
+[8] Montra Electric 2026: All You Need to Know About ... - Truck Bus India – https://www.truckbusindia.com/2025/11/28/montra-electric-2026-all-you-need-to-know-about-their-upcoming-scv-lcv-launch/
+[9] Montra Electric to Launch New Sub-3.5-Tonne Electric Truck Next Year – https://www.entrepreneurindia.com/blog/en/news/montra-electric-to-launch-new-sub-35-tonne-electric-truck-next-year.57839
+[10] Instagram – https://www.instagram.com/reel/DPqUAiWjPlW/
+[11] Market Share Of Indian CV Brands In August 2025 - TrucksDekho – https://trucks.cardekho.com/en/news/detail/brand-wise-commercial-vehicle-retail-sales-in-august-2025-tata-amp%3B-mahindra-jointly-shared-60-indian-market-3227.html
+[12] [PDF] 80TH INTEGRATED ANNUAL REPORT 2024-25 - Tata Motors – https://www.tatamotors.com/wp-content/uploads/2024/05/tata-motor-IAR-2024-25.pdf
+[13] Tata Motors CV Sales Up 10% in October 2025 | 37,530 Units Sold – https://trucks.tractorjunction.com/en/news/tata-motors-cv-sales-october-2025-10-percent-growth
+[14] Tata Motors Demerger: TMPVL or TMLCV for Investors? | Stock Market Nursery posted on the topic | LinkedIn – https://www.linkedin.com/posts/stockmarketnursery_tatamotors-demerger-stockmarket-activity-7384529145512493056-_tQU
+[15] India Electric Three-Wheeler Market Growth Analysis - Market Size, Share, Forecast Trends and Outlook Report (2025-2034) – https://www.researchandmarkets.com/reports/6176310/india-electric-three-wheeler-market-growth?srsltid=AfmBOoqdWvWZhNgDi34Jo6Um6JFxvHLab34phkiAowIPwoecPGP14XOZ
+
+================================================================================
+COMPANY: olectra_greentech
+Last Updated: 2026-04-15 11:50:34.126193
+================================================================================
+
+--- CUSTOMER SENTIMENT ANALYSIS ---
+{"company_name": "Olectra Greentech", "date": "2026-04-07", "segments": [{"segment_name": "Vans_Buses", "insights": ["**High-Capacity Battery:** Olectra buses feature high-capacity batteries enabling long-distance travel, a key differentiator driving customer preference.", "**Strong Market Position:** Olectra Greentech leads in e-bus deliveries with over 2,700 buses launched and an order for 1,785 more, showcasing robust sales momentum.", "**Impressive Uptime:** With an uptime above 99%, Olectra buses offer high reliability and potentially lower running costs, enhancing profitability.", "**Competitive EBITDA Margins:** Current EBITDA margins are at 14%, with future guidance of 10-12% due to market competition, indicating a need for strategic cost management."]}]}
+
+--- DETAILED CATALOG ---
+{
+  "company_name": "OLECTRA GREENTECH LIMITED",
+  "segments": [
+    {
+      "segment_name": "SCV",
+      "products": []
+    },
+    {
+      "segment_name": "LCV",
+      "products": []
+    },
+    {
+      "segment_name": "IMCV / MCV",
+      "products": []
+    },
+    {
+      "segment_name": "HCV",
+      "products": [
+        {
+          "name": "Meghaetron Electric Tipper 4975/14/16 m3-Rock Body",
+          "application": "Tipper",
+          "price": "₹1.30 Cr",
+          "payload": "N/A",
+          "gvw": "28,000 kg",
+          "passengers": "N/A",
+          "range": "Electric",
+          "source_refs": [
+            1,
+            4
+          ]
+        },
+        {
+          "name": "Meghaetron Electric Tipper 4975/16/18 m3-Box Body",
+          "application": "Tipper",
+          "price": "₹1.54 Cr",
+          "payload": "N/A",
+          "gvw": "28,000 kg",
+          "passengers": "N/A",
+          "range": "Electric",
+          "source_refs": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "Vans & Buses",
+      "products": [
+        {
+          "name": "iX e-Bus",
+          "application": "City bus",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Electric",
+          "source_refs": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+--- MORE DETAILS WEBSITE ---
+Olectra Greentech Limited - https://olectra.com
+
+--- NEW MODELS PLANNED WITH TENTATIVE DATE OF LAUNCH ---
+- Upcoming model: New Hyderabad EV bus plant production models, electric buses from greenfield manufacturing facility at Seetharampur, commenced Phase I commercial operations January 1, 2026. [1]
+
+- Upcoming model: New brand identity launch, reflecting integrated mobility vision for electric commercial vehicles, recently announced in 2025. [2]
+
+--- SEGMENT WISE COMPARATIVE ASSESSMENT WITH TMCV ---
+- LCV Strength: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+- LCV Strength: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+- LCV Weakness: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+- LCV Weakness: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+
+- IMCV_MCV Strength: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+- IMCV_MCV Strength: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+- IMCV_MCV Weakness: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+- IMCV_MCV Weakness: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+
+- HCV Strength: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+- HCV Strength: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+- HCV Weakness: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+- HCV Weakness: Not applicable — OLECTRA GREENTECH LIMITED does not operate in this segment. [1]
+
+- Vans_and_Buses Strength: OLECTRA GREENTECH achieved 17.4% market share in electric buses during H1 2025 with 366 units compared to Tata Motors' 6.3% share with 132 units. [3]
+- Vans_and_Buses Strength: OLECTRA GREENTECH increased its electric commercial vehicle market share from 5.14% in FY'24 to 8.03% in FY'25, while Tata Motors declined from 65.91% to 48.46%. [5]
+- Vans_and_Buses Weakness: OLECTRA GREENTECH delivered only 710 electric commercial vehicles in FY'25 compared to Tata Motors' 4,286 units, representing a 6x volume disadvantage. [5]
+- Vans_and_Buses Weakness: OLECTRA GREENTECH registered 366 electric buses in H1 2025 compared to Tata Motors' historical dominance with over 1,400 electric bus registrations in 2024. [3]
+
+--- SOURCES ---
+[1] Olectra Trucks Price in India 2026 - Olectra Commercial Trucks – https://www.91trucks.com/trucks/olectra
+[2] Olectra Unveils iX e-Bus at Bharat Mobility Global Expo 2025 – https://www.91trucks.com/news/olectra-unveils-ix-e-bus-at-bharat-mobility-global-expo-2025-future-of-electric-mobility
+[3] Olectra Unveils New Brand Identity with Vision to ‘Transform Everyday’ – Motorindia – https://www.motorindiaonline.in/olectra-unveils-new-brand-identity-with-vision-to-transform-everyday/
+[4] Olectra Meghaetron Electric Tipper Price in 2026 - Meghaetron Electric Tipper Range, Loading Capacity – https://trucks.cardekho.com/en/trucks/olectra/meghaetron-electric-tipper
+[5] Medium & Heavy Commercial Vehicles - Trucks, Tripper & Trailers ... – https://trucks.cardekho.com/en/mhcv.html
+[6] Olectra Greentech, India starts commercial operations at new Hyderabad EV bus plant - MarkLines Automotive Industry Portal – https://www.marklines.com/en/news/338211
+[7] Instagram – https://www.instagram.com/p/DW8S-rUgXQw/
+[8] Olectra Greentech Leads India’s Electric Bus Market in 2025 – https://www.cmv360.com/news/olectra-greentech-strengthens-market-leadership-in-2025-with-dominant-electric-bus-registrations
+[9] Instagram – https://www.instagram.com/reel/DVIfBi4DV0Y/
+[10] India Shifts Gears: Electric Buses & Trucks Take Center Stage for ... – https://www.whalesbook.com/news/69084a67063c3cf834b9ec6e/Auto/India-Shifts-Gears-Electric-Buses-and-Trucks-Take-Center-Stage-for-2026-Leaving-2-Wheelers-Behind/695318e64342f77179e4c4ec
+[11] [PDF] Tata Motors Commercial Vehicles – https://bsmedia.business-standard.com/_media/bs/data/market-reports/equity-brokertips/2025-12/17651826530.84050200.pdf
+[12] India Electric Commercial Vehicles (eCVs) Market Competition ... – https://www.makreo.com/report/india-electric-commercial-vehicles-ecvs-market-competition-assessment-report-2025
+[13] India’s electric bus market tops 2,100 units in H1 2025 as PMI, Switch, and Olectra dominate - Sustainable Bus – https://www.sustainable-bus.com/news/india-half-2025-electric-bus-market/
+[14] India Commercial Vehicle Financing Market Size and Share – https://www.marketresearch.com/Expert-Market-Research-v4220/India-Commercial-Vehicle-Financing-Size-44618654/
+[15] [PDF] FADA Releases FY'25 and March'25 Vehicle Retail Data – https://fada.in/images/press-release/167f3463b1a212FADA%20Releases%20FY%202025%20and%20March%202025%20Vehicle%20Retail%20Data.pdf
+
+================================================================================
+COMPANY: sml_isuzu
+Last Updated: 2026-04-15 11:50:34.126193
+================================================================================
+
+--- CUSTOMER SENTIMENT ANALYSIS ---
+{"company_name": "Sml Isuzu", "date": "2026-04-07", "segments": [{"segment_name": "SCV", "insights": ["**Payload Versatility:** Offers payload capacities ranging from 4 to 10 tonnes, making it adaptable for diverse applications, especially in e-commerce.", "**Urban Practicality:** Aerodynamic design with a large windshield and 90-degree door opening enhances city driving and service convenience.", "**Mileage Efficiency:** Delivers 8-10 km/l, outperforming some competitors, crucial for profitability in urban logistics.", "**Driver Comfort Features:** Adjustable driver seat, tilt and telescopic steering, and AC enhance driver comfort, boosting productivity on long hauls."]}, {"segment_name": "IMCV", "insights": ["**Payload Capacity:** Supports up to 7.25 tonnes with a gross vehicle weight of 7,490 kg, suitable for heavy-duty applications.", "**Engine Performance:** 3455cc engine with 102 HP and 315 Nm torque, combined with a 5-speed gearbox, ensures robust performance.", "**Mileage Optimization:** Achieves 8-10 km/l even with a 7-ton load, aided by a 90-liter diesel tank and efficient gearbox design.", "**Driver Comfort Enhancements:** Features like tilt steering, AC, and a walkthrough cabin improve driver comfort and operational efficiency."]}, {"segment_name": "Vans_Buses", "insights": ["**Seating Flexibility:** Offers configurations from 13+1 to 62 seaters, catering to diverse transport needs such as school and staff transport.", "**Engine Reliability:** Equipped with a 3455 cc engine delivering 400 Nm torque, ensuring strong and durable performance.", "**Fuel Efficiency Modes:** Power and Eco modes optimize fuel efficiency, contributing to low running costs and profitability.", "**Driver Comfort Features:** Includes adjustable seating, AC, and a touchscreen display, enhancing driver comfort and reducing fatigue."]}]}
+
+--- DETAILED CATALOG ---
+{
+  "company_name": "SML ISUZU LIMITED",
+  "segments": [
+    {
+      "segment_name": "SCV",
+      "products": [
+        {
+          "name": "SML Isuzu Sartaj GS 5252",
+          "application": "Last mile delivery",
+          "price": "₹12.30L - ₹12.75L",
+          "payload": "2267 kg",
+          "gvw": "5200 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "SML Isuzu Sartaj GS 59",
+          "application": "Last mile delivery",
+          "price": "₹14.61L",
+          "payload": "2890 kg",
+          "gvw": "5990 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "LCV",
+      "products": [
+        {
+          "name": "SML Isuzu Sartaj GS HG 72",
+          "application": "Haulage",
+          "price": "₹14.43L - ₹14.51L",
+          "payload": "3500 kg",
+          "gvw": "7200 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "SML Isuzu Sartaj GS HG 75 MS Container",
+          "application": "Container transport",
+          "price": "₹14.97L",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            4
+          ]
+        },
+        {
+          "name": "SML Isuzu Super Tipper",
+          "application": "Tipper",
+          "price": "₹19.92L",
+          "payload": "4552 kg",
+          "gvw": "8720 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "IMCV / MCV",
+      "products": [
+        {
+          "name": "SML Isuzu Samrat GS Tipper",
+          "application": "Tipper",
+          "price": "₹22.41L",
+          "payload": "6900 kg",
+          "gvw": "9500 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "SML Isuzu Samrat GS XT",
+          "application": "Haulage",
+          "price": "₹23.71L",
+          "payload": "5000 kg",
+          "gvw": "11120 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1
+          ]
+        },
+        {
+          "name": "SML Isuzu Samrat XT Plus Tipper",
+          "application": "Tipper",
+          "price": "₹22.30L",
+          "payload": "N/A",
+          "gvw": "11100 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            5
+          ]
+        },
+        {
+          "name": "SML Isuzu Supreme GS",
+          "application": "Haulage",
+          "price": "₹19.69L",
+          "payload": "N/A",
+          "gvw": "8500 kg",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "SML Isuzu Samrat 1312 XT",
+          "application": "Haulage",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Diesel",
+          "source_refs": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "HCV",
+      "products": []
+    },
+    {
+      "segment_name": "Vans & Buses",
+      "products": [
+        {
+          "name": "SML Isuzu Hiroi.ev",
+          "application": "Intra and inter-city transportation",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Electric",
+          "source_refs": [
+            5
+          ]
+        },
+        {
+          "name": "SML Isuzu AASAI MX",
+          "application": "Intra-city transportation",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "N/A",
+          "source_refs": [
+            5
+          ]
+        },
+        {
+          "name": "SML Isuzu Premium Hiroi Bus (3430 Wheelbase)",
+          "application": "Staff shuttles and tour segments",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "N/A",
+          "source_refs": [
+            5
+          ]
+        },
+        {
+          "name": "SML Isuzu AIS-125 D-Type Ambulance",
+          "application": "Medical emergency transport",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "N/A",
+          "source_refs": [
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+--- MORE DETAILS WEBSITE ---
+SML Isuzu Limited - https://www.smlisuzu.com
+
+--- NEW MODELS PLANNED WITH TENTATIVE DATE OF LAUNCH ---
+- Upcoming model: Electric Bus, first electric bus model for commercial segment, FY27 launch. [1]
+- Upcoming model: Electric Bus, maiden electric bus under development, current financial year (FY27) launch. [2]
+- Upcoming model: Electric Bus, first electric bus leveraging Mahindra Group EV capabilities, FY27 launch. [3]
+
+--- SEGMENT WISE COMPARATIVE ASSESSMENT WITH TMCV ---
+- LCV Strength: SML ISUZU LIMITED achieved 14.6% YoY growth in Apr-Aug FY26 compared to TMCV's decline of 4.1% in the same period. [5]
+- LCV Strength: SML ISUZU LIMITED gained 22.0 basis points market share to 2.1% in Apr-Aug FY26 while TMCV lost 271.8 basis points to 40.6%. [5]
+- LCV Weakness: SML ISUZU LIMITED holds only 2.1% market share in Apr-Aug FY26 compared to TMCV's dominant 40.6% market share. [5]
+- LCV Weakness: SML ISUZU LIMITED's market capitalization of ₹2,239 crore is significantly lower than TMCV's ₹2,43,558 crore valuation. [4]
+
+- IMCV_MCV Strength: SML ISUZU LIMITED recorded 15.61% YoY growth in August 2025 retail sales compared to TMCV's decline of 0.92%. [2]
+- IMCV_MCV Strength: SML ISUZU LIMITED improved market share from 1.46% in August 2024 to 1.56% in August 2025. [2]
+- IMCV_MCV Weakness: SML ISUZU LIMITED holds only 1.56% market share in August 2025 compared to TMCV's 32.11% market share. [2]
+- IMCV_MCV Weakness: SML ISUZU LIMITED's market share declined from 0.97% to 0.85% in January 2026 while TMCV maintained 34.02%. [3]
+
+- HCV Strength: SML ISUZU LIMITED maintained positive growth momentum with 1.32% YoY increase in January 2026 retail sales. [3]
+- HCV Strength: SML ISUZU LIMITED operates in the less than 16.2 tonnes HCV segment where market dynamics are more favorable for smaller players. [1]
+- HCV Weakness: SML ISUZU LIMITED holds minimal market share of 0.85% in January 2026 compared to TMCV's dominant 34.02% share. [3]
+- HCV Weakness: SML ISUZU LIMITED sold only 919 units in January 2026 compared to TMCV's 36,571 units in the same period. [3]
+
+- Vans_and_Buses Strength: SML ISUZU LIMITED introduced the 'HIROI' front overhang bus and is venturing into electric vehicle space with Hiroi EV platform. [4]
+- Vans_and_Buses Strength: SML ISUZU LIMITED's specialized focus on commercial buses allows for targeted product development compared to TMCV's broader portfolio. [4]
+- Vans_and_Buses Weakness: SML ISUZU LIMITED ranks 8th among truck manufacturers with significantly lower market presence than TMCV's market leadership position. [4]
+- Vans_and_Buses Weakness: SML ISUZU LIMITED's overall commercial vehicle market share of 0.85% in January 2026 is substantially lower than TMCV's 34.02%. [3]
+
+--- SOURCES ---
+[1] Best 5 SML Isuzu 6-Tyre Trucks In 2025 | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/top-5-sml-isuzu-6-tyre-trucks-in-2025-everything-you-need-to-know-2816.html
+[2] SML Isuzu Trucks Price in India - Images, Specs & 2026 Offers – https://trucks.cardekho.com/en/brands/sml-isuzu.html
+[3] SML Isuzu Sartaj GS 59 Truck Loading Capacity & Dimension – https://trucks.cardekho.com/en/trucks/sml-isuzu/sartaj-gs-59/specifications
+[4] SML Isuzu Sartaj GS 5252 Truck Loading Capacity & Dimension – https://trucks.cardekho.com/en/trucks/sml-isuzu/sartaj-5252-xm-bs-iv/specifications
+[5] SML ISUZU Showcases Samrat XT Plus at Auto Expo 2025 | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/sml-isuzu-showcases-samrat-xt-plus-at-bharat-mobility-global-expo-2025-2704.html
+[6] SML Mahindra Enters the E-Bus Market with Electric Bus Launch in FY27, ETAuto – https://auto.economictimes.indiatimes.com/news/commercial-vehicle/sml-mahindra-enters-the-e-bus-market-with-electric-bus-launch-in-fy27/130405601
+[7] SML Isuzu to Launch First Electric Bus in FY27 – https://www.entrepreneurindia.com/blog/en/news/sml-isuzu-to-launch-first-electric-bus-in-fy27.59921
+[8] Mahindra to launch electric bus after disrupting EV market - BusinessToday – https://www.businesstoday.in/auto/story/mahindra-to-launch-electric-bus-after-disrupting-ev-market-526554-2026-04-20
+[9] Instagram – https://www.instagram.com/reel/DRXJLLRDBmJ/
+[10] What is Growth Strategy and Future Prospects of SML Isuzu Company? – MatrixBCG.com – https://matrixbcg.com/blogs/growth-strategy/smlisuzu
+[11] TMCV IN 04Jan26 – https://bsmedia.business-standard.com/_media/bs/data/market-reports/equity-brokertips/2026-01/17676037030.17523400.pdf
+[12] Market Share Of Indian CV Brands In August 2025 | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/brand-wise-commercial-vehicle-retail-sales-in-august-2025-tata-amp%3B-mahindra-jointly-shared-60-indian-market-3227.html
+[13] Brand-Wise Indian Commercial Vehicle Market Share In January 2026 – https://trucks.cardekho.com/en/news/detail/brand-wise-indian-commercial-vehicle-market-share-in-january-2026-tata-gets-34-amp%3B-mahindra-holds-30-share-3510.html
+[14] What is Competitive Landscape of SML Isuzu Company? – MatrixBCG.com – https://matrixbcg.com/blogs/competitors/smlisuzu
+[15] [PDF] Automobiles - Investment Guru – https://investmentguruindia.com/editorial/uploads/news-pdf/cd345b8b_Elara%20Capital%20-%20Automobiles%20-%20Strong%20growth%20momentum%20continues%20-%20Sector%20Update.pdf
+
+================================================================================
+COMPANY: switch_mobility
+Last Updated: 2026-04-15 11:50:34.126193
+================================================================================
+
+--- CUSTOMER SENTIMENT ANALYSIS ---
+{"company_name": "Switch Mobility", "date": "2026-04-08", "segments": [{"segment_name": "SCV", "insights": ["**Urban Utility Design:** Electric Garbage Tipper offers 2-3.5 cubic meter capacity and 8.7 feet load body, ideal for city logistics and municipal operations.", "**Competitive Payload Capacity:** Supports 1200kg to 1700kg payloads, catering to logistics, e-commerce, and municipal needs across 400 cities.", "**Efficient Range & Cost Savings:** Provides 100-140 km range per charge with ARI Certified Range of 220 km, reducing monthly fuel costs for fleet operators.", "**Strong Warranty & Service:** Offers 3-year/1.5 lakh km vehicle warranty and 5-year/1.5 lakh km battery warranty, enhancing user confidence and purchase decisions."]}, {"segment_name": "Vans_Buses", "insights": ["**High Passenger Capacity:** Double-decker buses accommodate 39 passengers, optimizing urban transport within limited space.", "**Efficient Charging & Range:** Runs 200 km on full charge with CCS2 fast charging, reducing downtime and enhancing operational efficiency.", "**Local Manufacturing Appeal:** 100% Indian-made buses emphasize energy efficiency and durability, boosting reliability and brand trust.", "**Strong Sales Momentum:** Over 1500 buses sold with 1500 on order, reflecting robust demand and municipal trust in Switch Mobility."]}]}
+
+--- DETAILED CATALOG ---
+{
+  "company_name": "SWITCH MOBILITY LIMITED",
+  "segments": [
+    {
+      "segment_name": "SCV",
+      "products": [
+        {
+          "name": "Switch IeV3 2510/FSD",
+          "application": "Last mile delivery",
+          "price": "₹7.00L - ₹8.50L",
+          "payload": "1250 kg",
+          "gvw": "2,590 kg",
+          "passengers": "D+1",
+          "range": "Electric",
+          "source_refs": [
+            1,
+            5
+          ]
+        },
+        {
+          "name": "Switch IeV4",
+          "application": "Urban logistics",
+          "price": "₹9.00L - ₹15.29L",
+          "payload": "1700 kg",
+          "gvw": "3,490 kg",
+          "passengers": "N/A",
+          "range": "206 km",
+          "source_refs": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Switch IeV8",
+          "application": "Urban delivery",
+          "price": "N/A",
+          "payload": "N/A",
+          "gvw": "N/A",
+          "passengers": "N/A",
+          "range": "Electric",
+          "source_refs": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "segment_name": "LCV",
+      "products": []
+    },
+    {
+      "segment_name": "IMCV / MCV",
+      "products": []
+    },
+    {
+      "segment_name": "HCV",
+      "products": []
+    },
+    {
+      "segment_name": "Vans & Buses",
+      "products": []
+    }
+  ]
+}
+
+--- MORE DETAILS WEBSITE ---
+Switch Mobility Limited - https://www.switchmobilityev.com
+
+--- NEW MODELS PLANNED WITH TENTATIVE DATE OF LAUNCH ---
+- Upcoming model: SWITCH IeV Series, electric light commercial vehicles for last-mile and mid-mile transportation with payload range 1.2T-4.5T, launched at Auto Expo 2023. [1]
+
+--- SEGMENT WISE COMPARATIVE ASSESSMENT WITH TMCV ---
+- LCV Strength: Switch Mobility achieved 186.2% YoY retail sales growth in March 2025 selling 166 units compared to 58 units in March 2024. [2]
+- LCV Strength: Switch Mobility gained market share from 2.7% in March 2024 to 17.27% in March 2025, while Tata Motors declined from 77.20% to 33.71%. [4]
+- LCV Weakness: Switch Mobility sold only 166 units in March 2025 compared to Tata Motors' 324 units, representing half the volume. [2]
+- LCV Weakness: Switch Mobility's annual FY25 sales of 981 units represent only 22.9% of Tata Motors' 4,286 units in the electric CV segment. [4]
+
+- IMCV_MCV Strength: Not applicable — SWITCH MOBILITY LIMITED does not operate in this segment.
+- IMCV_MCV Strength: Not applicable — SWITCH MOBILITY LIMITED does not operate in this segment.
+- IMCV_MCV Weakness: Not applicable — SWITCH MOBILITY LIMITED does not operate in this segment.
+- IMCV_MCV Weakness: Not applicable — SWITCH MOBILITY LIMITED does not operate in this segment.
+
+- HCV Strength: Not applicable — SWITCH MOBILITY LIMITED does not operate in this segment.
+- HCV Strength: Not applicable — SWITCH MOBILITY LIMITED does not operate in this segment.
+- HCV Weakness: Not applicable — SWITCH MOBILITY LIMITED does not operate in this segment.
+- HCV Weakness: Not applicable — SWITCH MOBILITY LIMITED does not operate in this segment.
+
+- Vans_and_Buses Strength: Switch Mobility became the largest e-bus player with 26.4% market share in FY26, dethroning Tata Motors. [3]
+- Vans_and_Buses Strength: Switch Mobility nearly doubled its e-bus market share while Tata Motors' share fell from 35.1% to 4.1% in FY26. [3]
+- Vans_and_Buses Weakness: Switch Mobility sold only 981 electric commercial vehicles in FY25 compared to Tata Motors' 4,286 units across all CV segments. [4]
+- Vans_and_Buses Weakness: Tata Motors sold 178 electric buses in FY26 down from 1,058 units in FY25, but still maintains broader CV portfolio coverage than Switch Mobility. [3]
+
+--- SOURCES ---
+[1] Switch Trucks Price in India 2026 - Switch Commercial Trucks – https://www.91trucks.com/trucks/switch
+[2] Switch Mobility IeV4  Price, Specifications, Mileage & Images | TrucksBuses.com – https://www.trucksbuses.com/scv/pickups-and-mini-trucks/switch-iev4
+[3] 2025 Listings: Explore These 5 New Electric Mini-Trucks – https://trucks.cardekho.com/en/news/detail/2025-listings-explore-the-top-5-latest-electric-mini-trucks-in-india-introduced-recently-3128.html
+[4] EKA 2.5T Price in 2026 - 2.5T Range, Loading Capacity – https://trucks.cardekho.com/en/trucks/eka/2-5t
+[5] Switch IeV3 2510/FSD Price in India - Range, Specs & 2026 Offers – https://trucks.cardekho.com/en/trucks/switch-mobility/iev-3/2510-fsd
+[6] Switch Mobility unveils all-new IeV Series for last-mile & mid-mile segment – Motorindia – https://www.motorindiaonline.in/switch-mobility-unveils-all-new-iev-series-for-last-mile-mid-mile-segment/
+[7] Instagram – https://www.instagram.com/p/DUxBw1WiOI3/
+[8] Instagram – https://www.instagram.com/reel/DWDdVTpAJXd/
+[9] Switch Mobility leads India's EV bus market in February 2026 | Humans Of EV posted on the topic | LinkedIn – https://www.linkedin.com/posts/humans-of-ev_evindia-electricmobility-evmarket-activity-7435179844247830528-qcgU
+[10] Switch Mobility | The SWITCH EiV12 ULE e-bus has been delivered to IIT Madras, supporting seamless and efficient campus mobility for students and staff.... | Instagram – https://www.instagram.com/p/DXOT9j4AC6C/
+[11] [PDF] Tata Motors Commercial Vehicles – https://bsmedia.business-standard.com/_media/bs/data/market-reports/equity-brokertips/2025-12/17651826530.84050200.pdf
+[12] Best-Selling Electric CV Brands In March 2025 | Trucks.cardekho.com – https://trucks.cardekho.com/en/news/detail/best-selling-electric-commercial-vehicle-brands-in-march-2025-tata-amp%3B-mahindra-jointly-hold-more-than-50-market-share-2891.html
+[13] Switch Mobility dethrones Tata Motors to top FY26 e-bus market - The HinduBusinessLine – https://www.thehindubusinessline.com/companies/indias-e-bus-market-jumps-44-switch-pmi-lead/article70802571.ece
+[14] [PDF] FADA Releases FY'25 and March'25 Vehicle Retail Data – https://fada.in/images/press-release/167f3463b1a212FADA%20Releases%20FY%202025%20and%20March%202025%20Vehicle%20Retail%20Data.pdf
+[15] India Electric Commercial Vehicles (eCVs) Market Competition ... – https://www.makreo.com/report/india-electric-commercial-vehicles-ecvs-market-competition-assessment-report-2025
+
+================================================================================
+COMPANY: volvo_eicher_commercial_vehicles
+Last Updated: 2026-04-15 11:50:34.126193
+================================================================================
+
+--- CUSTOMER SENTIMENT ANALYSIS ---
+{"company_name": "Eicher", "date": "2026-04-08", "segments": [{"segment_name": "IMCV", "insights": ["**Versatile Payload Capacity:** Eicher's IMCV offers payloads from 1445 kg to 1862 kg, catering to heavy-duty and versatile urban applications.", "**Enhanced Visibility and Safety:** Features like a large windshield and dual-chamber halogen headlamps with DRL improve safety and visibility in urban settings.", "**Fuel Efficiency Modes:** Three fuel economy modes help achieve mileage between 7 km/l to 17 km/l, optimizing running costs.", "**Strong After-Sales Support:** High market penetration and brand loyalty are driven by comprehensive warranty offerings and strong after-sales support."]}, {"segment_name": "HCV", "insights": ["**High Payload Capacity:** Eicher HCVs support up to 13 tons, with variants for diverse applications like rock body and container transport.", "**Robust Engine Performance:** Equipped with a 3.8-litre E494 engine producing 180 HP and 600 Nm torque, enhancing drivability with a 9-speed gearbox.", "**Durable Build Quality:** Heavy-duty chassis with stiffener plate and metal body ensure long-term reliability and durability.", "**Competitive Pricing:** Prices range from Rs. 10.9 lakhs to Rs. 32 lakhs, offering multiple variants for different applications at competitive rates."]}, {"segment_name": "Vans_Buses", "insights": ["**High Passenger Capacity:** The 70-seater design caters to Gulf countries, accommodating large groups with a passing capacity of 4 tons.", "**Premium Design Features:** Double halogen headlamps, electronically adjusted mirrors, and a classy look enhance urban practicality and appeal.", "**Underpowered for Hills:** The 180 HP engine is sufficient for highways but considered underpowered for hilly regions, impacting performance.", "**Reliable Build Quality:** High-strength steel body with anti-rust coating and a 4-year unlimited warranty ensure durability and reliability."]}]}

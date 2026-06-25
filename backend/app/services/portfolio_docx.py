@@ -168,21 +168,30 @@ class PortfolioDocxBuilder:
             seg_heading = doc.add_paragraph()
             seg_heading.add_run("SEGMENT COMPARISON ASSESSMENT (vs Tata Motors CV)").bold = True
 
-            comp_table = doc.add_table(rows=1, cols=7)
-            comp_table.style = "Table Grid"
-            comp_table.autofit = False
-            headers = ["Segment", "Target Product", "Tata Baseline", "Payload", "GVW", "Fuel / Powertrain", "Notes"]
-            for i, h in enumerate(headers):
-                cell = comp_table.rows[0].cells[i]
-                self._cell_text(cell, h, bold=True, centered=True)
             for sc in report.segmentComparisons:
-                row = comp_table.add_row().cells
-                for i, val in enumerate([
-                    sc.segment, sc.target_product, sc.tata_product,
-                    sc.payload, sc.gvw, sc.fuel, sc.notes
-                ]):
-                    self._cell_text(row[i], val or "—", centered=(i >= 3))
-            doc.add_paragraph()
+                segment_p = doc.add_paragraph()
+                segment_p.add_run(f"Segment: {sc.segment}").bold = True
+                
+                if sc.segment_competitiveness_score:
+                    doc.add_paragraph(f"Segment Competitiveness Score: {sc.segment_competitiveness_score}/100")
+                if sc.market_position:
+                    doc.add_paragraph(f"Market Position: {sc.market_position}")
+                if sc.recommendation:
+                    doc.add_paragraph(f"Recommendation: {sc.recommendation}")
+                    
+                doc.add_paragraph(f"Matched Products: {', '.join(sc.matched_company_products)} vs {', '.join(sc.matched_tata_products)}")
+
+                strengths_p = doc.add_paragraph()
+                strengths_p.add_run("Strengths:").bold = True
+                for s in sc.strengths:
+                    doc.add_paragraph(f"✓ {s}")
+                    
+                weaknesses_p = doc.add_paragraph()
+                weaknesses_p.add_run("Weaknesses:").bold = True
+                for w in sc.weaknesses:
+                    doc.add_paragraph(f"✗ {w}")
+                    
+                doc.add_paragraph("-" * 40)
 
         # ── Section 6: Market & Sentiment Analysis ────────────────────────────
         if report and report.marketSentiment:

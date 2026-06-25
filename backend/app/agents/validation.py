@@ -5,6 +5,7 @@ from app.agents.product_validation import MenuCleanerAgent, ProductValidatorAgen
 from app.schemas.enums import VerificationStatus
 from app.schemas.research import ExtractedProduct
 from app.services.oem_registry import load_oem_registry
+from app.services.zero_placeholder_policy import is_placeholder
 
 
 class FactValidator:
@@ -55,7 +56,7 @@ class FactValidator:
 
     def _field_value_is_plausible(self, label: str, value: str) -> bool:
         lowered = label.lower()
-        if value == "REJECT":
+        if value == "REJECT" or is_placeholder(value):
             return False
         if lowered in {"payload", "loading capacity", "gvw", "gvw/gtw", "gcw", "gtw"}:
             number = self._max_number(value)

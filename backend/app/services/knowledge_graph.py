@@ -108,7 +108,7 @@ class KnowledgeGraphService:
             # ── Category ──────────────────────────────────────────────────
             if product.category:
                 cat_key = add("Category", product.category)
-                rel(vehicle_key, "belongs_to", cat_key, src, w)
+                rel(vehicle_key, "BELONGS_TO", cat_key, src, w)
 
             # ── Variant (product_name doubles as a variant node) ───────────
             variant_key = add("Variant", product.product_name)
@@ -157,13 +157,9 @@ class KnowledgeGraphService:
                 elif label in COMPETITOR_LABELS:
                     for competitor_name in self._split_competitors(fact.value):
                         comp_key = add("Competitor", competitor_name)
-                        rel(
-                            vehicle_key,
-                            "competes_with",
-                            comp_key,
-                            fact_src,
-                            fact_w,
-                        )
+                        rel(vehicle_key, "COMPETES_WITH", comp_key, fact_src, fact_w)
+                        rel(vehicle_key, "SIMILAR_TO", comp_key, fact_src, fact_w)
+                        rel(vehicle_key, "ALTERNATIVE_TO", comp_key, fact_src, fact_w)
 
                 # Source nodes from pricing evidence
                 elif label in PRICE_LABELS and fact_src:

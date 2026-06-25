@@ -694,6 +694,7 @@ class PortfolioIntelligenceService:
             businessImpact=self._business_impact(vehicles),
             segmentComparisons=segment_comparisons,
             marketSentiment=market_sentiment,
+            portfolioBreadthScore=min(len(categories) * 15, 100),
             diagnostics={
                 "productsEvaluated": len(products),
                 "sourcesEvaluated": len(sources),
@@ -708,49 +709,75 @@ class PortfolioIntelligenceService:
         return report
 
     async def _generate_tata_segment_comparison(self, target_oem: str, target_products: list[ExtractedProduct]) -> list[SegmentComparison]:
-        if target_oem.upper() == "TATA MOTORS LIMITED CV":
-            return []
-        
-        tata_products = []
-        if self.session:
-            registry = ProductRegistryService(self.session)
-            tata_products = await registry.list_products_for_oem("TATA MOTORS LIMITED CV")
-            
         comparisons = []
+        if not self.settings.enable_live_fetch or not self.settings.gemini_api_key:
+            return comparisons
+
+        is_tata = target_oem.upper() in ["TATA MOTORS LIMITED CV", "TATA MOTORS"]
+        
+        tata_data = []
+        tata_file = os.path.join(get_settings().storage_root, "..", "data", "sources", "companies", "TATA_MOTORS_CV.json")
+        try:
+            with open(tata_file, "r", encoding="utf-8") as f:
+                tata_data = json.load(f)
+        except Exception as e:
+            print(f"DEBUG: Could not load Tata golden benchmark: {e}")
+            if self.session:
+                registry = ProductRegistryService(self.session)
+                tata_products = await registry.list_products_for_oem("TATA MOTORS LIMITED CV")
+                tata_data = [{"name": p.product_name, "category": self.category_for(p)} for p in tata_products]
+
         for category in CATEGORY_ORDER:
             targets = [p for p in target_products if self.category_for(p) == category]
-            tatas = [p for p in tata_products if self.category_for(p) == category]
+            if not targets:
+                continue
+                
+            tata_segment = [t for t in tata_data if str(t.get("category", "")).upper() == category or str(t.get("vehicle_type", "")).upper() == category]
             
-            if targets:
-                for target in targets[:2]:
-                    best_tata = "None"
-                    tata_payload = "N/A"
-                    tata_gvw = "N/A"
-                    tata_fuel = "N/A"
-                    tata_range = "N/A"
-                    if tatas:
-                        t = tatas[0]
-                        best_tata = t.product_name
-                        tata_payload = self._value(t, "Payload")
-                        tata_gvw = self._value(t, "GVW/GTW", "GVW")
-                        tata_fuel = self._value(t, "Powertrain", "Fuel Type")
-                        tata_range = self._value(t, "Range")
-                        
-                    target_payload = self._value(target, "Payload")
-                    target_gvw = self._value(target, "GVW/GTW", "GVW")
-                    target_fuel = self._value(target, "Powertrain", "Fuel Type")
-                    target_range = self._value(target, "Range")
-                        
-                    comparisons.append(SegmentComparison(
-                        segment=category,
-                        target_product=target.product_name,
-                        tata_product=best_tata,
-                        payload=f"{target_payload} vs {tata_payload}",
-                        gvw=f"{target_gvw} vs {tata_gvw}",
-                        fuel=f"{target_fuel} vs {tata_fuel}",
-                        ev_range=f"{target_range} vs {tata_range}",
-                        notes="Generated competitive match based on segment."
-                    ))
+            target_summary = [{"name": p.product_name, "payload": self._value(p, "Payload"), "gvw": self._value(p, "GVW"), "fuel": self._value(p, "Powertrain", "Fuel Type")} for p in targets[:5]]
+            tata_summary = [{"name": t.get("name"), "payload": t.get("payload"), "gvw": t.get("gvw"), "fuel": t.get("powertrain") or t.get("fuel")} for t in tata_segment[:5]]
+
+            if is_tata:
+                prompt = (
+                    f"Analyze Tata Motors' portfolio in the {category} segment. "
+                    "Instead of comparing against itself, generate business insights: "
+                    "Return strictly JSON with keys: strengths (list), weaknesses (list), market_position (string), "
+                    "recommendation (string), segment_competitiveness_score (int). "
+                    "Focus on portfolio strengths, market leadership, and areas of opportunity."
+                )
+            else:
+                prompt = (
+                    f"Analyze OEM '{target_oem}' vs 'Tata Motors' in the {category} segment. "
+                    f"Target OEM Products: {json.dumps(target_summary)}. "
+                    f"Tata Products: {json.dumps(tata_summary)}. "
+                    "Generate narrative and business-focused insights. "
+                    "Return strictly JSON with keys: strengths (list), weaknesses (list), matched_tata_products (list), "
+                    "matched_company_products (list), market_position (string), recommendation (string), "
+                    "segment_competitiveness_score (int 0-100)."
+                )
+
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.settings.gemini_model}:generateContent"
+            try:
+                async with httpx.AsyncClient(timeout=self.settings.live_provider_timeout) as client:
+                    response = await client.post(url, params={"key": self.settings.gemini_api_key}, json={"contents": [{"parts": [{"text": prompt}]}]})
+                    if response.status_code == 200:
+                        text = self._gemini_text(response.json())
+                        match = re.search(r"\{.*\}", text, flags=re.DOTALL)
+                        if match:
+                            data = json.loads(match.group(0))
+                            comparisons.append(SegmentComparison(
+                                segment=category,
+                                strengths=data.get("strengths", []),
+                                weaknesses=data.get("weaknesses", []),
+                                matched_tata_products=data.get("matched_tata_products", []),
+                                matched_company_products=data.get("matched_company_products", [t["name"] for t in target_summary]),
+                                market_position=data.get("market_position", ""),
+                                recommendation=data.get("recommendation", ""),
+                                segment_competitiveness_score=data.get("segment_competitiveness_score", 0)
+                            ))
+            except Exception as e:
+                print(f"Segment Comparison Gen Error: {e}")
+                pass
         return comparisons
 
     async def _generate_market_sentiment(self, oem: str) -> MarketSentiment | None:
