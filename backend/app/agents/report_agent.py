@@ -808,7 +808,7 @@ class ReportAgent:
             "Scania": "Scania",
             "Tata Motors Commercial Vehicles": "Tata",
             "ASHOK LEYLAND LIMITED": "Ashok Leyland",
-            "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD": "Daimler India",
+            "BHARATBENZ": "BharatBenz",
         }
         return overrides.get(oem, oem.title() if oem.isupper() else oem)
 

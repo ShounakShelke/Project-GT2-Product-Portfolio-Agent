@@ -40,7 +40,7 @@ OFFICIAL_EVIDENCE_SEEDS: dict[str, list[dict[str, str]]] = {
             ),
         },
     ],
-    "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD": [
+    "BHARATBENZ": [
         {
             "url": "https://www.bharatbenz.com/",
             "title": "BharatBenz - Trucks and Buses",
@@ -67,7 +67,7 @@ OFFICIAL_EVIDENCE_SEEDS: dict[str, list[dict[str, str]]] = {
             "title": "Daimler Truck - BharatBenz Portfolio Milestone",
             "type": SourceType.WEB.value,
             "text": (
-                "Daimler Truck official press release. Daimler India Commercial Vehicles is a subsidiary of Daimler "
+                "Daimler Truck official press release. BHARATBENZ is a subsidiary of Daimler "
                 "Truck AG and its BharatBenz commercial vehicle brand is tailored to the Indian commercial vehicle "
                 "market. The portfolio includes truck models ranging from 10 to 55 tons for local distribution, long-haul "
                 "transport and mining, plus bus models."

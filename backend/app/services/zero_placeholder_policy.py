@@ -248,6 +248,8 @@ def is_placeholder(value: str) -> bool:
         "standard capacity",
         "not specified",
         "unspecified",
+        "commercial vehicle platform",
+        "commercial transport",
         "unknown",
         "",
     ]

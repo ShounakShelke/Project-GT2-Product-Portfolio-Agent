@@ -1,4 +1,4 @@
-﻿from app.schemas.research import ExtractedProduct, FactValue, QueryPlan, RawDocument
+from app.schemas.research import ExtractedProduct, FactValue, QueryPlan, RawDocument
 from app.services.catalog import PRODUCTS
 
 
@@ -79,7 +79,7 @@ class ExtractionAgent:
                 ("Ashok Leyland Boss 1218 Electric", "Electric truck", "ICV electric truck", ("boss 1218 electric",), ["Urban freight", "Regional distribution"]),
                 ("Ashok Leyland AVTR 55T Electric Tractor", "Electric tractor", "55T electric tractor", ("avtr 55t electric tractor",), ["Heavy freight", "Tractor-trailer operations"]),
             ]
-        if maker == "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD":
+        if maker == "BHARATBENZ":
             return [
                 ("BharatBenz MDT", "Truck portfolio", "Medium duty trucks", ("mdt", "10-19 tonnes", "medium duty"), ["Regional logistics", "Cargo transport"]),
                 ("BharatBenz HDT R", "Truck portfolio", "Heavy duty rigid trucks", ("hdt r", "28-48 tonnes"), ["Long-haul transport", "Rigid haulage"]),

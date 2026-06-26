@@ -205,7 +205,7 @@ class OemCoverageService:
                 "Ashok Leyland Boss 1218 Electric",
                 "Ashok Leyland AVTR 55T Electric Tractor",
             ]
-        if registry_name == "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD":
+        if registry_name == "BHARATBENZ":
             return [
                 "BharatBenz MDT",
                 "BharatBenz HDT R",

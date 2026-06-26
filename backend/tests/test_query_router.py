@@ -17,7 +17,7 @@ def test_router_classifies_required_queries() -> None:
 def test_procurement_query_routes_before_manufacturer_fallback() -> None:
     router = QueryRouter()
     plan = router.classify(
-        "Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and Daimler India commercial vehicle platforms."
+        "Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and BHARATBENZ commercial vehicle platforms."
     )
     assert plan.query_type == QueryType.RESEARCH_QUERY
     assert "procurement_recommendation" in plan.filters
@@ -28,7 +28,7 @@ def test_procurement_query_routes_before_manufacturer_fallback() -> None:
         "Scania",
         "Tata Motors Commercial Vehicles",
         "ASHOK LEYLAND LIMITED",
-        "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD",
+        "BHARATBENZ",
     ]
 
 

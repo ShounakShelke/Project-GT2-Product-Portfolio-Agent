@@ -6,7 +6,7 @@
   {"name": "ATUL AUTO", "aliases": ["atul", "atul auto"], "domains": ["atulauto.co.in", "globalatul.com"]},
   {"name": "BLUE ENERGY MOTORS", "aliases": ["blue energy", "blue energy motors"], "domains": ["blueenergymotors.com"]},
   {"name": "DAF TRUCKS", "aliases": ["daf", "daf trucks"], "domains": ["daf.com"]},
-  {"name": "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD", "aliases": ["daimler india", "daimler trucks", "daimler india commercial vehicles", "bharatbenz"], "domains": ["asia.daimlertruck.com", "bharatbenz.com"]},
+  {"name": "BHARATBENZ", "aliases": ["daimler india", "daimler trucks", "daimler india commercial vehicles", "bharatbenz"], "domains": ["asia.daimlertruck.com", "bharatbenz.com"]},
   {"name": "EINRIDE", "aliases": ["einride"], "domains": ["einride.tech"]},
   {"name": "EKA MOBILITY", "aliases": ["eka", "eka mobility"], "domains": ["ekamobility.com"]},
   {"name": "EULER MOTORS PVT LTD", "aliases": ["euler", "euler motors"], "domains": ["eulermotors.com"]},

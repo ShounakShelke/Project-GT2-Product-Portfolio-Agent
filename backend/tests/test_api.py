@@ -184,7 +184,7 @@ def test_ashok_leyland_portfolio_query_uses_official_discovery_evidence() -> Non
 
 async def _daimler_registry_parity() -> tuple[set[str], set[str]]:
     await init_db()
-    plan = QueryRouter().classify("Describe Daimler India Commercial Vehicles portfolio")
+    plan = QueryRouter().classify("Describe BHARATBENZ portfolio")
     sources = SourceDiscoveryService().discover(plan)
     documents = []
     for source in sources:
@@ -194,7 +194,7 @@ async def _daimler_registry_parity() -> tuple[set[str], set[str]]:
     async with SessionLocal() as session:
         registry = ProductRegistryService(session)
         await registry.upsert_products(chatbot_products, sources)
-        report, _, _ = await PortfolioIntelligenceService(session).generate("Daimler India Commercial Vehicles")
+        report, _, _ = await PortfolioIntelligenceService(session).generate("BHARATBENZ")
     preview_names = {
         vehicle.name
         for group in report.categories
@@ -253,7 +253,7 @@ def test_multi_part_recommendation_addresses_each_requested_duty_cycle() -> None
 def test_multi_oem_procurement_recommendation_tracks_uningested_coverage() -> None:
     query = (
         "Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, "
-        "Ashok Leyland, and Daimler India commercial vehicle platforms."
+        "Ashok Leyland, and BHARATBENZ platforms."
     )
     with TestClient(app) as client:
         response = client.post("/query", json={"query": query})
@@ -264,7 +264,7 @@ def test_multi_oem_procurement_recommendation_tracks_uningested_coverage() -> No
     assert "Among currently verified ingested evidence" in answer
     assert "| OEM | Evidence Status | Products Evaluated | Procurement Use |" in answer
     assert "Ashok Leyland" in answer
-    assert "Daimler India" in answer
+    assert "BharatBenz" in answer or "BHARATBENZ" in answer
     assert "Configured OEM, but no verified product evidence ingested yet." not in answer
 
     coverage = payload["oemCoverage"]
@@ -274,7 +274,7 @@ def test_multi_oem_procurement_recommendation_tracks_uningested_coverage() -> No
     assert by_oem["Scania"]["productsEvaluated"]
     assert by_oem["Tata Motors Commercial Vehicles"]["productsEvaluated"]
     assert by_oem["ASHOK LEYLAND LIMITED"]["productsEvaluated"]
-    assert by_oem["DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD"]["productsEvaluated"]
+    assert by_oem["BHARATBENZ"]["productsEvaluated"]
 
     assert ("tr" + "ust") not in payload
 

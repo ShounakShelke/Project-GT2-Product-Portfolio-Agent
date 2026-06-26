@@ -162,36 +162,78 @@ class PortfolioDocxBuilder:
 
         # CONFIDENCE SUMMARY removed per user request
 
-        # ── Section 5: Segment Comparison vs Tata Motors CV ──────────────────
-        if report and report.segmentComparisons:
-            doc.add_paragraph()
-            seg_heading = doc.add_paragraph()
-            seg_heading.add_run("SEGMENT COMPARISON ASSESSMENT (vs Tata Motors CV)").bold = True
+        # ── Section 3: Comparative Analysis vs Tata Motors CV ────────────────
+        doc.add_paragraph()
+        seg_heading = doc.add_paragraph()
+        seg_heading.add_run("COMPARATIVE ANALYSIS WITH TATA MOTORS CV").bold = True
 
-            for sc in report.segmentComparisons:
-                segment_p = doc.add_paragraph()
-                segment_p.add_run(f"Segment: {sc.segment}").bold = True
+        seg_comparisons = (report.segmentComparisons if report and report.segmentComparisons else [])
+        if not seg_comparisons:
+            doc.add_paragraph("Comparative analysis data is not yet available for this OEM. Generate the full report with API keys enabled to populate this section.")
+        else:
+            for sc in seg_comparisons:
+                table = doc.add_table(rows=2, cols=2)
+                table.style = "Table Grid"
                 
-                if sc.segment_competitiveness_score:
-                    doc.add_paragraph(f"Segment Competitiveness Score: {sc.segment_competitiveness_score}/100")
-                if sc.market_position:
-                    doc.add_paragraph(f"Market Position: {sc.market_position}")
-                if sc.recommendation:
-                    doc.add_paragraph(f"Recommendation: {sc.recommendation}")
-                    
-                doc.add_paragraph(f"Matched Products: {', '.join(sc.matched_company_products)} vs {', '.join(sc.matched_tata_products)}")
+                # Merge top row for segment title
+                cell_left = table.cell(0, 0)
+                cell_right = table.cell(0, 1)
+                cell_left.merge(cell_right)
+                segment_run = cell_left.paragraphs[0].add_run(sc.segment.upper())
+                segment_run.bold = True
+                cell_left.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                
+                # Headers for Strengths/Weaknesses
+                hdr_left = table.cell(1, 0)
+                hdr_right = table.cell(1, 1)
+                hdr_left.text = "STRENGTHS"
+                hdr_left.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                hdr_left.paragraphs[0].runs[0].bold = True
+                hdr_right.text = "WEAKNESSES"
+                hdr_right.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                hdr_right.paragraphs[0].runs[0].bold = True
 
-                strengths_p = doc.add_paragraph()
-                strengths_p.add_run("Strengths:").bold = True
+                # Content Row
+                row = table.add_row()
+                str_cell = row.cells[0]
+                weak_cell = row.cells[1]
+                
+                str_cell.text = ""
                 for s in sc.strengths:
-                    doc.add_paragraph(f"✓ {s}")
-                    
-                weaknesses_p = doc.add_paragraph()
-                weaknesses_p.add_run("Weaknesses:").bold = True
+                    p = str_cell.add_paragraph(f"\u2713 {s}")
+                    p.style = "Normal"
+                
+                weak_cell.text = ""
                 for w in sc.weaknesses:
-                    doc.add_paragraph(f"✗ {w}")
-                    
-                doc.add_paragraph("-" * 40)
+                    p = weak_cell.add_paragraph(f"\u2717 {w}")
+                    p.style = "Normal"
+
+                # Matched products row
+                if sc.matched_tata_products or sc.matched_company_products:
+                    prod_row = table.add_row()
+                    prod_row.cells[0].text = f"Tata Products: {', '.join(sc.matched_tata_products)}"
+                    prod_row.cells[1].text = f"Company Products: {', '.join(sc.matched_company_products)}"
+
+                # Market position & recommendation
+                if sc.market_position:
+                    mp_row = table.add_row()
+                    mp_cell = mp_row.cells[0]
+                    mp_cell.merge(mp_row.cells[1])
+                    mp_cell.text = f"Market Position: {sc.market_position}"
+
+                if sc.recommendation:
+                    rec_row = table.add_row()
+                    rec_cell = rec_row.cells[0]
+                    rec_cell.merge(rec_row.cells[1])
+                    rec_cell.text = f"Recommendation: {sc.recommendation}"
+
+                if sc.segment_competitiveness_score:
+                    score_row = table.add_row()
+                    score_cell = score_row.cells[0]
+                    score_cell.merge(score_row.cells[1])
+                    score_cell.text = f"Competitiveness Score: {sc.segment_competitiveness_score}/100"
+
+                doc.add_paragraph()
 
         # ── Section 6: Market & Sentiment Analysis ────────────────────────────
         if report and report.marketSentiment:

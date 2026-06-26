@@ -20,7 +20,7 @@ def test_discovery_coverage_uses_official_evidence_for_ashok_and_daimler() -> No
     assert len(coverage) == 5
     by_oem = {row.oem: row for row in coverage}
     assert by_oem["ASHOK LEYLAND LIMITED"].evidenceStatus == "Verified evidence available"
-    assert by_oem["DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD"].productsEvaluated
+    assert by_oem["BHARATBENZ"].productsEvaluated
     urls = " ".join(source.source_url.lower() for source in sources)
     assert "ashok" in urls
     assert "bharatbenz" in urls or "daimler" in urls
@@ -28,7 +28,7 @@ def test_discovery_coverage_uses_official_evidence_for_ashok_and_daimler() -> No
 
 async def _coverage_for_procurement_query():
     plan = QueryRouter().classify(
-        "Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and Daimler India commercial vehicle platforms."
+        "Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and BHARATBENZ commercial vehicle platforms."
     )
     discovery = SourceDiscoveryService()
     sources = discovery.discover(plan)
