@@ -735,7 +735,10 @@ class PortfolioIntelligenceService:
         is_tata = target_oem.upper() in ["TATA MOTORS LIMITED CV", "TATA MOTORS", "TATA MOTORS COMMERCIAL VEHICLES"]
         
         tata_data = []
-        tata_file = os.path.join(get_settings().storage_root, "..", "data", "sources", "companies", "TATA_MOTORS_CV.json")
+        tata_file = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+            "data", "sources", "companies", "TATA_MOTORS_CV.json"
+        )
         try:
             with open(tata_file, "r", encoding="utf-8") as f:
                 tata_data = json.load(f)

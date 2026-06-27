@@ -1,0 +1,210 @@
+[
+  {
+    "name": "BharatBenz 1017 HT",
+    "category": "LCV",
+    "vehicle_type": "Truck",
+    "application": "Intra-city distribution, FMCG, retail logistics",
+    "price": "₹14.5–16.5 Lakh",
+    "payload": "5100 kg",
+    "gvw": "9700 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 600 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/light-duty-trucks/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/1017ht.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 1215 R",
+    "category": "LCV",
+    "vehicle_type": "Truck",
+    "application": "Urban distribution, parcel delivery, e-commerce logistics",
+    "price": "₹16.0–18.5 Lakh",
+    "payload": "5700 kg",
+    "gvw": "11995 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 650 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/light-duty-trucks/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/1215r.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 1415 R",
+    "category": "ICV",
+    "vehicle_type": "Truck",
+    "application": "Regional distribution, cold chain, building materials",
+    "price": "₹17.5–20.0 Lakh",
+    "payload": "7600 kg",
+    "gvw": "13995 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 700 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/medium-duty-trucks/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/1415r.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 1617 R",
+    "category": "ICV",
+    "vehicle_type": "Truck",
+    "application": "Regional freight, agri commodities, construction materials",
+    "price": "₹20.0–24.0 Lakh",
+    "payload": "9400 kg",
+    "gvw": "15995 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 750 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/medium-duty-trucks/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/1617r.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 1917 R",
+    "category": "MCV",
+    "vehicle_type": "Truck",
+    "application": "Long-haul freight, steel coils, industrial cargo",
+    "price": "₹25.0–30.0 Lakh",
+    "payload": "12400 kg",
+    "gvw": "18995 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 900 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/medium-duty-trucks/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/1917r.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 2823 C Tipper",
+    "category": "HCV",
+    "vehicle_type": "Tipper",
+    "application": "Construction, mining, quarry, bulk aggregate transport",
+    "price": "₹32.0–38.0 Lakh",
+    "payload": "16000 kg",
+    "gvw": "28000 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 600 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/tippers/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/2823c.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 3523 C Tipper",
+    "category": "HCV",
+    "vehicle_type": "Tipper",
+    "application": "Heavy mining, dam construction, large quarry operations",
+    "price": "₹38.0–44.0 Lakh",
+    "payload": "22000 kg",
+    "gvw": "35000 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 500 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/tippers/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/3523c.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 3128 R",
+    "category": "HCV",
+    "vehicle_type": "Heavy Rigid Truck",
+    "application": "Heavy long-haul, steel, cement, consumer goods",
+    "price": "₹35.0–42.0 Lakh",
+    "payload": "21000 kg",
+    "gvw": "30995 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 1000 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/3128r.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 4228 R",
+    "category": "HCV",
+    "vehicle_type": "Heavy Rigid Truck",
+    "application": "Highway bulk freight, FMCG distribution, industrial logistics",
+    "price": "₹42.0–50.0 Lakh",
+    "payload": "28000 kg",
+    "gvw": "41995 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 1200 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/4228r.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 4940 TT",
+    "category": "HCV",
+    "vehicle_type": "Tractor Trailer",
+    "application": "Long-haul container, port logistics, national highway corridors",
+    "price": "₹46.0–55.0 Lakh",
+    "payload": "40000 kg",
+    "gvw": "49000 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 1400 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/tractor-trailers/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/4940tt.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz 5528 TT",
+    "category": "HCV",
+    "vehicle_type": "Tractor Trailer",
+    "application": "Heavy-haul corridors, OD cargo, over-dimensional loads",
+    "price": "₹52.0–62.0 Lakh",
+    "payload": "49000 kg",
+    "gvw": "55000 kg",
+    "passengers": "Driver + 1",
+    "range": "Diesel: 1500 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/trucks/tractor-trailers/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/5528tt.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz Bus 1017",
+    "category": "BUS",
+    "vehicle_type": "Bus",
+    "application": "Staff buses, school buses, intercity passenger routes",
+    "price": "₹18.0–24.0 Lakh",
+    "payload": "5000 kg",
+    "gvw": "9995 kg",
+    "passengers": "35 Seats",
+    "range": "Diesel: 700 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/buses/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/bus-1017.pdf"
+    }
+  },
+  {
+    "name": "BharatBenz Bus 1524",
+    "category": "BUS",
+    "vehicle_type": "Bus",
+    "application": "State transport undertakings, inter-city, premium passenger routes",
+    "price": "₹26.0–35.0 Lakh",
+    "payload": "8000 kg",
+    "gvw": "15995 kg",
+    "passengers": "45 Seats",
+    "range": "Diesel: 900 km",
+    "powertrain": "Diesel BS6",
+    "sources": {
+      "official product URL": "https://www.bharatbenz.com/buses/",
+      "brochure URL": "https://www.bharatbenz.com/brochures/bus-1524.pdf"
+    }
+  }
+]

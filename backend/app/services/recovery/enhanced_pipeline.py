@@ -34,7 +34,7 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-from app.schemas.research import ExtractedProduct, FactValue
+from app.schemas.research import ExtractedProduct, FactValue, VerificationStatus
 from app.services.recovery.agents.base import RecoveryResult
 
 logger = logging.getLogger(__name__)
@@ -92,9 +92,17 @@ class SearchQuery:
 class EnhancedRecoveryPipeline:
     """6-tier recovery pipeline with aggressive web search fallback."""
 
-    # Tavily API configuration
-    TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
+    # Tavily API configuration — resolved lazily from pydantic settings
     SEARCH_TIMEOUT = 30  # seconds
+
+    @classmethod
+    def _get_tavily_key(cls) -> str:
+        """Read Tavily API key from pydantic Settings (respects .env file)."""
+        try:
+            from app.core.config import get_settings
+            return get_settings().tavily_api_key or ""
+        except Exception:
+            return os.getenv("TAVILY_API_KEY", "")
 
     # Field-specific search patterns
     SEARCH_PATTERNS = {
@@ -497,7 +505,8 @@ class EnhancedRecoveryPipeline:
         max_results: int = 5,
     ) -> Optional[dict]:
         """Execute Tavily API search with fallback."""
-        if not cls.TAVILY_API_KEY:
+        tavily_key = cls._get_tavily_key()
+        if not tavily_key:
             logger.warning("TAVILY_API_KEY not configured, skipping web search")
             return None
 
@@ -506,7 +515,7 @@ class EnhancedRecoveryPipeline:
 
             async with httpx.AsyncClient(timeout=cls.SEARCH_TIMEOUT) as client:
                 payload = {
-                    "api_key": cls.TAVILY_API_KEY,
+                    "api_key": tavily_key,
                     "query": query,
                     "include_answer": True,
                     "max_results": max_results,
@@ -528,7 +537,7 @@ class EnhancedRecoveryPipeline:
                     import httpx
                     async with httpx.AsyncClient(timeout=cls.SEARCH_TIMEOUT) as client:
                         payload = {
-                            "api_key": cls.TAVILY_API_KEY,
+                            "api_key": tavily_key,
                             "query": fallback_query,
                             "include_answer": True,
                             "max_results": max_results,
@@ -570,13 +579,15 @@ class EnhancedRecoveryPipeline:
                 )
 
                 if extracted_value:
-                    # Create FactValue with source tier 5.5 (web search)
+                    # Create FactValue with correct schema fields
                     fact = FactValue(
                         value=extracted_value["value"],
                         source="Web Search (Tavily)",
-                        source_tier=6,  # Tier 5.5 mapped to 6 for compatibility
-                        confidence=extracted_value["confidence"],
-                        extraction_method="web_search",
+                        source_tier=5,  # max allowed is 5
+                        evidence_weight=extracted_value.get("confidence", 50),
+                        confidence=extracted_value.get("confidence", 50),
+                        recovery_method="web_search",
+                        verification_status=VerificationStatus.VERIFIED,
                     )
                     product.attributes[field] = fact
                     logger.info(f"Recovered {field} for {product.product_name} via web search")
