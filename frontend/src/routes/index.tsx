@@ -3,7 +3,7 @@ import { Toaster } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace-context";
 import { TopBar } from "@/components/workspace/TopBar";
 import { SystemLogPanel } from "@/components/workspace/SystemLogPanel";
-import { ChatPanel, FullPageChat } from "@/components/workspace/ChatPanel";
+import { FullPageChat } from "@/components/workspace/ChatPanel";
 import { PortfolioPanel } from "@/components/workspace/PortfolioPanel";
 import { Dashboard } from "@/components/workspace/Dashboard";
 import { GraphPanel } from "@/components/workspace/GraphPanel";
@@ -54,8 +54,7 @@ function Workspace() {
       {/* Always-mounted panels */}
       <SystemLogPanel />
 
-      {/* Floating chat widget — only visible when a panel is open */}
-      {ws.activePanel !== null && <ChatPanel />}
+      {/* Floating chat widget removed; chat homepage is full-page */}
 
       <PortfolioPanel />
 
@@ -65,3 +64,4 @@ function Workspace() {
     </div>
   );
 }
+
