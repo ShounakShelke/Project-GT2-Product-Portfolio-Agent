@@ -10,6 +10,17 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./draf_local.db"
     sqlite_fallback_url: str = "sqlite+aiosqlite:///./draf_local.db"
     qdrant_url: str = "http://localhost:6333"
+    neo4j_uri: str | None = None
+    neo4j_username: str | None = None
+    neo4j_password: str | None = None
+    neo4j_database: str = "neo4j"
+    neo4j_max_connection_pool_size: int = 50
+    neo4j_connection_timeout: float = 10.0
+    graph_query_cache_ttl_seconds: int = 300
+    graph_retry_attempts: int = 3
+    graph_retry_backoff_seconds: float = 0.5
+    graph_default_hop_depth: int = 2
+    graph_sync_state_path: str = "app/storage/graph_sync_state.json"
     openai_api_key: str | None = None
     tavily_api_key: str | None = None
     firecrawl_api_key: str | None = None
@@ -45,3 +56,4 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+

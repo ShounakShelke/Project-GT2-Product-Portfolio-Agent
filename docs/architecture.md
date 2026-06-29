@@ -75,3 +75,42 @@ Portfolio Sources should show Tier 1 and Tier 2 only. Lower tiers can fill gaps 
 - Admin review UI is not complete.
 - OCR/scanned-PDF extraction and production image validation need provider-backed hardening.
 - Production UI telemetry and continuous feedback loops need implementation.
+
+## Phase 1 Knowledge Graph Platform
+
+Neo4j is now the product intelligence system of record for portfolio relationships. The backend keeps the SQLite registry for transactional product facts, while Neo4j stores reusable market intelligence nodes and relationships for GraphRAG, comparative analysis, and strategy recommendations.
+
+```text
+Source JSON / CSV / API / Upload
+  -> IngestPipeline
+  -> GraphIngestionService normalization
+  -> GraphRepository MERGE upsert
+  -> Neo4j product portfolio graph
+  -> GraphRetriever + GraphRAG
+  -> PortfolioAnalysisEngine / ComparativeIntelligenceEngine
+  -> cited strategic recommendation
+```
+
+Core graph files:
+
+- `neo4j/constraints.cypher` and `neo4j/indexes.cypher` create idempotent Neo4j 5 schema.
+- `neo4j/import/product_portfolio.cypher` imports the current Tata Motors CV portfolio with MERGE-only nodes and relationships.
+- `backend/app/services/graph_service.py` owns connection pooling, retry handling, query caching, transactions, and error logging.
+- `backend/app/rag/*` implements entity extraction, Cypher planning, graph traversal, hybrid context building, and explainable paths.
+- `backend/app/pipelines/*` implements incremental sync, change detection, relationship refresh, scheduling hooks, and failed ingestion recovery.
+
+Deployment notes:
+
+- Development default is local Neo4j Desktop: `neo4j://127.0.0.1:7687`, database `productdetails`.
+- AuraDB can be used by setting `NEO4J_URI=neo4j+s://...`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, and `NEO4J_DATABASE` in `.env`.
+- Do not commit real Neo4j passwords. Keep secrets in local `.env` or deployment secret storage.
+- APOC is not required for Phase 1; all schema and ingestion Cypher uses standard Neo4j 5 syntax.
+
+Final deployment checklist:
+
+- Confirm target Neo4j environment: local Desktop or AuraDB.
+- Confirm database exists and user can create constraints/indexes.
+- Install Python dependency `neo4j>=5.25.0` in the backend environment.
+- Load schema with `neo4j/schema.cypher`, then run `neo4j/import/product_portfolio.cypher`.
+- Provide market-share and sales/registration data if share trends and revenue mapping must be quantitative instead of proxy-based.
+- Provide competitor source files if the competitor dashboard should benchmark beyond the current internal portfolio baseline.

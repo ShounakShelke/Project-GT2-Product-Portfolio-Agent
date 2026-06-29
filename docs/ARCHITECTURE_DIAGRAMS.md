@@ -307,3 +307,36 @@ flowchart TD
 | **Knowledge graph** | 9 node types, 8 canonical relationship edges |
 | **Recovery engines** | Application · Payload · GVW/GCW/GTW · Price |
 | **Scoring model** | Operational Fit · Commercial Fit · Scalability · Risk · Decision · Trust |
+
+## Phase 1 GraphRAG Addendum
+
+```mermaid
+flowchart LR
+    U["User Query"] --> EE["EntityExtractor"]
+    EE --> GQE["GraphQueryEngine"]
+    GQE --> N4J[("Neo4j Product Portfolio Graph")]
+    N4J --> GR["GraphRetriever"]
+    VS[("FAISS / Vector Service")] --> CB["ContextBuilder"]
+    GR --> CB
+    CB --> LLM["LLM Response Generation"]
+    CB --> PI["PortfolioAnalysisEngine"]
+    CB --> CI["ComparativeIntelligenceEngine"]
+    PI --> REC["Actionable Strategy Recommendation"]
+    CI --> REC
+    LLM --> REC
+```
+
+```mermaid
+flowchart TD
+    JSON["JSON / company_info / Tata Motors"] --> ING["GraphIngestionService"]
+    CSV["CSV"] --> ING
+    API["API Feed"] --> ING
+    UP["Manual Upload"] --> ING
+    ING --> MERGE["Idempotent MERGE Upsert"]
+    MERGE --> KG[("Neo4j")]
+    SYNC["GraphSyncService"] --> CHG["Change Detection"]
+    CHG --> ING
+    SCHED["GraphScheduler"] --> SYNC
+    SCHED --> REL["RelationshipUpdater"]
+    REL --> KG
+```
