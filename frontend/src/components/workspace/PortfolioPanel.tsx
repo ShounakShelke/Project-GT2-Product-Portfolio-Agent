@@ -179,7 +179,7 @@ export function PortfolioPanel() {
       aria-hidden={open ? undefined : true}
     >
       {/* ── Header ─────────────────────────────────────── */}
-      <header className="shrink-0 border-b border-border/60 px-5 py-4">
+      <header className="shrink-0 border-b border-white/15 px-5 py-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <Briefcase className="h-4 w-4 shrink-0 text-primary" />
@@ -213,7 +213,7 @@ export function PortfolioPanel() {
               onKeyDown={(e) => e.key === "Enter" && generate()}
               placeholder="e.g. Tata Motors Commercial Vehicles"
               disabled={running}
-              className="box-border w-full rounded-2xl border border-border/50 bg-white/45 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+              className="box-border w-full rounded-2xl border border-white/10 bg-white/8 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
             />
             <p className="text-[11px] text-muted-foreground">
               Type any commercial vehicle OEM. DRAF will discover, extract, and validate the lineup automatically.
@@ -222,7 +222,7 @@ export function PortfolioPanel() {
 
           {/* Feature list (hidden while result is ready) */}
           {!docx && !running && (
-            <div className="rounded-2xl border border-border/50 bg-white/35 p-4 text-sm">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 What you&apos;ll get
               </div>
@@ -239,7 +239,7 @@ export function PortfolioPanel() {
 
           {/* ── Supported OEMs ─────────────────────────────── */}
           {!docx && !running && (
-            <div className="rounded-2xl border border-border/50 bg-white/35 p-4">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
               <div className="flex items-center justify-between">
                 <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Supported Companies
@@ -263,8 +263,8 @@ export function PortfolioPanel() {
                       "rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition-all",
                       "hover:scale-105 active:scale-95 cursor-pointer",
                       oem.special
-                        ? "border-amber-400/60 bg-amber-50/60 text-amber-800 hover:bg-amber-100/80"
-                        : "border-border/50 bg-white/40 text-foreground/75 hover:bg-white/70 hover:text-foreground",
+                        ? "border-amber-400/30 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20"
+                        : "border-white/10 bg-white/8 text-foreground/75 hover:bg-white/12 hover:text-foreground",
                     )}
                   >
                     {oem.special && (
@@ -279,7 +279,7 @@ export function PortfolioPanel() {
 
           {/* Pipeline progress */}
           {running && (
-            <div className="space-y-3 rounded-2xl border border-border/50 bg-white/35 p-4">
+            <div className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5 font-medium">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
@@ -330,9 +330,9 @@ export function PortfolioPanel() {
 
           {/* ── Result card ──────────────────────────────── */}
           {docx && (
-            <div className="box-border space-y-3 rounded-2xl border border-border/50 bg-white/35 p-4">
+            <div className="box-border space-y-3 rounded-2xl border border-border/40 bg-card p-4">
               {/* Ready banner */}
-              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
+              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/15 p-4">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
@@ -359,7 +359,7 @@ export function PortfolioPanel() {
                 <button
                   type="button"
                   onClick={() => setPreviewOpen((v) => !v)}
-                  className="box-border flex w-full items-center justify-center gap-2 rounded-full border-2 border-border/60 bg-white/45 px-4 py-3 text-sm font-semibold transition hover:bg-white/70"
+                  className="box-border flex w-full items-center justify-center gap-2 rounded-full border-2 border-white/15 bg-white/8 px-4 py-3 text-sm font-semibold transition hover:bg-white/12"
                 >
                   {previewOpen ? (
                     <>
@@ -375,7 +375,7 @@ export function PortfolioPanel() {
 
               {/* ── Inline preview — fully scrollable table ─ */}
               {previewOpen && preview && (
-                <div className="space-y-4 rounded-2xl border-2 border-border/60 bg-white/45 p-4">
+                <div className="space-y-4 rounded-2xl border-2 border-white/15 bg-white/8 p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {preview.oem} — Report Preview
                   </p>
@@ -403,7 +403,7 @@ export function PortfolioPanel() {
                       {preview.upcomingModels.map((m) => (
                         <div
                           key={`${m.name}-${m.source_url}`}
-                          className="rounded-xl border border-border/40 bg-white/45 p-3 text-xs leading-5"
+                          className="rounded-xl border border-white/10 bg-white/8 p-3 text-xs leading-5"
                         >
                           <div className="font-semibold">{m.name}</div>
                           <div className="text-muted-foreground">
@@ -420,7 +420,7 @@ export function PortfolioPanel() {
               <button
                 type="button"
                 onClick={reset}
-                className="box-border flex w-full items-center justify-center gap-2 rounded-full border border-border/50 bg-transparent px-4 py-2 text-xs font-medium text-muted-foreground transition hover:bg-white/40"
+                className="box-border flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-transparent px-4 py-2 text-xs font-medium text-muted-foreground transition hover:bg-white/8"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Generate another
               </button>
@@ -431,7 +431,7 @@ export function PortfolioPanel() {
           {preview && !docx && (
             <section className="space-y-4">
               {grouped.map((group) => (
-                <div key={group.category} className="rounded-2xl border border-border/50 bg-white/35 p-4">
+                <div key={group.category} className="rounded-2xl border border-white/10 bg-white/5 p-4">
                   <div className="mb-3 flex items-center justify-between">
                     <h3 className="text-sm font-semibold">{group.category}</h3>
                     <span className="text-xs text-muted-foreground">{group.vehicles.length} models</span>
@@ -448,7 +448,7 @@ export function PortfolioPanel() {
 
       {/* ── Footer generate button ───────────────────── */}
       {!docx && (
-        <footer className="shrink-0 border-t border-border/60 p-4">
+        <footer className="shrink-0 border-t border-white/15 p-4">
           <button
             type="button"
             onClick={generate}
@@ -468,7 +468,7 @@ export function PortfolioPanel() {
 function VehicleTable({ vehicles }: { vehicles: PortfolioVehicle[]; category: string }) {
   return (
     <table className="w-full min-w-[920px] border-collapse text-left text-[11.5px]">
-      <thead className="bg-primary text-primary-foreground">
+      <thead className="bg-primary/80 text-primary-foreground">
         <tr>
           {[...fixedPortfolioColumns, "Trust"].map((col) => (
             <th
@@ -484,7 +484,7 @@ function VehicleTable({ vehicles }: { vehicles: PortfolioVehicle[]; category: st
         {vehicles.map((vehicle) => (
           <tr
             key={`${vehicle.manufacturer}-${vehicle.name}`}
-            className="border-t border-border/50 align-top odd:bg-white/20 even:bg-white/5"
+            className="border-t border-white/10 align-top odd:bg-white/[0.04] even:bg-white/[0.02]"
           >
             {/* Image */}
             <td className="w-20 border-r border-border/25 px-2 py-2">

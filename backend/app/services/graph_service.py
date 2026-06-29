@@ -103,6 +103,13 @@ class GraphService:
             self._cache.set(cache_key, rows)
         return rows
 
+    async def execute_cypher(self, cypher: str, parameters: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+        """Run an arbitrary Cypher query (read-only, no cache) and return raw rows."""
+        return await self._run_with_retry(
+            lambda tx: tx.run(cypher, parameters or {}),
+            readonly=True,
+        )
+
     async def execute_write(self, cypher: str, parameters: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         self._cache.clear()
         return await self._run_with_retry(lambda tx: tx.run(cypher, parameters or {}), readonly=False)

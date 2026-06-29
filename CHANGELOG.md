@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.2.0 - 2026-06-29
+
+### Added
+- **Neo4j Integration**: Complete integration of Neo4j Desktop as the primary Knowledge Graph system.
+- **GraphRAG Endpoints**: New FastAPI routes for graph retrieval (`/graph/health`, `/graph/summary`, `/graph/search`, `/graph/neighborhood`, `/graph/sync`).
+- **GraphPanel UI**: A live interactive Neo4j Knowledge Graph visualization interface in the React frontend.
+- **Image Validation Script**: Automated Python script (`scripts/image_validator.py`) to validate all product images (broken URLs, duplicates, resolutions).
+- **OEM Test Suite**: Automated testing script for Tata Motors, BharatBenz, Volvo, Atul Auto, Piaggio.
+
+### Changed
+- **UI/UX Revamp**: Upgraded React frontend to a minimalist Black & White theme using Framer Motion and TailwindCSS.
+- **Chatbot First Experience**: The Chat interface is now the primary landing page upon launch.
+- **Dashboard Refactor**: Converted the existing Dashboard into a comprehensive "About/Platform Overview" section.
+
+### Fixed
+- **State Cleanup**: Fixed stale chat storage clearing issues.
+
+### Removed
+- Static JSON-based mock graph viewer.
+
+---
 ## [0.4.0] - 2026-06-22
 
 ### Product Portfolio Agent Upgrade

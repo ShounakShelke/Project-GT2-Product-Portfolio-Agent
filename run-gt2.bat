@@ -81,6 +81,13 @@ set "APP_URL=http://127.0.0.1:%FRONTEND_PORT%"
 if "%BACKEND_RUNNING%"=="1" (
   echo Reusing existing healthy backend at %API_URL% ...
 ) else (
+  echo Installing backend dependencies (neo4j, fastapi, etc.) ...
+  %PYTHON_CMD% -m pip install -r "%BACKEND_DIR%\requirements.txt" --quiet
+  if errorlevel 1 (
+    echo WARNING: pip install encountered errors. Continuing anyway...
+  ) else (
+    echo Dependencies installed successfully.
+  )
   echo Starting backend at %API_URL% ...
   start "Project GT2 Backend API" /D "%BACKEND_DIR%" cmd /k "%PYTHON_CMD% -m uvicorn app.main:app --host 127.0.0.1 --port %BACKEND_PORT%"
 )

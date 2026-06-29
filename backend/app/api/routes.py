@@ -2,6 +2,7 @@ from collections.abc import AsyncGenerator
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.research_agent import ResearchAgent, encode_event
@@ -27,6 +28,9 @@ from app.services.oem_coverage import OemCoverageService
 from app.services.oem_registry import all_oems
 from app.services.product_registry import ProductRegistryService
 from app.vector.vector_service import VectorService
+from app.services.graph_service import GraphService
+from app.services.graph_repository import GraphRepository
+from app.services.graph_sync import GraphSyncService
 
 router = APIRouter()
 
@@ -34,10 +38,22 @@ router = APIRouter()
 @router.get("/health")
 async def health() -> dict:
     settings = get_settings()
+    
+    neo4j_status = "unconfigured"
+    if settings.neo4j_uri:
+        try:
+            graph = GraphService()
+            await graph.connect()
+            neo4j_status = "connected"
+            await graph.close()
+        except Exception:
+            neo4j_status = "error"
+            
     return {
         "status": "ok",
         "database": "configured",
         "vector": "hybrid-local-ready",
+        "neo4j": neo4j_status,
         "platform": "DRAF",
         "providers": {
             "searchPrimary": settings.search_primary_provider,
@@ -312,3 +328,109 @@ async def admin_testing_docx(request: TestingDocxRequest, session: AsyncSession 
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         filename="draf_automated_test_results.docx",
     )
+
+
+@router.get("/graph/health")
+async def graph_health() -> dict:
+    graph = GraphService()
+    try:
+        await graph.connect()
+        counts = await graph.execute_read("MATCH (n) RETURN count(n) AS node_count")
+        rels = await graph.execute_read("MATCH ()-[r]->() RETURN count(r) AS rel_count")
+        return {
+            "status": "ok",
+            "connected": True,
+            "database": graph.database,
+            "nodeCount": counts[0]["node_count"] if counts else 0,
+            "relationshipCount": rels[0]["rel_count"] if rels else 0,
+        }
+    except Exception as e:
+        return {"status": "error", "connected": False, "error": str(e)}
+    finally:
+        await graph.close()
+
+@router.get("/graph/summary")
+async def graph_summary() -> dict:
+    graph = GraphService()
+    try:
+        await graph.connect()
+        labels = await graph.execute_read("CALL db.labels() YIELD label RETURN collect(label) AS labels")
+        rel_types = await graph.execute_read("CALL db.relationshipTypes() YIELD relationshipType RETURN collect(relationshipType) AS types")
+        return {
+            "labels": labels[0]["labels"] if labels else [],
+            "relationshipTypes": rel_types[0]["types"] if rel_types else [],
+        }
+    except Exception as e:
+        return {"error": str(e)}
+    finally:
+        await graph.close()
+
+@router.get("/graph/search")
+async def graph_search(q: str, limit: int = 20) -> list[dict]:
+    repo = GraphRepository()
+    try:
+        return await repo.find_products(q, limit=limit)
+    except Exception:
+        return []
+
+@router.get("/graph/neighborhood")
+async def graph_neighborhood(entity: str, depth: int = 2, limit: int = 50) -> list[dict]:
+    repo = GraphRepository()
+    try:
+        return await repo.neighborhood(entity, depth=depth, limit=limit)
+    except Exception:
+        return []
+
+@router.post("/graph/sync")
+async def graph_sync() -> dict:
+    sync = GraphSyncService()
+    try:
+        res = await sync.sync_json_if_changed("data/products.json")
+        await sync.refresh_relationships()
+        return {"status": "synced", "products": res.products if res else 0}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+
+CYPHER_PRESETS = [
+    {"label": "Node count by label", "query": "MATCH (n) RETURN labels(n)[0] AS label, count(n) AS count ORDER BY count DESC"},
+    {"label": "All OEMs", "query": "MATCH (o:OEM) RETURN o.name AS name, o.country AS country LIMIT 30"},
+    {"label": "OEM → Products", "query": "MATCH (o:OEM)-[:MAKES]->(p:Product) RETURN o.name AS oem, p.name AS product, p.category AS category ORDER BY o.name LIMIT 40"},
+    {"label": "Products by category", "query": "MATCH (p:Product) RETURN p.category AS category, count(p) AS count ORDER BY count DESC"},
+    {"label": "Product details", "query": "MATCH (p:Product) RETURN p.name AS name, p.manufacturer AS manufacturer, p.category AS category, p.powertrain AS powertrain LIMIT 25"},
+    {"label": "Relationship types", "query": "MATCH ()-[r]->() RETURN type(r) AS relationship, count(r) AS count ORDER BY count DESC"},
+    {"label": "All nodes", "query": "MATCH (n) RETURN id(n) AS id, labels(n) AS labels, n.name AS name LIMIT 50"},
+]
+
+
+class CypherRequest(BaseModel):
+    query: str
+    params: dict = {}
+
+
+@router.get("/graph/cypher-presets")
+async def graph_cypher_presets() -> list[dict]:
+    return CYPHER_PRESETS
+
+
+@router.post("/graph/cypher")
+async def graph_cypher(request: CypherRequest) -> list[dict]:
+    graph = GraphService()
+    try:
+        await graph.connect()
+        rows = await graph.execute_cypher(request.query, request.params)
+        # Serialize values to JSON-safe types
+        result = []
+        for row in rows:
+            safe = {}
+            for k, v in row.items():
+                if hasattr(v, "__iter__") and not isinstance(v, str):
+                    safe[k] = list(v)
+                else:
+                    safe[k] = v
+            result.append(safe)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        await graph.close()

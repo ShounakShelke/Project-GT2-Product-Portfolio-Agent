@@ -1,6 +1,9 @@
-# Project GT2 - Product Portfolio Agent
+# Project GT2 - Product Portfolio Agent (Phase 2 - v0.2.0)
 
-Project GT2 is a commercial-vehicle product intelligence platform for discovering, validating, storing, retrieving, explaining, comparing, and reporting OEM product intelligence.
+A powerful commercial vehicle product portfolio agent utilizing:
+- **Chatbot-first UI** (Black & White Theme)
+- **Neo4j** Knowledge Graph Integration
+- **Automated Validation & Testing Scripts**
 
 ## Core Features & Capabilities
 

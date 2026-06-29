@@ -11,7 +11,7 @@ import {
 } from "@/lib/product-portfolio-api";
 import { pickRandomTestingScenario } from "@/lib/testing-samples";
 
-export type PanelId = "chat" | "portfolio" | null;
+export type PanelId = "chat" | "portfolio" | "graph" | "about" | null;
 
 export type ChatMessage = {
   id: string;
