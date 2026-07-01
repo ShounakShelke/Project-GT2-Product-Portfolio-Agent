@@ -26,12 +26,11 @@ export const Route = createFileRoute("/portfolio")({
 });
 
 const PIPELINE = [
-  "Query classification",
-  "Source discovery",
-  "PDF & web reading",
-  "Fact extraction",
-  "Knowledge graph update",
-  "Report generation",
+  "Research",
+  "Knowledge Graph Sync",
+  "Analysis",
+  "Portfolio Compilation",
+  "Report Generation",
 ];
 
 const EXAMPLE_COMPANIES = [
@@ -43,6 +42,30 @@ const EXAMPLE_COMPANIES = [
   "BYD",
   "Tesla Semi",
 ];
+
+function deduplicateLogs(logs: string[]): string[] {
+  if (!logs.length) return [];
+  const result: string[] = [];
+  let count = 1;
+  for (let i = 0; i < logs.length; i++) {
+    const current = logs[i];
+    const next = logs[i + 1];
+    if (current === next) {
+      count++;
+    } else {
+      if (count === 1) {
+        result.push(current);
+      } else if (count <= 3) {
+        result.push(`${current} (x${count})`);
+      } else {
+        result.push(`${current} (x3)`);
+        result.push(`+${count - 3} more occurrences`);
+      }
+      count = 1;
+    }
+  }
+  return result;
+}
 
 function PortfolioPage() {
   const { generatePortfolioArtifact, logs } = useWorkspace();
@@ -181,7 +204,7 @@ function PortfolioPage() {
               <div>
                 <div className="text-xs uppercase tracking-wider text-muted-foreground">Pipeline progress</div>
                 <div className="mt-1 text-sm font-medium text-foreground">
-                  {done ? "Completed" : running ? PIPELINE[Math.max(step, 0)] : "Idle"}
+                  {done ? "✓ DOCX Ready" : running ? PIPELINE[Math.max(step, 0)] : "Idle"}
                 </div>
               </div>
               <div className="text-sm text-muted-foreground">{progress}%</div>
@@ -195,21 +218,30 @@ function PortfolioPage() {
               />
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-3">
-              {PIPELINE.map((p, i) => (
-                <div
-                  key={p}
-                  className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-xs transition ${
-                    i <= step ? "border-tata-ev/40 bg-tata-ev/5 text-foreground" : "border-border text-muted-foreground"
-                  }`}
-                >
-                  {i <= step ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-tata-ev" />
-                  ) : (
-                    <div className="h-3.5 w-3.5 rounded-full border border-muted-foreground/40" />
-                  )}
-                  {p}
+              {PIPELINE.map((p, i) => {
+                if (p === "Report Generation" && !done) return null;
+                return (
+                  <div
+                    key={p}
+                    className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-xs transition ${
+                      i <= step ? "border-tata-ev/40 bg-tata-ev/5 text-foreground" : "border-border text-muted-foreground"
+                    }`}
+                  >
+                    {i <= step ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-tata-ev" />
+                    ) : (
+                      <div className="h-3.5 w-3.5 rounded-full border border-muted-foreground/40" />
+                    )}
+                    {p}
+                  </div>
+                );
+              })}
+              {done && (
+                <div className="flex items-center gap-2 rounded-md border border-tata-ev/40 bg-tata-ev/5 px-2.5 py-2 text-xs text-foreground transition">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-tata-ev" />
+                  ✓ DOCX Ready
                 </div>
-              ))}
+              )}
             </div>
           </section>
 
@@ -276,7 +308,7 @@ function PortfolioPage() {
             </div>
             <div className="rounded-lg bg-[#0F172A] text-[#E2E8F0] p-3 font-mono text-xs h-40 overflow-y-auto">
               <AnimatePresence initial={false}>
-                {(localLogs.length ? localLogs : logs.slice(-12).map((l) => l.message)).map((l, i) => (
+                {deduplicateLogs(localLogs.length ? localLogs : logs.map(l => l.message)).map((l, i) => (
                   <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
                     {l}
                   </motion.div>

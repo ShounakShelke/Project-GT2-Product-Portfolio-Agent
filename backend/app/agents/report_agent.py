@@ -60,7 +60,7 @@ SPEC_ORDER = [
     "Configuration",
     "Cab Options",
     "Wheel Configuration",
-    "Use Cases",
+    "Use Cases",                          
 ]
 
 
@@ -297,51 +297,35 @@ class ReportAgent:
         use_cases = self._value(product, "Use Cases")
         lines = [
             (
-                f"{product.product_name} is a {product.category.lower()} from {product.manufacturer}. "
-                f"It is described as {self._article(product.vehicle_type.lower())} {product.vehicle_type.lower()} with a {powertrain.lower()} powertrain, "
-                f"aimed at {use_cases.lower()}."
+f"{product.product_name} | {product.category} | {product.manufacturer}"
             )
         ]
 
         if self._has_value(product, "Battery Capacity") and self._has_value(product, "Range"):
             lines.append(
-                f"The most important technical signal is its energy-and-range envelope: {self._value(product, 'Battery Capacity')} with a verified range figure of {self._value(product, 'Range')}. "
-                "That matters because battery capacity is not just a number on a spec sheet; it defines how much route distance, payload variation, and charging buffer the truck can realistically support."
+                f"Energy/range envelope: battery capacity {self._value(product, 'Battery Capacity')}, verified range {self._value(product, 'Range')}."
             )
             lines.append(
-                f"Operationally, {product.product_name} is best evaluated against real route patterns: daily kilometers, dwell time, depot charging windows, and whether the vehicle returns to a predictable base. "
-                f"Charging information is {self._value(product, 'Charging')}, which directly affects turnaround planning and charger capacity requirements."
+                f"Charging info: {self._value(product, 'Charging')}."
             )
             lines.append(
-                f"For fleet and business planning, the practical question is whether {product.product_name} can reduce diesel exposure without disrupting utilization. "
-                f"Its verified operating-weight information is {self._value(product, 'GVW/GTW')}, so payload and route economics should be validated before procurement."
-            )
-            lines.append(
-                f"{product.product_name} is strongest where its verified range, battery, charging, and use-case profile align with predictable commercial operations rather than uncertain, ad-hoc route patterns."
+                f"Operating-weight signal: GVW/GTW {self._value(product, 'GVW/GTW')} (confirm payload vs route)."
             )
         elif self._has_value(product, "GVW/GTW"):
             lines.append(
-                f"The key verified operating-weight figure is {self._value(product, 'GVW/GTW')}. "
-                "This matters because GVW/GTW determines the commercial work the vehicle can legally and operationally support, especially for high-tonnage freight."
-            )
-            lines.append(
-                f"Operationally, {product.product_name} should be evaluated around freight density, route type, trailer configuration, and loading pattern. "
-                "Those factors decide whether the available weight class translates into useful revenue movement or unnecessary operating cost."
-            )
-            lines.append(
-                "From a business perspective, the vehicle is most relevant where high-capacity movement, route reliability, and service-network certainty matter more than electrification benefits."
-            )
-            lines.append(
-                f"{product.product_name} is best treated as a heavy commercial workhorse in the current verified evidence set, with final suitability depending on route economics and configuration."
+                f"Operating-weight signal: GVW/GTW {self._value(product, 'GVW/GTW')}."
             )
 
         if concise:
             return "\n\n".join(lines)
 
-        lines.extend(["", "Key verified details:"])
-        for label in self._ordered_labels([product]):
-            lines.append(f"- {label}: {self._value(product, label)}")
-        return "\n".join(lines)
+        rows = [f"| {label} | {self._value(product, label)} |" for label in self._ordered_labels([product])]
+        table = [
+            "| Spec | Value |",
+            "|---|---|",
+            *rows,
+        ]
+        return "\n".join(lines + ["", *table])
 
     def _highest_battery_answer(self, products: list[ExtractedProduct]) -> str:
         candidates = []
@@ -356,8 +340,8 @@ class ReportAgent:
             return f"- Battery Capacity: {MISSING}"
         _, product, value = max(candidates, key=lambda item: item[0])
         return (
-            f"{product.product_name} has the highest verified battery capacity in the current evidence set: {value}. "
-            "That makes it the strongest battery-capacity candidate among the discovered electric trucks, although final procurement fit should still consider range, payload, charging, and operating weight."
+            f"{product.product_name} has the highest verified battery capacity: {value}. "
+            f"Confirm range, payload, charging, and GVW/GTW for final fit."
         )
 
     def _recommendation_answer(
@@ -386,8 +370,7 @@ class ReportAgent:
         return "\n\n".join(
             [
                 (
-                    f"{best.product_name} is the strongest recommendation for this query because its verified use cases align most closely with the requested operation: {self._value(best, 'Use Cases')}. "
-                    f"It comes from {best.manufacturer} and {self._powertrain_phrase(best)}, so the recommendation is based on duty-cycle fit rather than one isolated headline specification."
+                    f"{best.product_name} is the best current fit for this query based on verified use-case match: {self._value(best, 'Use Cases')}."
                 ),
                 (
                     "| Decision Factor | Assessment |\n"
@@ -400,12 +383,9 @@ class ReportAgent:
                     f"| Evidence Completeness | {self._evidence_completeness(best)} |"
                 ),
                 (
-                    f"The operational implication is that {best.product_name} should be tested against actual route length, loading pattern, depot dwell time, and charger access. "
-                    f"Its verified range is {self._value(best, 'Range')}, battery information is {self._value(best, 'Battery Capacity')}, payload information is {self._value(best, 'Payload')}, and charging information is {self._value(best, 'Charging')}."
+                    f"Check before procurement: range {self._value(best, 'Range')}, payload {self._value(best, 'Payload')}, charging {self._value(best, 'Charging')}, GVW/GTW {self._value(best, 'GVW/GTW')}."
                 ),
-                (
-                    f"{alternative_text} Shortlist {best.product_name} first, but treat final selection as a fleet-fit decision: validate payload, charging window, route reliability, service coverage, and total operating cost before procurement."
-                ),
+                f"Alternative: {alternative_text}",
             ]
         )
 
@@ -417,7 +397,6 @@ class ReportAgent:
     ) -> str:
         best = max(products, key=lambda p: self._recommendation_score(query, p))
         missing = self._missing_oem_names(oem_coverage)
-        duty = "regional freight" if "regional" in query else "the requested fleet operation"
         if missing:
             caveat = (
                 f"Best fit from available evidence: {best.product_name}. "
@@ -426,7 +405,7 @@ class ReportAgent:
         else:
             caveat = (
                 f"Best fit from available evidence: {best.product_name}. "
-                "All requested OEMs have usable evidence in the current knowledge base, so the comparison can use the available products directly."
+                "All requested OEMs have usable evidence, so the comparison can use available products directly."
             )
 
         return "\n\n".join(
@@ -434,12 +413,7 @@ class ReportAgent:
                 caveat,
                 self._coverage_table(oem_coverage),
                 (
-                    f"{best.product_name} leads the verified shortlist because its current evidence connects product capability to fleet use: use cases are {self._value(best, 'Use Cases')}, "
-                    f"range is {self._value(best, 'Range')}, battery information is {self._value(best, 'Battery Capacity')}, and charging information is {self._value(best, 'Charging')}. "
-                    "Those facts matter because procurement should validate route length, loading pattern, charger access, service coverage, and total operating cost before a platform is selected."
-                ),
-                (
-                    "The missing OEMs are decision blockers, not losing competitors. They should enter the procurement comparison only after DRAF ingests official product pages, brochures, PDFs, or specification sheets and extracts verified product evidence for them."
+                    f"Lead reason: use-cases {self._value(best, 'Use Cases')}; range {self._value(best, 'Range')}; battery {self._value(best, 'Battery Capacity')}; charging {self._value(best, 'Charging')}."
                 ),
             ]
         )
@@ -455,11 +429,11 @@ class ReportAgent:
             makers.setdefault(product.manufacturer, []).append(product)
         missing = self._missing_oem_names(oem_coverage)
         caveat = (
-            f"The current comparison can evaluate {', '.join(self._display_oem(maker) for maker in makers)} from verified ingested evidence."
+            f"Current comparison can evaluate {', '.join(self._display_oem(maker) for maker in makers)} from verified ingested evidence."
             if not missing
             else (
-                f"The current comparison can evaluate {', '.join(self._display_oem(maker) for maker in makers)} from verified ingested evidence, "
-                f"but it is incomplete because {', '.join(missing)} have not been ingested."
+                f"Current comparison can evaluate {', '.join(self._display_oem(maker) for maker in makers)} from verified ingested evidence, "
+                f"but it's incomplete because {', '.join(missing)} have no ingested product evidence yet."
             )
         )
         lines = [caveat, "", "| OEM | Verified Portfolio Signal | Operational Reading |", "|---|---|---|"]
@@ -467,7 +441,7 @@ class ReportAgent:
             electric = [product.product_name for product in maker_products if "electric" in self._value(product, "Powertrain").lower()]
             best = max(maker_products, key=lambda product: self._recommendation_score(query, product))
             lines.append(
-                f"| {self._display_oem(maker)} | {', '.join(electric or [product.product_name for product in maker_products])} | Strongest current fit: {best.product_name}; use cases: {self._value(best, 'Use Cases')} |"
+                f"| {self._display_oem(maker)} | {', '.join(electric or [product.product_name for product in maker_products])} | Strongest current fit: {best.product_name} |"
             )
         return "\n".join(lines) + "\n\n" + self._coverage_table(oem_coverage)
 
@@ -477,10 +451,7 @@ class ReportAgent:
         products: list[ExtractedProduct],
         categories: list[tuple[str, tuple[str, ...]]],
     ) -> str:
-        lines = [
-            "The query asks for more than one operating category, so the recommendation should be split by duty cycle rather than reduced to a single winner. Each category below uses the closest verified use-case fit and then flags what still needs OEM validation.",
-            "",
-        ]
+        lines = []
         for label, terms in categories:
             candidates = [
                 product
@@ -489,11 +460,9 @@ class ReportAgent:
             ] or products
             best = max(candidates, key=lambda product: self._recommendation_score(query, product))
             lines.append(
-                f"- {label}: {best.product_name} is the strongest current fit. Verified use cases: {self._value(best, 'Use Cases')}. Range: {self._value(best, 'Range')}. Payload: {self._value(best, 'Payload')}. Charging: {self._sentence_value(best, 'Charging')}"
+                f"- {label}: {best.product_name} (use-cases: {self._value(best, 'Use Cases')}; range: {self._value(best, 'Range')}; payload: {self._value(best, 'Payload')}; charging: {self._value(best, 'Charging')})."
             )
-        return "\n".join(lines) + "\n\n" + (
-            "The procurement implication is that each duty cycle should be validated separately. Last-mile vehicles should be checked for payload and city-route uptime, urban logistics should focus on route density and charging windows, and regional freight should prioritize range, GCW/GTW, charging speed, and depot infrastructure."
-        )
+        return "\n".join(lines)
 
     def _recommendation_categories(self, query: str) -> list[tuple[str, tuple[str, ...]]]:
         q = query.lower()
@@ -515,18 +484,16 @@ class ReportAgent:
         alternatives: list[ExtractedProduct],
     ) -> str:
         if not alternatives:
-            return "No stronger alternative was found in the verified evidence set for this specific operating requirement."
-
+            return "No stronger alternative found in the current evidence set."
         scored = sorted(alternatives, key=lambda product: self._recommendation_score(query, product), reverse=True)
         challenger = scored[0]
         return (
-            f"The closest alternative is {challenger.product_name}, which remains relevant for {self._value(challenger, 'Use Cases')}. "
-            f"It was not preferred here because {best.product_name} shows a tighter match to the requested duty cycle in the current evidence set, while the alternative should still be considered if its range, payload, charging, or configuration better matches the buyer's real routes."
+            f"{challenger.product_name} remains relevant for {self._value(challenger, 'Use Cases')} but wasn't preferred because {best.product_name} matches the requested duty cycle better."
         )
 
     def _factor_assessment(self, product: ExtractedProduct, label: str) -> str:
         if self._has_value(product, label):
-            return f"{self._value(product, label)}"
+            return self._value(product, label)
         return MISSING
 
     def _sentence_value(self, product: ExtractedProduct, label: str) -> str:
@@ -534,12 +501,9 @@ class ReportAgent:
         return value if value.endswith(".") else f"{value}."
 
     def _infrastructure_fit(self, product: ExtractedProduct) -> str:
-    def _infrastructure_fit(self, product: ExtractedProduct) -> str:
+        if self._has_value(product, "Charging"):
             return self._value(product, "Charging")
         return MISSING
-        if self._has_value(product, "Charging"):
-            return f"Charging evidence available: {self._value(product, 'Charging')}"
-        return f"{MISSING} Depot charger planning cannot be finalized from the current evidence alone."
 
     def _fleet_scalability(self, product: ExtractedProduct) -> str:
         if len(product.use_cases) >= 2:
@@ -581,10 +545,7 @@ class ReportAgent:
             if len(makers) == 1
             else "The commercial-vehicle strategy visible in the verified product set is portfolio-led rather than one-vehicle-led. Each OEM uses product families to cover specific fleet missions instead of treating commercial mobility as one generic truck requirement."
         )
-        lines = [
-            intro,
-            "",
-        ]
+        lines = [intro, ""]
         for maker, maker_products in makers.items():
             electric = [p.product_name for p in maker_products if "electric" in self._value(p, "Powertrain").lower()]
             families = ", ".join(product.product_name for product in maker_products)
@@ -609,17 +570,10 @@ class ReportAgent:
             missing = [label for label, fact in product.attributes.items() if fact.value == "REJECT"]
             if missing:
                 lines.append(
-                    f"For {product.product_name}, the verified sources reviewed did not contain accepted evidence for {', '.join(missing)}. "
-                    "This does not mean the vehicle lacks those capabilities; it means DRAF should not use them for procurement reasoning until they are confirmed from an official source."
+                    f"For {product.product_name}, verified evidence does not include accepted data for: {', '.join(missing)}."
                 )
             else:
-                lines.append(
-                    f"For {product.product_name}, no major missing fields were identified in the current verified evidence set. "
-                    "The remaining procurement work should focus on configuration-specific validation, pricing, availability, and route testing."
-                )
-        lines.append(
-            "Missing information matters because it changes decision risk. Payload, charging, range, and configuration gaps can affect route suitability, infrastructure planning, and total operating cost, so unresolved fields should become OEM validation questions before final selection."
-        )
+                lines.append(f"For {product.product_name}, major missing fields were not identified in the current evidence set.")
         return "\n\n".join(lines)
 
     def _most_complete_answer(self, products: list[ExtractedProduct]) -> str:
@@ -635,9 +589,8 @@ class ReportAgent:
         missing = self._missing_count(best)
         return "\n".join(
             [
-                f"{best.product_name} has the most complete verified specification profile in the current DRAF evidence set.",
-                f"It has {verified} accepted specification field(s) and {missing} missing or rejected field(s). That matters because completeness reduces the chance of procurement decisions being distorted by hidden data gaps.",
-                "Operationally, a more complete profile makes it easier to compare route suitability, charging requirements, payload assumptions, and fleet deployment risk.",
+                f"{best.product_name} has the most complete verified specification profile in the current evidence set.",
+                f"Accepted fields: {verified}; missing/rejected fields: {missing}.",
             ]
         )
 
@@ -646,29 +599,22 @@ class ReportAgent:
         for product in products:
             strengths = ", ".join(product.features[:3] or product.use_cases[:3]) or MISSING
             missing = ", ".join(label for label, fact in product.attributes.items() if fact.value == "REJECT") or MISSING
-            lines.append(
-                f"- {product.product_name}: its main verified strengths are {strengths}. The current evidence gaps are {missing}, which means final fleet decisions should validate those missing areas before commercial commitment."
-            )
+            lines.append(f"- {product.product_name}: strengths {strengths}; gaps {missing}.")
         return "\n".join(lines)
 
     def _sustainability_answer(self, products: list[ExtractedProduct]) -> str:
         electric = [product.product_name for product in products if "electric" in self._value(product, "Powertrain").lower()]
         if not electric:
             return f"Sustainability positioning is limited in the current evidence set. {MISSING}"
-        return (
-            f"The clearest sustainability signal is electrification: {', '.join(electric)} are verified as battery-electric products. "
-            "For fleet operators, that matters because battery-electric trucks can reduce tailpipe emissions in urban and regional duty cycles when charging infrastructure and route planning are aligned. "
-            "The business implication is strongest where emissions requirements, customer sustainability targets, depot charging, and predictable routes all support electric deployment."
-        )
+        return f"Battery-electric signal present: {', '.join(electric)}."
 
     def _executive_summary_answer(self, products: list[ExtractedProduct]) -> str:
         electric = [p.product_name for p in products if "electric" in self._value(p, "Powertrain").lower()]
         makers = sorted({product.manufacturer for product in products})
         return "\n\n".join(
             [
-                f"The current DRAF evidence set covers {', '.join(makers)} and includes {', '.join(product.product_name for product in products)}.",
-                f"The electric portion of the set is {', '.join(electric) if electric else MISSING}. This matters because electrified products are where route planning, charging infrastructure, payload sensitivity, and total-cost assumptions become most important.",
-                "The practical takeaway is to compare products by operational fit rather than headline specifications alone: route length, charging window, payload, service coverage, and configuration certainty decide whether a truck works in the real fleet.",
+                f"Evidence set covers: {', '.join(makers)}.",
+                f"Electric products: {', '.join(electric) if electric else MISSING}.",
             ]
         )
 
@@ -686,10 +632,7 @@ class ReportAgent:
             return [{"label": label, "a": fact.value} for label, fact in products[0].attributes.items()]
 
         left, right = products[0], products[1]
-        return [
-            {"label": label, "a": self._raw_value(left, label), "b": self._raw_value(right, label)}
-            for label in self._ordered_labels([left, right])
-        ]
+        return [{"label": label, "a": self._raw_value(left, label), "b": self._raw_value(right, label)} for label in self._ordered_labels([left, right])]
 
     def _comparison_headers(self, plan: QueryPlan, products: list[ExtractedProduct]) -> tuple[str, str] | None:
         if plan.query_type == QueryType.PRODUCT_COMPARISON and len(products) >= 2:
@@ -697,16 +640,10 @@ class ReportAgent:
         return None
 
     def _advantages(self, products: list[ExtractedProduct]) -> list[dict[str, list[str]]]:
-        return [
-            {"entity": product.product_name, "points": product.features[:3] or product.use_cases[:3] or [MISSING]}
-            for product in products[:4]
-        ]
+        return [{"entity": product.product_name, "points": product.features[:3] or product.use_cases[:3] or [MISSING]} for product in products[:4]]
 
     def _missing_sections(self, products: list[ExtractedProduct]) -> list[dict[str, list[str]]]:
-        return [
-            {"entity": product.product_name, "points": self._missing_points(product)}
-            for product in products[:4]
-        ]
+        return [{"entity": product.product_name, "points": self._missing_points(product)} for product in products[:4]]
 
     def _recommendation(self, plan: QueryPlan, products: list[ExtractedProduct]) -> str:
         if not products:
@@ -758,12 +695,6 @@ class ReportAgent:
     def _article(self, text: str) -> str:
         return "an" if text[:1].lower() in {"a", "e", "i", "o", "u"} else "a"
 
-    def _powertrain_phrase(self, product: ExtractedProduct) -> str:
-        powertrain = self._value(product, "Powertrain")
-        if "powertrain" in powertrain.lower():
-            return f"uses the {powertrain}"
-        return f"uses a {powertrain} powertrain"
-
     def _plural(self, count: int, singular: str) -> str:
         return singular if count == 1 else f"{singular}s"
 
@@ -793,17 +724,11 @@ class ReportAgent:
         ]
         for row in coverage:
             products = ", ".join(row.productsEvaluated) if row.productsEvaluated else "None"
-            lines.append(
-                f"| {self._display_oem(row.oem)} | {row.evidenceStatus} | {products} | {row.procurementUse} |"
-            )
+            lines.append(f"| {self._display_oem(row.oem)} | {row.evidenceStatus} | {products} | {row.procurementUse} |")
         return "\n".join(lines)
 
     def _missing_oem_names(self, coverage: list[OemCoverage]) -> list[str]:
-        return [
-            self._display_oem(row.oem)
-            for row in coverage
-            if row.requested and row.configured and not row.productsEvaluated
-        ]
+        return [self._display_oem(row.oem) for row in coverage if row.requested and row.configured and not row.productsEvaluated]
 
     def _display_oem(self, oem: str) -> str:
         overrides = {
@@ -834,16 +759,7 @@ class ReportAgent:
         return "highest" in query and "battery" in query
 
     def _asks_source_support(self, query: str) -> bool:
-        return any(
-            term in query
-            for term in (
-                "what sources support",
-                "sources support",
-                "sources were used",
-                "supporting evidence",
-                "show supporting evidence",
-            )
-        )
+        return any(term in query for term in ("what sources support", "sources support", "sources were used", "supporting evidence", "show supporting evidence"))
 
     def _asks_unavailable(self, query: str) -> bool:
         return "unavailable" in query or "missing information" in query
@@ -859,3 +775,4 @@ class ReportAgent:
 
     def _asks_executive_summary(self, query: str) -> bool:
         return "executive summary" in query or query.startswith("summarize")
+

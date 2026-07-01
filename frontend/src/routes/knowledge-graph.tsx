@@ -17,12 +17,18 @@ import { toast } from "sonner";
 import {
   API_BASE,
   getGraphHealth,
-  getGraphPresets,
   runCypherQuery,
   type GraphHealth,
 } from "@/lib/product-portfolio-api";
+import { cypherPresets, CypherPreset } from "@/data/cypherPresets";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+const presetsByCategory = cypherPresets.reduce((acc, preset) => {
+  if (!acc[preset.category]) acc[preset.category] = [];
+  acc[preset.category].push(preset);
+  return acc;
+}, {} as Record<string, CypherPreset[]>);
 
 export const Route = createFileRoute("/knowledge-graph")({
   head: () => ({
@@ -192,15 +198,29 @@ function buildGraphFromRows(data: CypherRow[]) {
 function KnowledgeGraphPage() {
   const [health, setHealth] = useState<GraphHealth | null>(null);
   const [healthLoading, setHealthLoading] = useState(false);
-  const [presets, setPresets] = useState(FALLBACK_PRESETS);
-  const [selectedPreset, setSelectedPreset] = useState(0);
-  const [query, setQuery] = useState(FALLBACK_PRESETS[0].query);
+  const [query, setQuery] = useState(cypherPresets[0]?.cypher || "");
   const [rows, setRows] = useState<CypherRow[]>([]);
   const [queryRunning, setQueryRunning] = useState(false);
   const [graphNodes, setGraphNodes] = useState<{ id: string; name: string; label: string }[]>([]);
   const [graphLinks, setGraphLinks] = useState<{ source: string; target: string; type: string }[]>([]);
   const [relFilter, setRelFilter] = useState<string>("all");
   const [selectedNode, setSelectedNode] = useState<{ id: string; name: string; label: string } | null>(null);
+  
+  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({ "Graph Health": true });
+  const [recentQueries, setRecentQueries] = useState<string[]>([]);
+
+  useEffect(() => {
+    const recent = localStorage.getItem("recentCypherQueries");
+    if (recent) {
+      try {
+        setRecentQueries(JSON.parse(recent));
+      } catch (e) {}
+    }
+  }, []);
+
+  const toggleCategory = (cat: string) => {
+    setOpenCategories(prev => ({ ...prev, [cat]: !prev[cat] }));
+  };
 
   const checkHealth = useCallback(async () => {
     setHealthLoading(true);
@@ -216,14 +236,6 @@ function KnowledgeGraphPage() {
 
   useEffect(() => {
     checkHealth();
-    getGraphPresets()
-      .then((items) => {
-        if (items.length) {
-          setPresets(items);
-          setQuery(items[0].query);
-        }
-      })
-      .catch(() => {});
   }, [checkHealth]);
 
   const runQuery = useCallback(async () => {
@@ -237,6 +249,13 @@ function KnowledgeGraphPage() {
       setGraphNodes(graph.nodes);
       setGraphLinks(graph.links);
       toast.success(`${data.length} row${data.length !== 1 ? "s" : ""} returned`);
+      
+      setRecentQueries(prev => {
+        const q = query.trim();
+        const unique = [q, ...prev.filter(item => item !== q)].slice(0, 10);
+        localStorage.setItem("recentCypherQueries", JSON.stringify(unique));
+        return unique;
+      });
     } catch (e) {
       toast.error("Query failed", {
         description: e instanceof Error ? e.message : "Unknown error",
@@ -303,28 +322,63 @@ function KnowledgeGraphPage() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <aside className="w-full shrink-0 border-b border-border bg-card p-4 lg:w-56 lg:border-b-0 lg:border-r">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Preset queries</div>
-          <div className="space-y-1.5 max-h-48 overflow-y-auto lg:max-h-none">
-            {presets.map((p, i) => (
-              <button
-                key={p.label}
-                type="button"
-                onClick={() => {
-                  setSelectedPreset(i);
-                  setQuery(p.query);
-                }}
-                className={cn(
-                  "w-full text-left rounded-md border px-3 py-2 text-xs transition",
-                  selectedPreset === i
-                    ? "border-tata-blue bg-tata-blue/5 text-foreground"
-                    : "border-border hover:border-tata-blue-2",
-                )}
-              >
-                {p.label}
-              </button>
-            ))}
+        <aside className="w-full shrink-0 border-b border-border bg-card p-4 lg:w-72 lg:border-b-0 lg:border-r flex flex-col gap-4">
+          <div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2 font-semibold">Preset queries</div>
+            <div className="space-y-2 max-h-96 overflow-y-auto pr-2">
+              {Object.entries(presetsByCategory).map(([category, items]) => (
+                <div key={category} className="border border-border rounded-md overflow-hidden bg-white">
+                  <button
+                    onClick={() => toggleCategory(category)}
+                    className="w-full flex items-center justify-between px-3 py-2 bg-muted/30 text-xs font-semibold text-foreground hover:bg-muted/50 transition"
+                  >
+                    {category}
+                    <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", openCategories[category] && "rotate-180")} />
+                  </button>
+                  {openCategories[category] && (
+                    <div className="flex flex-col border-t border-border">
+                      {items.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => setQuery(p.cypher)}
+                          className="w-full text-left px-3 py-2 text-xs transition border-b border-border last:border-b-0 hover:bg-tata-blue/5 focus:bg-tata-blue/5"
+                        >
+                          <div className="font-medium text-tata-blue">{p.title}</div>
+                          <div className="text-[10px] text-muted-foreground mt-0.5 line-clamp-1" title={p.description}>{p.description}</div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
+          {recentQueries.length > 0 && (
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2 font-semibold flex items-center justify-between">
+                Recent Queries
+                <button 
+                  onClick={() => { setRecentQueries([]); localStorage.removeItem("recentCypherQueries"); }}
+                  className="text-[10px] text-destructive hover:underline"
+                >
+                  Clear
+                </button>
+              </div>
+              <div className="space-y-1 max-h-48 overflow-y-auto">
+                {recentQueries.map((q, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setQuery(q)}
+                    className="w-full text-left px-2 py-1.5 text-[11px] rounded bg-muted/30 hover:bg-muted/70 truncate text-muted-foreground border border-transparent hover:border-border transition"
+                    title={q}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </aside>
 
         <div className="flex min-h-0 flex-1 flex-col xl:flex-row">

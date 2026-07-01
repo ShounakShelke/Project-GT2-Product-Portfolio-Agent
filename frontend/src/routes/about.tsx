@@ -10,8 +10,7 @@ import {
   Brain,
   Workflow,
   BookOpen,
-  ArrowRight,
-  Info,
+  ArrowRight
 } from "lucide-react";
 
 export const Route = createFileRoute("/about")({
@@ -67,33 +66,19 @@ const STACK = [
 ];
 
 const ARCH_NODES = [
-  { id: "user", label: "User", x: 8, y: 42, color: "#4F84C4" },
-  { id: "frontend", label: "Frontend", x: 22, y: 42, color: "#4F84C4" },
-  { id: "api", label: "FastAPI", x: 38, y: 42, color: "#12C6B3" },
-  { id: "agent", label: "Portfolio Agent", x: 54, y: 28, color: "#FF9900" },
-  { id: "kg", label: "Neo4j KG", x: 54, y: 56, color: "#12C6B3" },
-  { id: "vector", label: "FAISS Vector DB", x: 70, y: 56, color: "#12C6B3" },
-  { id: "llm", label: "LLM", x: 70, y: 28, color: "#FF9900" },
-  { id: "answer", label: "Final Answer", x: 88, y: 42, color: "#4F84C4" },
+  "User",
+  "React Frontend",
+  "FastAPI Backend",
+  "Agentic Workflow Engine",
+  "Knowledge Base (Spark/Delta)",
+  "Neo4j Knowledge Graph",
+  "FAISS Vector Store",
+  "LLM Services",
+  "Report Generation",
+  "Final Response"
 ];
 
-const ARCH_EDGES = [
-  ["user", "frontend"],
-  ["frontend", "api"],
-  ["api", "agent"],
-  ["api", "kg"],
-  ["agent", "vector"],
-  ["agent", "llm"],
-  ["kg", "vector"],
-  ["llm", "answer"],
-  ["vector", "answer"],
-  ["agent", "answer"],
-];
-
-function AboutPage() {
-  return (
-    <div className="mx-auto max-w-6xl px-6 py-10 space-y-16 relative">
-      <FloatingArchitectureDiagram />
+    <div className="mx-auto max-w-6xl px-6 py-10 space-y-16">
 
       <section className="text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
@@ -162,7 +147,7 @@ function AboutPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.03 }}
-              className="elev-card p-4"
+              className="elev-card p-4 bg-white border border-border shadow-sm rounded-lg"
             >
               <div className="text-sm font-semibold text-foreground">{s.name}</div>
               <div className="mt-1 text-xs text-muted-foreground">{s.detail}</div>
@@ -173,7 +158,7 @@ function AboutPage() {
 
       <section>
         <SectionHeader eyebrow="Data flow" title="Request → grounded answer" />
-        <div className="elev-card p-6">
+        <div className="p-6 bg-white border border-border rounded-lg shadow-sm">
           <ArchitectureDiagramInline />
         </div>
       </section>
@@ -181,121 +166,27 @@ function AboutPage() {
   );
 }
 
-function FloatingArchitectureDiagram() {
-  const [open, setOpen] = useState(true);
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full border border-tata-blue/30 bg-white px-4 py-2.5 text-sm font-medium text-tata-blue shadow-lg hover:shadow-xl transition"
-      >
-        <Info className="h-4 w-4" />
-        Architecture
-      </button>
-    );
-  }
-
+function ArchitectureDiagramInline() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      className="fixed bottom-6 right-6 z-40 w-[min(420px,calc(100vw-2rem))] rounded-2xl border border-border bg-white/95 backdrop-blur shadow-2xl overflow-hidden"
-    >
-      <div className="flex items-center justify-between border-b border-border px-4 py-3 bg-tata-blue/5">
-        <div>
-          <div className="text-sm font-semibold text-foreground">Architecture Overview</div>
-          <div className="text-[11px] text-muted-foreground">How GT2 processes a request</div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted"
-        >
-          Minimize
-        </button>
-      </div>
-      <div className="p-4">
-        <ArchitectureDiagramInline compact />
-        <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
-          User queries flow through FastAPI into specialist agents. Neo4j and FAISS ground responses before the LLM
-          synthesizes a concise, cited answer.
-        </p>
-      </div>
-    </motion.div>
-  );
-}
-
-function ArchitectureDiagramInline({ compact }: { compact?: boolean }) {
-  const height = compact ? 140 : 180;
-
-  return (
-    <div className="relative w-full overflow-x-auto" style={{ height }}>
-      <svg viewBox="0 0 100 70" className="h-full w-full min-w-[320px]">
-        {ARCH_EDGES.map(([from, to]) => {
-          const a = ARCH_NODES.find((n) => n.id === from)!;
-          const b = ARCH_NODES.find((n) => n.id === to)!;
-          return (
-            <line
-              key={`${from}-${to}`}
-              x1={a.x}
-              y1={a.y}
-              x2={b.x}
-              y2={b.y}
-              stroke="#94A3B8"
-              strokeWidth="0.6"
-              markerEnd="url(#arrow)"
-            />
-          );
-        })}
-        <defs>
-          <marker id="arrow" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto">
-            <path d="M0,0 L4,2 L0,4 Z" fill="#94A3B8" />
-          </marker>
-        </defs>
-        {ARCH_NODES.map((node) => (
-          <g key={node.id}>
-            <rect
-              x={node.x - 7}
-              y={node.y - 4}
-              width="14"
-              height="8"
-              rx="2"
-              fill="#FFFFFF"
-              stroke={node.color}
-              strokeWidth="0.8"
-            />
-            <text
-              x={node.x}
-              y={node.y + 0.8}
-              textAnchor="middle"
-              fontSize="2.4"
-              fill="#111827"
-              fontWeight="500"
+    <div className="w-full">
+      <div className="flex flex-col md:flex-row flex-wrap items-center justify-center gap-4 py-8">
+        {ARCH_NODES.map((node, index) => (
+          <div key={node} className="flex flex-col md:flex-row items-center gap-4">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.05 }}
+              className="bg-white border-2 border-tata-blue/20 rounded-xl px-4 py-3 shadow-sm text-center min-w-[160px]"
             >
-              {node.label}
-            </text>
-          </g>
+              <span className="text-sm font-medium text-slate-800">{node}</span>
+            </motion.div>
+            {index < ARCH_NODES.length - 1 && (
+              <ArrowRight className="h-5 w-5 text-tata-blue/40 rotate-90 md:rotate-0" />
+            )}
+          </div>
         ))}
-      </svg>
-      {!compact && (
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-          {ARCH_NODES.map((n, i) => (
-            <div key={n.id} className="flex items-center gap-3">
-              <div
-                className="rounded-lg border bg-background px-3 py-1.5 text-xs text-foreground shadow-sm"
-                style={{ borderColor: n.color }}
-              >
-                {n.label}
-              </div>
-              {i < ARCH_NODES.length - 1 && i !== 3 && i !== 5 && i !== 6 && (
-                <ArrowRight className="h-3 w-3 text-muted-foreground hidden sm:block" />
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -303,8 +194,8 @@ function ArchitectureDiagramInline({ compact }: { compact?: boolean }) {
 function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="mb-5">
-      <div className="text-[11px] uppercase tracking-wider text-tata-blue-2 font-medium">{eyebrow}</div>
-      <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground">{title}</h2>
+      <div className="text-[11px] uppercase tracking-wider text-tata-blue font-medium">{eyebrow}</div>
+      <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">{title}</h2>
     </div>
   );
 }

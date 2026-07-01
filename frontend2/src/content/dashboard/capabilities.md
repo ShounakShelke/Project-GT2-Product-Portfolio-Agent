@@ -1,8 +1,0 @@
-- **OEM Discovery** — recursive domain-bound manufacturer discovery
-- **Portfolio Analysis** — category-grouped registry-backed catalogues
-- **Benchmark Comparison** — side-by-side OEM and model intelligence
-- **Intelligent Search** — hybrid structured + graph + vector retrieval
-- **Report Generation** — analyst-style answers and DOCX exports
-- **Deep Reasoning** — procurement fit, risk, and decision synthesis
-- **Multi-Agent Pipeline** — 16 orchestrated research stages per query
-- **Executive Summaries** — concise recommendations with auditable context
