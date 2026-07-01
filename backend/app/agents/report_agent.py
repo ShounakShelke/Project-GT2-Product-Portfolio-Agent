@@ -5,7 +5,7 @@ from app.schemas.research import AgentReport, ExtractedProduct, OemCoverage, Que
 from app.services.catalog import source_for
 
 
-MISSING = "That information was not found in the verified sources reviewed."
+MISSING = "N/A (not verified)"
 MIN_ANSWER_CHARS = 200
 MAX_ANSWER_BLOCKS = 8
 MINIMUM_ANSWER_CONTEXT = (
@@ -420,13 +420,13 @@ class ReportAgent:
         duty = "regional freight" if "regional" in query else "the requested fleet operation"
         if missing:
             caveat = (
-                f"Among currently verified ingested evidence, {best.product_name} is the strongest recommendation for {duty}. "
-                f"However, the full requested-OEM recommendation is incomplete because {', '.join(missing)} have not been ingested."
+                f"Best fit from available evidence: {best.product_name}. "
+                f"Full requested-OEM comparison is incomplete because {', '.join(missing)} have no ingested product evidence yet."
             )
         else:
             caveat = (
-                f"Among currently verified ingested evidence, {best.product_name} is the strongest recommendation for {duty}. "
-                "All requested OEMs have usable evidence in the current DRAF knowledge base, so the recommendation can compare the available products directly."
+                f"Best fit from available evidence: {best.product_name}. "
+                "All requested OEMs have usable evidence in the current knowledge base, so the comparison can use the available products directly."
             )
 
         return "\n\n".join(
@@ -526,14 +526,17 @@ class ReportAgent:
 
     def _factor_assessment(self, product: ExtractedProduct, label: str) -> str:
         if self._has_value(product, label):
-            return f"Evidence available: {self._value(product, label)}"
-        return f"{MISSING} This creates procurement uncertainty and should be checked directly with the OEM."
+            return f"{self._value(product, label)}"
+        return MISSING
 
     def _sentence_value(self, product: ExtractedProduct, label: str) -> str:
         value = self._value(product, label)
         return value if value.endswith(".") else f"{value}."
 
     def _infrastructure_fit(self, product: ExtractedProduct) -> str:
+    def _infrastructure_fit(self, product: ExtractedProduct) -> str:
+            return self._value(product, "Charging")
+        return MISSING
         if self._has_value(product, "Charging"):
             return f"Charging evidence available: {self._value(product, 'Charging')}"
         return f"{MISSING} Depot charger planning cannot be finalized from the current evidence alone."

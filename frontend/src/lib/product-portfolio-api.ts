@@ -161,6 +161,15 @@ export type TestingDocxPayload = {
   timestamps: { startedAt: string; completedAt: string };
 };
 
+export type GraphHealth = {
+  status?: string;
+  connected: boolean;
+  database?: string;
+  nodeCount?: number;
+  relationshipCount?: number;
+  error?: string;
+};
+
 async function request(path: string, init?: RequestInit) {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -271,6 +280,35 @@ export async function generateTestingDocx(payload: TestingDocxPayload) {
   return (await request("/admin/testing-docx", { method: "POST", body: JSON.stringify(payload) })).blob();
 }
 
+export async function getGraphHealth(): Promise<GraphHealth> {
+  return (await request("/graph/health")).json() as Promise<GraphHealth>;
+}
+
+export async function getGraphPresets() {
+  return (await request("/graph/cypher-presets")).json() as Promise<Array<{ label: string; query: string }>>;
+}
+
+export async function getGraphSummary() {
+  return (await request("/graph/summary")).json() as Promise<Record<string, unknown>>;
+}
+
+export async function runCypherQuery(query: string, params: Record<string, unknown> = {}) {
+  return (await request("/graph/cypher", {
+    method: "POST",
+    body: JSON.stringify({ query, params }),
+  })).json() as Promise<Array<Record<string, unknown>>>;
+}
+
+export async function searchGraph(q: string, limit = 20) {
+  return (await request(`/graph/search?q=${encodeURIComponent(q)}&limit=${limit}`)).json() as Promise<Array<Record<string, unknown>>>;
+}
+
+export async function getGraphNeighborhood(entity: string, depth = 2, limit = 50) {
+  return (await request(
+    `/graph/neighborhood?entity=${encodeURIComponent(entity)}&depth=${depth}&limit=${limit}`,
+  )).json() as Promise<Array<Record<string, unknown>>>;
+}
+
 export const fixedPortfolioColumns = ["Image", "Name", "Application", "Price", "Payload", "GVW", "Passengers", "Range"];
 
 export function downloadBlob(blob: Blob, filename: string) {
@@ -280,4 +318,8 @@ export function downloadBlob(blob: Blob, filename: string) {
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
+}
+
+export function downloadText(content: string, filename: string) {
+  downloadBlob(new Blob([content], { type: "text/markdown;charset=utf-8" }), filename);
 }
