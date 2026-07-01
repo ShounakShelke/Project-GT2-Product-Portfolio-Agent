@@ -104,10 +104,15 @@ class GraphService:
         return rows
 
     async def execute_cypher(self, cypher: str, parameters: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-        """Run an arbitrary Cypher query (read-only, no cache) and return raw rows."""
+        """Run an arbitrary Cypher query (auto-detects read/write) and return raw rows."""
+        cypher_upper = cypher.upper()
+        is_write = any(kw in cypher_upper for kw in ("CREATE ", "MERGE ", "SET ", "DELETE ", "REMOVE ", "DROP "))
+        if is_write:
+            self._cache.clear()
+            
         return await self._run_with_retry(
             lambda tx: tx.run(cypher, parameters or {}),
-            readonly=True,
+            readonly=not is_write,
         )
 
     async def execute_write(self, cypher: str, parameters: dict[str, Any] | None = None) -> list[dict[str, Any]]:

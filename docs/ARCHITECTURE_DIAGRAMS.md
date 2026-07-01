@@ -75,16 +75,16 @@ flowchart TD
 
     %% ── KNOWLEDGE LAYER ──────────────────────────────────────────────────
     subgraph KL["🗄️  Knowledge & Persistence Layer  (Stages 9–10)"]
-        PRS["Stage 9 · ProductRegistryService\n─────────────────────\nSQLite Database\nProducts · Facts · Sources\nImages · Conflicts · Reviews\nIngestion Jobs · Portfolio Snapshots"]
-        KGS["Stage 10 · KnowledgeGraphService\n─────────────────────\nNodes: OEM · Vehicle · Variant\nCategory · Application · Industry\nPowertrain · Competitor · Source\n─────────────────────\nEdges: manufactures/owns\nused_for/supports · competes_with\nbelongs_to · powered_by"]
+        KGS["Stage 9 · KnowledgeGraphService\n─────────────────────\nNeo4j Knowledge KG (Primary)\nEntities, Relationships\nStructured product data\nMarket Intelligence"]
         VS["VectorService\nSemantic embeddings\nLocal FAISS store"]
-        PRS --> KGS
-        PRS --> VS
+        PRS["Stage 10 · ProductRegistryService\n─────────────────────\nSQLite Database (Cache)\nRaw Documents, HTML\nExtracted Text, Hashes\nCrawl History"]
+        KGS --> VS
+        KGS --> PRS
     end
 
     %% ── RETRIEVAL ─────────────────────────────────────────────────────────
-    subgraph RET["🔎  Hybrid Retrieval Assembly  (Stage 11)"]
-        HRS["HybridRetrievalService\n──────────────────────────────\n① Structured Registry (exact)\n② Knowledge Graph (graph paths)\n③ Vector Semantic Search\nPriority: Structured > Graph > Vector"]
+    subgraph RET["🔎  Retrieval Assembly  (Stage 1)"]
+        HRS["RetrievalService\n──────────────────────────────\n① Neo4j Knowledge Graph\n② Vector Search (FAISS)\n③ SQLite Knowledge Cache\nPriority: Neo4j > Vector > SQLite"]
     end
 
     %% ── INTELLIGENCE LAYER ────────────────────────────────────────────────

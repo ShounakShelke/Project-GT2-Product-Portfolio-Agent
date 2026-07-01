@@ -7,13 +7,14 @@ A powerful commercial vehicle product portfolio agent utilizing:
 
 ## Core Features & Capabilities
 
-- **Registry-First Architecture**: DRAF leverages a persistent intelligence platform. Chatbot and Portfolio Generator are wired around a shared `ProductRegistryService` so validated products can be reused instead of rediscovered separately.
-- **Dynamic OEM Discovery**: The system can identify and build intelligence for any commercial vehicle manufacturer globally using NLP entity extraction, removing the hardcoded 34-OEM limitation.
+- **Neo4j-First Architecture**: DRAF uses a persistent intelligence platform centered around a Neo4j Knowledge Graph. The Chatbot and Portfolio Generator search Neo4j first using Cypher, enabling instant responses from previously discovered data.
+- **Continuous Ingestion & Evolution**: The Knowledge Graph continuously improves itself. New queries trigger fallback internet searches (via `sync_company`) whose results are extracted, validated, and merged into Neo4j automatically.
+- **Dynamic OEM Discovery**: The system can identify and build intelligence for any commercial vehicle manufacturer globally using NLP entity extraction.
 - **Multi-Tier Recovery Pipeline**: Automatically fills in missing product dimensions (GVW, Payload, Price, Passengers) via domain-specific heuristic math (e.g. `Payload = GVW - Kerb`), cabin layout assumptions, and a centralized `TieredScraperMixin` for live searches (Tavily/Firecrawl).
 - **Batched Fallback Extraction (Tier 5)**: Utilizes Gemini API inference to process entire arrays of missing product fields in a single HTTP request to significantly reduce latency and API overhead.
-- **Portfolio Generation**: Supports grouped catalogue preview through `POST /portfolio/preview` and downloadable DOCX through `POST /portfolio/docx`. Portfolio reports use fixed business-facing columns: Image, Name, Application, Price, Payload, GVW, Passengers, Range.
-- **Strict Evidence & Validation Bounds**: Enforces hard constraints via `ValidityTester` (ensuring Payload ≤ GVW) and prevents menu/navigation pollution (About Us, Contact Us, etc.) before storage. Portfolio source display is tightened to show only Tier 1 and Tier 2 sources.
-- **Phase-3 Models**: SQLite models natively support OEMs, product variants, facts, sources, images, categories, upcoming models, conflicts, admin reviews, and portfolio report snapshots.
+- **Portfolio Generation**: Supports grouped catalogue preview through `POST /portfolio/preview` and downloadable DOCX through `POST /portfolio/docx`. Portfolio reports use fixed business-facing columns: Image, Name, Category, Application, Fuel, Price, Payload, GVW, Power, Torque, Mileage, Passengers, Range, Warranty, Competitor.
+- **Strict Evidence & Validation Bounds**: Enforces hard constraints via `ValidityTester` (ensuring Payload ≤ GVW) and prevents menu/navigation pollution.
+- **Phase-3 Models**: SQLite functions as a Knowledge Cache storing raw crawl data, HTML, hashes, and change history, while Neo4j stores canonical relationships and specs.
 - **Unified Taxonomy & Category Normalization**: Centralized `data/taxonomy/product_categories.json` normalizes inconsistent OEM vehicle categories into a unified hierarchy, mapped automatically using taxonomy aliases and attributes, allowing unified comparisons across all generated portfolios.
 - **Canonical Local Intercepts**: For specific OEMs like Tata Motors CV, the `PortfolioIntelligenceService` automatically bypasses expensive web scraping when local verified canonical JSON data (`TATA_MOTORS_CV.json`) is available, enabling near-instant, perfect extraction.
 - **Premium Frontend UI**: The frontend is built on React, Vite, TailwindCSS, and TanStack Query, offering a responsive Safari-style top bar, real-time System Log Panel, metrics dashboard, and architecture visualizations.

@@ -116,11 +116,37 @@ function ForceGraphView({
         linkDirectionalArrowRelPos={1}
         linkLabel={(l: any) => l.type}
         onNodeClick={(node: any) => {
-          toast.info(node.name, { description: `Label: ${node.label}` });
+          toast.info(node.name, { description: `Label: ${node.label}\nProps: ${JSON.stringify(node.properties).slice(0, 100)}...` });
         }}
       />
     </div>
   );
+}
+
+function formatCypherObject(val: any): React.ReactNode {
+  if (val === null || val === undefined) return <span className="text-muted-foreground italic">null</span>;
+  if (typeof val !== "object") return String(val);
+
+  if (val._type === "node") {
+    const labels = val.labels?.join(":") || "";
+    const props = Object.entries(val.properties || {})
+      .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
+      .join(", ");
+    return <span className="text-tata-blue">(:{labels} {{{props}}})</span>;
+  }
+  
+  if (val._type === "relationship") {
+    const props = Object.keys(val.properties || {}).length > 0 
+      ? ` {${Object.entries(val.properties).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")}}`
+      : "";
+    return <span className="text-tata-ev">-[{val.type ? `:${val.type}` : ""}{props}]-&gt;</span>;
+  }
+
+  if (Array.isArray(val)) {
+    return <div className="flex flex-col gap-1">{val.map((v, i) => <div key={i}>{formatCypherObject(v)}</div>)}</div>;
+  }
+
+  return JSON.stringify(val);
 }
 
 function ResultTable({ rows }: { rows: CypherRow[] }) {
@@ -146,13 +172,7 @@ function ResultTable({ rows }: { rows: CypherRow[] }) {
             <tr key={ri} className="border-b border-border align-top odd:bg-muted/20 hover:bg-tata-blue/5">
               {cols.map((col) => (
                 <td key={col} className="px-4 py-2 text-foreground font-mono">
-                  {row[col] === null || row[col] === undefined ? (
-                    <span className="text-muted-foreground italic">null</span>
-                  ) : typeof row[col] === "object" ? (
-                    JSON.stringify(row[col])
-                  ) : (
-                    String(row[col])
-                  )}
+                  {formatCypherObject(row[col])}
                 </td>
               ))}
             </tr>
@@ -164,33 +184,40 @@ function ResultTable({ rows }: { rows: CypherRow[] }) {
 }
 
 function buildGraphFromRows(data: CypherRow[]) {
-  const nodesMap = new Map<string, { id: string; name: string; label: string }>();
+  const nodesMap = new Map<string, { id: string; name: string; label: string; properties: any }>();
   const links: { source: string; target: string; type: string }[] = [];
 
-  data.forEach((row) => {
-    Object.entries(row).forEach(([k, val]) => {
-      if (typeof val === "string" && val.trim()) {
-        const id = `${k}:${val}`;
-        if (!nodesMap.has(id)) {
-          nodesMap.set(id, { id, name: val, label: k });
-        }
+  const addNode = (n: any) => {
+    if (n && n._type === "node") {
+      const id = String(n.id);
+      if (!nodesMap.has(id)) {
+        nodesMap.set(id, {
+          id,
+          name: n.properties?.name || n.properties?.model_name || n.properties?.title || id,
+          label: n.labels?.[0] || "Node",
+          properties: n.properties
+        });
       }
-    });
-    if ("oem" in row && "product" in row) {
-      links.push({
-        source: `oem:${row.oem}`,
-        target: `product:${row.product}`,
-        type: "MAKES",
-      });
     }
-    if ("start" in row && "connected" in row) {
+  };
+
+  const traverse = (obj: any) => {
+    if (!obj) return;
+    if (obj._type === "node") addNode(obj);
+    else if (obj._type === "relationship") {
       links.push({
-        source: `start:${row.start}`,
-        target: `connected:${row.connected}`,
-        type: String(row.rel ?? "RELATED"),
+        source: String(obj.start),
+        target: String(obj.end),
+        type: obj.type || "RELATED"
       });
+    } else if (Array.isArray(obj)) {
+      obj.forEach(traverse);
+    } else if (typeof obj === "object") {
+      Object.values(obj).forEach(traverse);
     }
-  });
+  };
+
+  data.forEach((row) => traverse(row));
 
   return { nodes: Array.from(nodesMap.values()), links };
 }

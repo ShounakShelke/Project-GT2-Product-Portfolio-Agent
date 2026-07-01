@@ -37,6 +37,7 @@ from app.schemas.research import (
     SourceRef,
 )
 from app.services.knowledge_graph import KnowledgeGraphService
+from app.services.graph_service import GraphService
 from app.services.live_research import LiveResearchService
 from app.services.recovery.enhanced_pipeline import EnhancedRecoveryPipeline
 from app.services.storage_service import StorageService
@@ -87,9 +88,10 @@ class ResearchAgent:
         self.storage = StorageService()
         self.vector = VectorService()
         self.ingestion = IngestionFramework()
-        self.graph = KnowledgeGraphService()
+        self.graph_builder = KnowledgeGraphService()
+        self.graph_db = GraphService()
         self.live = LiveResearchService()
-        self.retrieval = HybridRetrievalService(self.vector, self.graph)
+        self.retrieval = HybridRetrievalService(self.vector, self.graph_builder)
         self.repository = KnowledgeRepository(session) if session else None
 
     async def run(self, request: QueryRequest) -> AgentReport:
@@ -132,11 +134,73 @@ class ResearchAgent:
                 f"Query classified as {plan.query_type.value} | facets: {facets}", "ok"
             )
 
-        # ── Stage 1: Research Planning ────────────────────────────────────
-        yield log("Building structured research plan…")
+        # ── Stage 1: Neo4j Knowledge Graph Search (Primary) ────────────────
+        yield log("Searching Neo4j Knowledge Graph for existing intelligence…")
         yield {"type": "step", "payload": {"activeStep": 1}}
         await pause()
+        
+        # Fast path: Neo4j Cypher query
+        cypher_query = """
+        MATCH (n)
+        WHERE toLower(n.name) CONTAINS toLower($query) OR toLower(n.model_name) CONTAINS toLower($query)
+        RETURN n
+        LIMIT 20
+        """
+        neo4j_results = await self.graph_db.execute_cypher(cypher_query, parameters={"query": request.query})
+        
+        if neo4j_results:
+            yield log(f"Found {len(neo4j_results)} matching entities in Neo4j. Bypassing web search.", "ok")
+            plan.required_sections = ["standard"]
+            # Proceed directly to final answer generation using Neo4j data
+            
+            # ── Stage 16: Final Answer Generation ────────────────────────────
+            yield log("Generating final consultant-grade answer from Neo4j…")
+            yield {"type": "step", "payload": {"activeStep": 16}}
+            await pause()
+            
+            # Construct a dummy report to hold the answer
+            report = AgentReport(
+                query=request.query,
+                answer="",
+                sources=[],
+                trustScore=95,
+                executiveSummary="",
+                retrievalDiagnostics=RetrievalDiagnostics(
+                    structuredResultsFound=0,
+                    exactResultsFound=0,
+                    vectorResultsFound=0,
+                    graphResultsFound=len(neo4j_results),
+                    sourceCount=0,
+                    productCount=len(neo4j_results)
+                )
+            )
+            
+            # Generate answer using live service but with Neo4j context
+            # We mock 'products' with the neo4j results for the LLM
+            live_answer = await self.live.generate_answer(
+                plan.query,
+                report.answer,
+                [], # documents
+                neo4j_results, # products (from neo4j)
+                report.sources,
+                competitive_benchmarks=[],
+                procurement_assessments=[],
+                risk_assessments=[],
+                decision_summaries=[],
+                response_style=self.style_agent.classify(plan, neo4j_results),
+            )
+            if live_answer:
+                report.answer = live_answer
+                report.executiveSummary = live_answer
+                yield log("LLM synthesis completed with Neo4j context", "ok")
+                
+            yield {"type": "report", "payload": report.model_dump(mode="json")}
+            return
 
+        yield log("No relevant data found in Neo4j. Falling back to internet research…", "warn")
+        
+        # ── Stage 1b: Research Planning (Fallback) ─────────────────────────
+        yield log("Building structured research plan…")
         plan = self.planner.plan(plan)
         sections = ", ".join(plan.required_sections[:4]) if plan.required_sections else "standard"
         yield log(
@@ -543,6 +607,46 @@ class ResearchAgent:
 
         yield log("Research complete.", "ok")
         yield {"type": "report", "payload": report.model_dump(mode="json")}
+
+    async def sync_company(self, company_name: str) -> None:
+        """
+        Autonomous OEM Ingestion Pipeline.
+        Discovers, crawls, extracts, and stores company data into Neo4j and SQLite.
+        """
+        print(f"Starting autonomous ingestion for: {company_name}")
+        
+        # 1. Discover URLs
+        mock_plan = self.router.classify(f"{company_name} trucks and buses portfolio")
+        sources = self.discovery.discover(mock_plan)
+        
+        # 2. Crawl
+        documents = []
+        for source in sources:
+            reader = self.pdf_reader if source.source_type == SourceType.PDF else self.web_reader
+            try:
+                doc = await reader.read(source)
+                documents.append(doc)
+            except Exception as e:
+                print(f"Failed to read {source.source_url}: {e}")
+                
+        # 3. Extract
+        products = await self.extractor.extract(mock_plan, documents)
+        
+        # 4. Store in SQLite Cache
+        self.storage.store_documents(documents)
+        self.storage.store_extractions(products)
+        if self.repository:
+            await self.repository.save_products(products, sources)
+            
+        # 5. Store in Neo4j (Graph Update)
+        entities, relationships = self.graph_builder.build(products)
+        await self.graph_builder.upsert_to_db(entities, relationships, self.graph_db)
+        
+        # 6. Update Embeddings (Vector Search)
+        for doc in documents:
+            await self.vector.index(doc.source_url, doc.raw_text)
+            
+        print(f"Ingestion complete for {company_name}: {len(products)} products, {len(entities)} entities stored.")
 
 
 def encode_event(event: dict) -> str:

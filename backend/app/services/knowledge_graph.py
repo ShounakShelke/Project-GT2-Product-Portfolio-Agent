@@ -222,3 +222,37 @@ class KnowledgeGraphService:
             source_url=source_url,
             evidence_weight=evidence_weight,
         )
+
+    async def upsert_to_db(self, entities: list[GraphEntity], relationships: list[GraphRelationship], graph_service: Any) -> None:
+        """Upsert entities and relationships to Neo4j using MERGE to avoid duplicates."""
+        statements = []
+        
+        # 1. Upsert Entities
+        for entity in entities:
+            cypher = f"""
+            MERGE (n:`{entity.entity_type}` {{key: $key}})
+            SET n.name = $name, n.last_updated = datetime()
+            """
+            statements.append((cypher, {"key": entity.key, "name": entity.name}))
+            
+        # 2. Upsert Relationships
+        for rel in relationships:
+            cypher = f"""
+            MATCH (a {{key: $subject_key}})
+            MATCH (b {{key: $object_key}})
+            MERGE (a)-[r:`{rel.relationship}`]->(b)
+            SET r.source_url = $source_url, r.evidence_weight = $evidence_weight, r.last_updated = datetime()
+            """
+            statements.append((
+                cypher, 
+                {
+                    "subject_key": rel.subject_key,
+                    "object_key": rel.object_key,
+                    "source_url": rel.source_url,
+                    "evidence_weight": rel.evidence_weight
+                }
+            ))
+            
+        if statements:
+            # Execute in batches if large, or all in one transaction
+            await graph_service.execute_in_transaction(statements)

@@ -420,14 +420,34 @@ async def graph_cypher(request: CypherRequest) -> list[dict]:
         await graph.connect()
         rows = await graph.execute_cypher(request.query, request.params)
         # Serialize values to JSON-safe types
+        def serialize(obj):
+            if hasattr(obj, "labels") and hasattr(obj, "element_id"):  # Neo4j Node
+                return {
+                    "_type": "node",
+                    "id": obj.element_id,
+                    "labels": list(obj.labels),
+                    "properties": dict(obj.items())
+                }
+            elif hasattr(obj, "type") and hasattr(obj, "start_node"):  # Neo4j Relationship
+                return {
+                    "_type": "relationship",
+                    "id": obj.element_id,
+                    "type": obj.type,
+                    "start": obj.start_node.element_id,
+                    "end": obj.end_node.element_id,
+                    "properties": dict(obj.items())
+                }
+            elif isinstance(obj, (list, tuple, set)):
+                return [serialize(x) for x in obj]
+            elif isinstance(obj, dict):
+                return {k: serialize(v) for k, v in obj.items()}
+            return obj
+
         result = []
         for row in rows:
             safe = {}
             for k, v in row.items():
-                if hasattr(v, "__iter__") and not isinstance(v, str):
-                    safe[k] = list(v)
-                else:
-                    safe[k] = v
+                safe[k] = serialize(v)
             result.append(safe)
         return result
     except Exception as e:
