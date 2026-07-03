@@ -73,7 +73,7 @@ class ResponseStyleAgent:
             use_narrative=True,
             avoid_sections=["Executive Summary", "Competitive Benchmark", "Risk Analysis", "Decision Matrix"],
             system_instruction=(
-                "Answer naturally in 2-4 paragraphs. "
+                "Answer naturally using pointwise bullet points or tabular format. Use short sentences. Avoid long paragraphs. "
                 "Start directly with the answer. "
                 "Include key specifications relevant to the question. "
                 "End with: 'Conclusion: <one-sentence practical takeaway>' "
@@ -90,13 +90,13 @@ class ResponseStyleAgent:
             use_narrative=True,
             avoid_sections=["Executive Summary", "Risk Analysis", "Decision Matrix"],
             system_instruction=(
-                "Write as a knowledgeable product overview:\n"
+                "Write as a knowledgeable product overview using pointwise bullet points or tabular format. Use short sentences. Avoid long paragraphs.\n"
                 "1. Open with what this vehicle is and who it's for.\n"
-                "2. Cover key specs in flowing prose (not bullet dumps).\n"
+                "2. Cover key specs clearly in points (not long paragraphs).\n"
                 "3. Explain use cases and operational fit.\n"
                 "4. Note any advantages or notable design features.\n"
                 "5. End with: 'Conclusion: <practical recommendation>'\n"
-                "Avoid excessive section headers. Use paragraphs."
+                "Use bullet points or tabular format. Use short sentences. Avoid long paragraphs."
             )
         )
 
@@ -136,7 +136,7 @@ class ResponseStyleAgent:
                 "- Cost/operational tradeoffs\n"
                 "- Clear recommendation with justification\n"
                 "- Conclusion: <actionable decision guidance>\n"
-                "Use narrative paragraphs. Include tables only if comparing >2 options."
+                "Use pointwise format or tables. Keep sentences short and explanatory. Avoid long paragraphs."
             )
         )
 
@@ -241,8 +241,8 @@ class ResponseStyleAgent:
             use_narrative=True,
             avoid_sections=[],
             system_instruction=(
-                "Answer naturally and conversationally.\n"
-                "Adapt structure to what the question needs.\n"
+                "Answer naturally and clearly.\n"
+                "Use proper pointwise or tabular format with short explanatory sentences. Avoid long paragraphs.\n"
                 "End with a practical takeaway if relevant."
             )
         )

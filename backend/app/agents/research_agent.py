@@ -393,8 +393,7 @@ class ResearchAgent:
         yield log("Updating vehicle-intelligence knowledge graph…")
         yield {"type": "step", "payload": {"activeStep": 10}}
         await pause()
-
-        entities, relationships = self.graph.build(products)
+        entities, relationships = self.graph_builder.build(products)
         yield log(
             f"Knowledge graph: {len(entities)} entities, "
             f"{len(relationships)} relationships indexed",

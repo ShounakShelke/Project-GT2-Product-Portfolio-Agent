@@ -78,6 +78,8 @@ const ARCH_NODES = [
   "Final Response"
 ];
 
+function AboutPage() {
+  return (
     <div className="mx-auto max-w-6xl px-6 py-10 space-y-16">
 
       <section className="text-center">

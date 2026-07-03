@@ -1,7 +1,6 @@
 from dataclasses import dataclass
-
+from typing import Any
 from app.schemas.enums import VerificationStatus
-from app.schemas.research import ExtractedProduct
 
 
 @dataclass(frozen=True)

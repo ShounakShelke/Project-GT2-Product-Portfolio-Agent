@@ -132,7 +132,7 @@ function formatCypherObject(val: any): React.ReactNode {
     const props = Object.entries(val.properties || {})
       .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
       .join(", ");
-    return <span className="text-tata-blue">(:{labels} {{{props}}})</span>;
+    return <span className="text-tata-blue">(:{labels} {"{"}{props}{"}"})</span>;
   }
   
   if (val._type === "relationship") {

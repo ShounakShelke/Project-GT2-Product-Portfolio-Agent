@@ -79,19 +79,9 @@ function extractFacts(report: AgentReport, max = 4): string[] {
 
 /** Transform verbose backend answers into concise, structured markdown. */
 export function formatConciseAnswer(report: AgentReport): string {
-  const summaryPoints = extractBullets(report);
-  const recommendations = extractRecommendations(report);
-  const facts = extractFacts(report);
-
-  const sections = [
-    "## Summary",
-    summaryPoints.map(bullet).filter(Boolean).join("\n") || bullet(report.executiveSummary || report.answer.split("\n")[0] || "Analysis complete."),
-    "",
-    "## Recommendations",
-    numbered(recommendations) || "1. Review the cited sources before procurement decisions.",
-    "",
-    "## Key Facts",
-    facts.map((fact) => `- ${fact}`).join("\n") || "- See sources below for verified details.",
+  const sections: string[] = [
+    "## Response",
+    report.answer.trim() || "Analysis complete."
   ];
 
   return sections.join("\n").trim();

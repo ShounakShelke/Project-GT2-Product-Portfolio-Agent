@@ -1,0 +1,38 @@
+{
+  "oems": [
+    {
+      "name": "Tata Motors",
+      "country": "India",
+      "headquarters": "Mumbai, Maharashtra",
+      "website": "https://www.tatamotors.com",
+      "sources": {
+        "headquarters": ["https://www.tatamotors.com/about-us/"]
+      },
+      "vehicles": [
+        {
+          "model_name": "Tata Ace Gold",
+          "category": "SCV",
+          "launch_date": "2020",
+          "product_url": "https://smallcommercialvehicles.tatamotors.com/product/tata-ace-gold",
+          "brochure_url": "",
+          "specifications": {
+            "payload": "710 kg",
+            "gvw": "1615 kg"
+          },
+          "sources": {
+            "payload": ["https://smallcommercialvehicles.tatamotors.com/product/tata-ace-gold"],
+            "gvw": ["https://smallcommercialvehicles.tatamotors.com/product/tata-ace-gold"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ashok Leyland",
+      "country": "India",
+      "headquarters": "Chennai, Tamil Nadu",
+      "website": "https://www.ashokleyland.com",
+      "sources": {},
+      "vehicles": []
+    }
+  ]
+}
