@@ -1,0 +1,27 @@
+2026-07-03 17:12:43,064 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:12:45,179 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:13:52,379 - pipelines.rag_pipeline - WARNING - Empty context found. Returning fallback.
+2026-07-03 17:19:33,250 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:19:35,345 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:19:48,780 - pipelines.rag_pipeline - WARNING - Empty context found. Returning fallback.
+2026-07-03 17:21:25,916 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:21:28,045 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:21:38,990 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:22:50,956 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:23:27,537 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:23:48,672 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:23:50,772 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:23:50,963 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:23:52,032 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:24:27,545 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:24:50,967 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:25:27,549 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:25:50,977 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:26:21,993 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:26:27,553 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:27:23,393 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:27:25,480 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:31:49,181 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:31:52,577 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 22:00:40,880 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 22:00:43,030 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.

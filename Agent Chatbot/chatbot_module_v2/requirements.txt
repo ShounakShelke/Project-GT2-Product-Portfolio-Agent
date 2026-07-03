@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic
+openai
+neo4j
+sqlalchemy
+requests
+beautifulsoup4
