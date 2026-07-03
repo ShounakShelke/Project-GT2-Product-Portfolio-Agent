@@ -1,13 +1,87 @@
-# Architecture
+# System Architecture Overview
 
-The system uses a highly decoupled stack:
+This document describes the architectural transition of the OEM Portfolio Intelligence Agent system.
 
-- **Frontend**: React (TanStack Start), TailwindCSS, Force Graph 2D.
-- **Backend**: FastAPI (Python), httpx.
-- **Knowledge Graph (Primary)**: Neo4j (`neo4j://127.0.0.1:7687`).
-- **Local DB (Cache/Raw Store)**: SQLite (`draf_local.db`).
-- **Vector Search**: FAISS.
-- **Inference**: Configurable LLM via `/chat/completions`.
+## 1. Current System Architecture (As-Is)
 
-Data flows from:
-User -> Query Router -> Neo4j Search -> Vector Search (FAISS) -> SQLite Knowledge Cache -> Internet Search -> Crawler -> Extraction -> Validation -> Neo4j KG Update -> Embedding Update -> Final Response.
+The current architecture follows a traditional, sequential monolith pattern where a central controller manages the flow of execution.
+
+```text
+User Query
+     │
+     ▼
+Frontend (React)
+     │
+     ▼
+FastAPI Backend
+     │
+     ▼
+Main Chatbot Pipeline
+     │
+     ├── Query Understanding
+     ├── Information Retrieval
+     ├── Validation
+     ├── Analysis
+     ├── Report Generation
+     └── Response Formatting
+```
+
+### Current Components
+* **Frontend**: React, TailwindCSS, Vite
+* **Backend**: FastAPI, Python
+* **Databases**: SQLite, Neo4j (under integration)
+* **AI Components**: LLM, RAG Pipeline, Embedding Model, Knowledge Graph
+
+### Current Orchestration Limitations
+Currently, execution is managed by a single pipeline controller.
+* Single orchestrator point of failure
+* Sequential, blocking execution
+* Limited observability into intermediate states
+* Limited scalability for complex reasoning tasks
+
+---
+
+## 2. Proposed Agentic Architecture (To-Be)
+
+The proposed architecture moves to a fully agentic model where specialized, autonomous agents handle specific domains of the workflow.
+
+```text
+                        ┌──────────────────┐
+                        │      User        │
+                        └────────┬─────────┘
+                                 │
+                                 ▼
+                    ┌──────────────────────┐
+                    │   API Gateway Layer  │
+                    └────────┬─────────────┘
+                             │
+                             ▼
+                    ┌──────────────────────┐
+                    │   Agent Orchestrator │
+                    └────────┬─────────────┘
+                             │
+       ┌─────────────────────┼─────────────────────┐
+       │                     │                     │
+       ▼                     ▼                     ▼
+Query Planner        Research Agent      KG Agent
+       │                     │                     │
+       ▼                     ▼                     ▼
+Validation Agent    Retrieval Agent    Neo4j Graph
+       │                     │
+       ▼                     ▼
+Comparative Agent    Vector Database
+       │
+       ▼
+Portfolio Agent
+       │
+       ▼
+Report Formatter Agent
+       │
+       ▼
+Frontend Response
+```
+
+### Key Enhancements
+* **Decoupled Responsibilities**: Each agent is an expert in its domain.
+* **Parallel Execution**: Research, Retrieval, and KG Agents can operate concurrently.
+* **Resilience**: Failure in one branch can be caught and handled by the Orchestrator without crashing the pipeline.
