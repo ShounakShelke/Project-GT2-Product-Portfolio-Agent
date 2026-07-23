@@ -1,0 +1,298 @@
+{
+  "query": "Generate a procurement recommendation for a fleet operator choosing between Volvo, Scania, Tata, Ashok Leyland, and Daimler India commercial vehicle platforms.",
+  "answer": "Among currently verified ingested evidence, Volvo FM Electric is the strongest recommendation for the requested fleet operation. However, the full requested-OEM recommendation is only partially trusted because Ashok Leyland, Daimler India have not been ingested.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric | Can be evaluated |\n| Scania | Verified evidence available | Scania Battery Electric Truck, Scania 45R Electric | Can be evaluated |\n| Tata | Verified evidence available | Tata Signa 5530.S, Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV | Can be evaluated |\n| Ashok Leyland | Configured OEM, but no verified product evidence ingested yet. | None | Cannot fairly evaluate yet |\n| Daimler India | Configured OEM, but no verified product evidence ingested yet. | None | Cannot fairly evaluate yet |\n\nVolvo FM Electric leads the verified shortlist because its current evidence connects product capability to fleet use: use cases are Regional distribution, Urban high-capacity transport, Container transport, Crane services, range is Up to 470 km, battery information is 360-540 kWh, 4-6 batteries, and charging information is CCS 350 kW, 20-80% in around 65 min. Those facts matter because procurement should validate route length, loading pattern, charger access, service coverage, and total operating cost before a platform is selected.\n\nThe missing OEMs are decision blockers, not losing competitors. They should enter the procurement comparison only after DRAF ingests official product pages, brochures, PDFs, or specification sheets and extracts verified product evidence for them.\n\nResearch Insights\nThe most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment.",
+  "executiveSummary": "Among currently verified ingested evidence, Volvo FM Electric is the strongest recommendation for the requested fleet operation. However, the full requested-OEM recommendation is only partially trusted because Ashok Leyland, Daimler India have not been ingested.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric | Can be evaluated |\n| Scania | Verified evidence available | Scania Battery Electric Truck, Scania 45R Electric | Can be evaluated |\n| Tata | Verified evidence available | Tata Signa 5530.S, Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV | Can be evaluated |\n| Ashok Leyland | Configured OEM, but no verified product evidence ingested yet. | None | Cannot fairly evaluate yet |\n| Daimler India | Configured OEM, but no verified product evidence ingested yet. | None | Cannot fairly evaluate yet |\n\nVolvo FM Electric leads the verified shortlist because its current evidence connects product capability to fleet use: use cases are Regional distribution, Urban high-capacity transport, Container transport, Crane services, range is Up to 470 km, battery information is 360-540 kWh, 4-6 batteries, and charging information is CCS 350 kW, 20-80% in around 65 min. Those facts matter because procurement should validate route length, loading pattern, charger access, service coverage, and total operating cost before a platform is selected.\n\nThe missing OEMs are decision blockers, not losing competitors. They should enter the procurement comparison only after DRAF ingests official product pages, brochures, PDFs, or specification sheets and extracts verified product evidence for them.\n\nResearch Insights\nThe most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment.",
+  "keyFindings": [
+    {
+      "label": "Tata Ace EV",
+      "a": "EVOGEN battery-electric powertrain"
+    },
+    {
+      "label": "Tata Prima E.55S",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Tata Signa 5530.S",
+      "a": "Diesel"
+    },
+    {
+      "label": "Tata Ultra E.12",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Scania 45R Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Scania Battery Electric Truck",
+      "a": "Battery electric"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "EVOGEN battery-electric powertrain",
+      "b": "Battery electric"
+    },
+    {
+      "label": "Power",
+      "a": "REJECT",
+      "b": "REJECT"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "21.3 kWh LFP battery",
+      "b": "REJECT"
+    },
+    {
+      "label": "Range",
+      "a": "154 km certified range",
+      "b": "REJECT"
+    },
+    {
+      "label": "Charging",
+      "a": "REJECT",
+      "b": "REJECT"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "1,840 kg gross vehicle weight",
+      "b": "55-tonne class indicated by E.55S naming and official fleet delivery announcements"
+    },
+    {
+      "label": "Payload",
+      "a": "600 kg payload",
+      "b": "REJECT"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Last-mile delivery and urban e-cargo logistics",
+      "b": "Zero-emission freight transport"
+    },
+    {
+      "label": "Torque",
+      "a": "REJECT",
+      "b": "REJECT"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "EVOGEN powertrain",
+        "Certified 154 km range",
+        "600 kg payload"
+      ]
+    },
+    {
+      "entity": "Tata Prima E.55S",
+      "points": [
+        "I-MOEV architecture",
+        "Electric prime mover"
+      ]
+    },
+    {
+      "entity": "Tata Signa 5530.S",
+      "points": [
+        "Signa cabin",
+        "Heavy GCW class",
+        "Tata CV service ecosystem"
+      ]
+    },
+    {
+      "entity": "Tata Ultra E.12",
+      "points": [
+        "Electric truck platform"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "Charging",
+        "Power",
+        "Torque"
+      ]
+    },
+    {
+      "entity": "Tata Prima E.55S",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "Tata Signa 5530.S",
+      "points": [
+        "Battery Capacity",
+        "Charging"
+      ]
+    },
+    {
+      "entity": "Tata Ultra E.12",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    }
+  ],
+  "recommendation": "Among currently verified ingested evidence, Volvo FM Electric is the strongest recommendation for the requested fleet operation. However, the full requested-OEM recommendation is only partially trusted because Ashok Leyland, Daimler India have not been ingested.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric | Can be evaluated |\n| Scania | Verified evidence available | Scania Battery Electric Truck, Scania 45R Electric | Can be evaluated |\n| Tata | Verified evidence available | Tata Signa 5530.S, Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV | Can be evaluated |\n| Ashok Leyland | Configured OEM, but no verified product evidence ingested yet. | None | Cannot fairly evaluate yet |\n| Daimler India | Configured OEM, but no verified product evidence ingested yet. | None | Cannot fairly evaluate yet |\n\nVolvo FM Electric leads the verified shortlist because its current evidence connects product capability to fleet use: use cases are Regional distribution, Urban high-capacity transport, Container transport, Crane services, range is Up to 470 km, battery information is 360-540 kWh, 4-6 batteries, and charging information is CCS 350 kW, 20-80% in around 65 min. Those facts matter because procurement should validate route length, loading pattern, charger access, service coverage, and total operating cost before a platform is selected.\n\nThe missing OEMs are decision blockers, not losing competitors. They should enter the procurement comparison only after DRAF ingests official product pages, brochures, PDFs, or specification sheets and extracts verified product evidence for them.",
+  "sources": [
+    {
+      "title": "Tata Motors - Tata Ace EV product note",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "official": true,
+      "snippet": "Official Tata Ace EV product note lists certified range, GVW, payload and EVOGEN powertrain details.",
+      "accessedAt": "2026-06-05",
+      "confidence": 94,
+      "type": "PDF",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Tata Motors - Tata Ace EV brochure",
+      "url": "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/ace_ev_brochure_hr_rgp_lowres.pdf?VersionId=LAT9H7Pg5V8JAUXFIo7na5ymc3bpMwbh",
+      "official": true,
+      "snippet": "Official Tata Ace EV brochure lists battery capacity as 21.3 kWh and payload as 600 kg.",
+      "accessedAt": "2026-06-05",
+      "confidence": 90,
+      "type": "PDF",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Tata Trucks - Next-generation trucks launch",
+      "url": "https://trucks.tatamotors.com/trucks-launch",
+      "official": true,
+      "snippet": "Tata launched Tata Trucks.ev, India's widest electric truck range based on I-MOEV architecture.",
+      "accessedAt": "2026-06-05",
+      "confidence": 88,
+      "type": "Web",
+      "evidenceCount": 7
+    },
+    {
+      "title": "Tata Motors - Signa 5530.S leaflet",
+      "url": "https://trucks.tatamotors.com/assets/trucks/files/brochures/2023-10/signa-leaflet.pdf",
+      "official": true,
+      "snippet": "Tata Signa leaflet lists model Signa 5530.S and gross vehicle weight of 55,000 kg.",
+      "accessedAt": "2026-06-05",
+      "confidence": 94,
+      "type": "PDF",
+      "evidenceCount": 2
+    },
+    {
+      "title": "Tata Trucks - Tata Signa 5530.S",
+      "url": "https://trucks.tatamotors.com/tata-trucks/tractor-trailers/tata-signa-5530s-4x2/overview.aspx",
+      "official": true,
+      "snippet": "Official Tata Trucks product page for Tata Signa 5530.S tractor-trailer.",
+      "accessedAt": "2026-06-05",
+      "confidence": 92,
+      "type": "Web",
+      "evidenceCount": 3
+    },
+    {
+      "title": "Scania Group - Electric trucks",
+      "url": "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
+      "official": true,
+      "snippet": "Scania lists battery-electric truck technical specifications including power, batteries, charging, range and GTW.",
+      "accessedAt": "2026-06-05",
+      "confidence": 96,
+      "type": "Web",
+      "evidenceCount": 17
+    },
+    {
+      "title": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "official": true,
+      "snippet": null,
+      "accessedAt": "2026-06-05",
+      "confidence": 75,
+      "type": "Web",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Volvo Trucks - Volvo FM Electric",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "official": true,
+      "snippet": "Volvo FM Electric specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh, range up to 470 km, and CCS charging at 350 kW from 20-80% in around 65 minutes.",
+      "accessedAt": "2026-06-05",
+      "confidence": 96,
+      "type": "Web",
+      "evidenceCount": 10
+    }
+  ],
+  "trust": {
+    "score": 70,
+    "evidenceCount": 43,
+    "officialSources": 6,
+    "crossVerification": "Partial",
+    "level": "SOMEHOW_TRUSTED",
+    "missingInformation": 7,
+    "conflictingInformation": 0,
+    "status": "SOMEHOW_TRUSTED",
+    "badge": "ORANGE"
+  },
+  "oemCoverage": [
+    {
+      "oem": "Volvo Trucks",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Volvo FM Electric",
+        "Volvo FH Electric",
+        "Volvo FL Electric"
+      ],
+      "sourcesFound": 2,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    },
+    {
+      "oem": "Scania",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Scania Battery Electric Truck",
+        "Scania 45R Electric"
+      ],
+      "sourcesFound": 1,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    },
+    {
+      "oem": "Tata Motors Commercial Vehicles",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Tata Signa 5530.S",
+        "Tata Prima E.55S",
+        "Tata Ultra E.12",
+        "Tata Ace EV"
+      ],
+      "sourcesFound": 3,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    },
+    {
+      "oem": "ASHOK LEYLAND LIMITED",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Configured OEM, but no verified product evidence ingested yet.",
+      "productsEvaluated": [],
+      "sourcesFound": 0,
+      "procurementUse": "Cannot fairly evaluate yet",
+      "notes": "Run ingestion for official webpages, brochures, PDFs, or catalog sources before procurement scoring."
+    },
+    {
+      "oem": "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Configured OEM, but no verified product evidence ingested yet.",
+      "productsEvaluated": [],
+      "sourcesFound": 0,
+      "procurementUse": "Cannot fairly evaluate yet",
+      "notes": "Run ingestion for official webpages, brochures, PDFs, or catalog sources before procurement scoring."
+    }
+  ],
+  "researchId": "14bab51d-3f89-4ed5-a008-f419ed23fe8b"
+}

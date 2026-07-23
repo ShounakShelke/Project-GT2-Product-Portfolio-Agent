@@ -1,87 +1,13 @@
-# System Architecture Overview
+# Architecture
 
-This document describes the architectural transition of the OEM Portfolio Intelligence Agent system.
+The GT2 Portfolio Project has been upgraded to a professional, production-grade architecture.
 
-## 1. Current System Architecture (As-Is)
+## Key Components
 
-The current architecture follows a traditional, sequential monolith pattern where a central controller manages the flow of execution.
+1. **Model Manager:** A centralized Singleton architecture for LLM integration. Ensures consistency and reduces duplicate code.
+2. **Repository Context Manager:** Intelligent context retrieval reading from a local Obsidian Vault, ensuring the LLM only gets the data it needs.
+3. **Answer Generation Engine:** An auto-formatting pipeline that detects query intent and formats answers appropriately (Comparisons, Tech Explanations, etc.).
+4. **Portfolio Modes:** Four distinct modes of generation scaling from ultra-fast token-optimized bullets to comprehensive executive summaries with charts.
 
-```text
-User Query
-     │
-     ▼
-Frontend (React)
-     │
-     ▼
-FastAPI Backend
-     │
-     ▼
-Main Chatbot Pipeline
-     │
-     ├── Query Understanding
-     ├── Information Retrieval
-     ├── Validation
-     ├── Analysis
-     ├── Report Generation
-     └── Response Formatting
-```
-
-### Current Components
-* **Frontend**: React, TailwindCSS, Vite
-* **Backend**: FastAPI, Python
-* **Databases**: SQLite, Neo4j (under integration)
-* **AI Components**: LLM, RAG Pipeline, Embedding Model, Knowledge Graph
-
-### Current Orchestration Limitations
-Currently, execution is managed by a single pipeline controller.
-* Single orchestrator point of failure
-* Sequential, blocking execution
-* Limited observability into intermediate states
-* Limited scalability for complex reasoning tasks
-
----
-
-## 2. Proposed Agentic Architecture (To-Be)
-
-The proposed architecture moves to a fully agentic model where specialized, autonomous agents handle specific domains of the workflow.
-
-```text
-                        ┌──────────────────┐
-                        │      User        │
-                        └────────┬─────────┘
-                                 │
-                                 ▼
-                    ┌──────────────────────┐
-                    │   API Gateway Layer  │
-                    └────────┬─────────────┘
-                             │
-                             ▼
-                    ┌──────────────────────┐
-                    │   Agent Orchestrator │
-                    └────────┬─────────────┘
-                             │
-       ┌─────────────────────┼─────────────────────┐
-       │                     │                     │
-       ▼                     ▼                     ▼
-Query Planner        Research Agent      KG Agent
-       │                     │                     │
-       ▼                     ▼                     ▼
-Validation Agent    Retrieval Agent    Neo4j Graph
-       │                     │
-       ▼                     ▼
-Comparative Agent    Vector Database
-       │
-       ▼
-Portfolio Agent
-       │
-       ▼
-Report Formatter Agent
-       │
-       ▼
-Frontend Response
-```
-
-### Key Enhancements
-* **Decoupled Responsibilities**: Each agent is an expert in its domain.
-* **Parallel Execution**: Research, Retrieval, and KG Agents can operate concurrently.
-* **Resilience**: Failure in one branch can be caught and handled by the Orchestrator without crashing the pipeline.
+## Data Flow
+User Query -> Intent Detection -> Repository Context Retrieval (Obsidian) -> LLM Processing -> Answer Strategy Formatting -> Response Output.

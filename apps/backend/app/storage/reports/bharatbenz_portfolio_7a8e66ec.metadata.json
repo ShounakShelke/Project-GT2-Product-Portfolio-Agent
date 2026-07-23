@@ -1,0 +1,734 @@
+{
+  "report": "bharatbenz_portfolio_7a8e66ec.docx",
+  "generated_at": "2026-06-26T17:13:56",
+  "fields": [
+    {
+      "vehicle": "BharatBenz 1017 HT",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1017 HT",
+      "field": "Name",
+      "value": "BharatBenz 1017 HT (LCV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1017 HT",
+      "field": "Application",
+      "value": "Regional distribution, Small fleet operations, Goods transport",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1017 HT",
+      "field": "Price",
+      "value": "\u20b914.5\u201316.5 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1017 HT",
+      "field": "Payload",
+      "value": "5100 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1017 HT",
+      "field": "GVW",
+      "value": "9700 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1017 HT",
+      "field": "Passengers",
+      "value": "Driver + 1 Passenger",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1017 HT",
+      "field": "Range",
+      "value": "600 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1215 R",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1215 R",
+      "field": "Name",
+      "value": "BharatBenz 1215 R (LCV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1215 R",
+      "field": "Application",
+      "value": "Regional distribution, Small fleet operations, Goods transport",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1215 R",
+      "field": "Price",
+      "value": "\u20b916.0\u201318.5 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1215 R",
+      "field": "Payload",
+      "value": "5700 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1215 R",
+      "field": "GVW",
+      "value": "11995 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1215 R",
+      "field": "Passengers",
+      "value": "Driver + 1 Passenger",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1215 R",
+      "field": "Range",
+      "value": "650 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/light-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1415 R",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1415 R",
+      "field": "Name",
+      "value": "BharatBenz 1415 R (ICV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1415 R",
+      "field": "Application",
+      "value": "General freight, Regional logistics, Medium-distance haul",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1415 R",
+      "field": "Price",
+      "value": "\u20b917.5\u201320.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1415 R",
+      "field": "Payload",
+      "value": "7600 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1415 R",
+      "field": "GVW",
+      "value": "13995 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1415 R",
+      "field": "Passengers",
+      "value": "Driver + 1 Passenger",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1415 R",
+      "field": "Range",
+      "value": "700 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1617 R",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1617 R",
+      "field": "Name",
+      "value": "BharatBenz 1617 R (ICV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1617 R",
+      "field": "Application",
+      "value": "General freight, Regional logistics, Medium-distance haul",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1617 R",
+      "field": "Price",
+      "value": "\u20b920.0\u201324.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1617 R",
+      "field": "Payload",
+      "value": "9400 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1617 R",
+      "field": "GVW",
+      "value": "15995 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1617 R",
+      "field": "Passengers",
+      "value": "Driver + 1 Passenger",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1617 R",
+      "field": "Range",
+      "value": "750 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1917 R",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1917 R",
+      "field": "Name",
+      "value": "BharatBenz 1917 R (MCV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1917 R",
+      "field": "Application",
+      "value": "Tipper operations, Construction materials, Specialized cargo",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1917 R",
+      "field": "Price",
+      "value": "\u20b925.0\u201330.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1917 R",
+      "field": "Payload",
+      "value": "12400 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1917 R",
+      "field": "GVW",
+      "value": "18995 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1917 R",
+      "field": "Passengers",
+      "value": "Driver + 1 Passenger",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 1917 R",
+      "field": "Range",
+      "value": "900 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/medium-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 2823 C Tipper",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "OEM Verified",
+      "source_url": "https://5.imimg.com/data5/SELLER/Default/2024/2/391659153/AZ/MV/GP/62718392/bharatbenz-1217c-tipper-truck-500x500.png"
+    },
+    {
+      "vehicle": "BharatBenz 2823 C Tipper",
+      "field": "Name",
+      "value": "BharatBenz 2823 C Tipper (HCV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 2823 C Tipper",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 2823 C Tipper",
+      "field": "Price",
+      "value": "\u20b932.0\u201338.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 2823 C Tipper",
+      "field": "Payload",
+      "value": "16000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 2823 C Tipper",
+      "field": "GVW",
+      "value": "28000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 2823 C Tipper",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 2823 C Tipper",
+      "field": "Range",
+      "value": "600 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 3128 R",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 3128 R",
+      "field": "Name",
+      "value": "BharatBenz 3128 R (HCV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 3128 R",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 3128 R",
+      "field": "Price",
+      "value": "\u20b935.0\u201342.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 3128 R",
+      "field": "Payload",
+      "value": "21000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 3128 R",
+      "field": "GVW",
+      "value": "30995 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 3128 R",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 3128 R",
+      "field": "Range",
+      "value": "1000 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 3523 C Tipper",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "Unknown",
+      "source_url": "https://tridenttrucking.com/wp-content/uploads/2025/02/3523R-2-768x434.jpg.webp"
+    },
+    {
+      "vehicle": "BharatBenz 3523 C Tipper",
+      "field": "Name",
+      "value": "BharatBenz 3523 C Tipper (HCV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 3523 C Tipper",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 3523 C Tipper",
+      "field": "Price",
+      "value": "\u20b938.0\u201344.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 3523 C Tipper",
+      "field": "Payload",
+      "value": "22000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 3523 C Tipper",
+      "field": "GVW",
+      "value": "35000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 3523 C Tipper",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 3523 C Tipper",
+      "field": "Range",
+      "value": "500 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tippers/"
+    },
+    {
+      "vehicle": "BharatBenz 4228 R",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 4228 R",
+      "field": "Name",
+      "value": "BharatBenz 4228 R (HCV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 4228 R",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 4228 R",
+      "field": "Price",
+      "value": "\u20b942.0\u201350.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 4228 R",
+      "field": "Payload",
+      "value": "28000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 4228 R",
+      "field": "GVW",
+      "value": "41995 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 4228 R",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 4228 R",
+      "field": "Range",
+      "value": "1200 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/heavy-duty-trucks/"
+    },
+    {
+      "vehicle": "BharatBenz 4940 TT",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 4940 TT",
+      "field": "Name",
+      "value": "BharatBenz 4940 TT (HCV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 4940 TT",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 4940 TT",
+      "field": "Price",
+      "value": "\u20b946.0\u201355.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 4940 TT",
+      "field": "Payload",
+      "value": "40000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 4940 TT",
+      "field": "GVW",
+      "value": "49000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 4940 TT",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 4940 TT",
+      "field": "Range",
+      "value": "1400 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 5528 TT",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 5528 TT",
+      "field": "Name",
+      "value": "BharatBenz 5528 TT (HCV)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 5528 TT",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 5528 TT",
+      "field": "Price",
+      "value": "\u20b952.0\u201362.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 5528 TT",
+      "field": "Payload",
+      "value": "49000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 5528 TT",
+      "field": "GVW",
+      "value": "55000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 5528 TT",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz 5528 TT",
+      "field": "Range",
+      "value": "1500 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/trucks/tractor-trailers/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1017",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "Unknown",
+      "source_url": "https://tridenttrucking.com/wp-content/uploads/2025/02/1017-STAFF-BUS-2-768x434.jpg.webp"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1017",
+      "field": "Name",
+      "value": "BharatBenz Bus 1017 (BUS)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1017",
+      "field": "Application",
+      "value": "Inter-city transport, Passenger routes, Fleet operations",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1017",
+      "field": "Price",
+      "value": "\u20b918.0\u201324.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1017",
+      "field": "Payload",
+      "value": "5000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1017",
+      "field": "GVW",
+      "value": "9995 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1017",
+      "field": "Passengers",
+      "value": "35 Seats",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1017",
+      "field": "Range",
+      "value": "700 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1524",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "Unknown",
+      "source_url": "https://www.daimlertruck.com/fileadmin/_processed_/9/b/csm_screenview_e9faa85fb1.jpeg"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1524",
+      "field": "Name",
+      "value": "BharatBenz Bus 1524 (BUS)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1524",
+      "field": "Application",
+      "value": "Inter-city transport, Passenger routes, Fleet operations",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1524",
+      "field": "Price",
+      "value": "\u20b926.0\u201335.0 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1524",
+      "field": "Payload",
+      "value": "8000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1524",
+      "field": "GVW",
+      "value": "15995 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1524",
+      "field": "Passengers",
+      "value": "45 Seats",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    },
+    {
+      "vehicle": "BharatBenz Bus 1524",
+      "field": "Range",
+      "value": "900 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/buses/"
+    }
+  ]
+}

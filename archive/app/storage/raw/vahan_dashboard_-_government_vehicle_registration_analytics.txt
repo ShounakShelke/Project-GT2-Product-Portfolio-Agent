@@ -1,0 +1,1 @@
+Vahan Dashboard is an official Government of India vehicle registration analytics source. DRAF uses it as a government reference point for vehicle registration and market-presence context alongside official OEM product evidence.

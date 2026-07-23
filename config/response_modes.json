@@ -1,0 +1,58 @@
+{
+ "Portfolio_V1": {
+ "max_tokens": 200,
+ "reasoning_depth": "low",
+ "formatting_level": "fast_response",
+ "table_limit": 1,
+ "summary_enabled": false,
+ "swot_enabled": false,
+ "executive_summary_enabled": false,
+ "recommendation_enabled": true,
+ "sources_enabled": false,
+ "decision_matrix_enabled": false,
+ "risk_matrix_enabled": false,
+ "future_outlook_enabled": false
+ },
+ "Portfolio_V1_MAX": {
+ "max_tokens": 450,
+ "reasoning_depth": "medium",
+ "formatting_level": "structured_quick_answer",
+ "table_limit": 2,
+ "summary_enabled": true,
+ "swot_enabled": false,
+ "executive_summary_enabled": true,
+ "recommendation_enabled": true,
+ "sources_enabled": true,
+ "decision_matrix_enabled": false,
+ "risk_matrix_enabled": false,
+ "future_outlook_enabled": false
+ },
+ "Portfolio_V2": {
+ "max_tokens": 900,
+ "reasoning_depth": "high",
+ "formatting_level": "professional_answer",
+ "table_limit": 4,
+ "summary_enabled": true,
+ "swot_enabled": true,
+ "executive_summary_enabled": true,
+ "recommendation_enabled": true,
+ "sources_enabled": true,
+ "decision_matrix_enabled": true,
+ "risk_matrix_enabled": false,
+ "future_outlook_enabled": false
+ },
+ "Portfolio_V2_MAX": {
+ "max_tokens": 2500,
+ "reasoning_depth": "maximum",
+ "formatting_level": "research_report",
+ "table_limit": 10,
+ "summary_enabled": true,
+ "swot_enabled": true,
+ "executive_summary_enabled": true,
+ "recommendation_enabled": true,
+ "sources_enabled": true,
+ "decision_matrix_enabled": true,
+ "risk_matrix_enabled": true,
+ "future_outlook_enabled": true
+ }
+}

@@ -1,0 +1,29 @@
+{
+  "query": "What products does Ashok Leyland currently offer?",
+  "answer": "DRAF recognizes ASHOK LEYLAND LIMITED as part of the configured commercial-vehicle OEM registry, but no verified product evidence has been ingested for it yet. That means the platform should not produce product claims, specifications, comparisons, or recommendations for this OEM until official webpages, brochures, PDFs, or catalog sources are discovered and processed.\n\nResearch Insights\nThe correct next action is to run the ingestion workflow for the OEM, store source provenance, extract structured facts, and then let hybrid retrieval use the new evidence. This keeps DRAF scalable without turning missing ingested data into a false product answer.",
+  "executiveSummary": "DRAF recognizes ASHOK LEYLAND LIMITED as part of the configured commercial-vehicle OEM registry, but no verified product evidence has been ingested for it yet. That means the platform should not produce product claims, specifications, comparisons, or recommendations for this OEM until official webpages, brochures, PDFs, or catalog sources are discovered and processed.\n\nResearch Insights\nThe correct next action is to run the ingestion workflow for the OEM, store source provenance, extract structured facts, and then let hybrid retrieval use the new evidence. This keeps DRAF scalable without turning missing ingested data into a false product answer.",
+  "keyFindings": [
+    {
+      "label": "Availability",
+      "a": "That information was not found in the verified sources reviewed."
+    }
+  ],
+  "specs": [],
+  "comparisonHeaders": null,
+  "advantages": [],
+  "disadvantages": [],
+  "recommendation": "That information was not found in the verified sources reviewed.",
+  "sources": [],
+  "trust": {
+    "score": 0,
+    "evidenceCount": 0,
+    "officialSources": 0,
+    "crossVerification": "Failed",
+    "level": "NOT_TRUSTED",
+    "missingInformation": 0,
+    "conflictingInformation": 0,
+    "status": "NOT_TRUSTED",
+    "badge": "RED"
+  },
+  "researchId": "ab33ea87-30e7-44fa-9608-ebe681bf292a"
+}

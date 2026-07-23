@@ -1,0 +1,107 @@
+{
+  "query": "What is the battery capacity of Volvo FM Electric?",
+  "answer": "Volvo FM Electric is a heavy-duty truck from Volvo Trucks. It is described as an electric rigid / tractor truck with a battery electric powertrain, aimed at regional distribution, urban high-capacity transport, container transport, crane services.\n\nThe most important technical signal is its energy-and-range envelope: 360-540 kWh, 4-6 batteries with a verified range figure of Up to 470 km. That matters because battery capacity is not just a number on a spec sheet; it defines how much route distance, payload variation, and charging buffer the truck can realistically support.\n\nOperationally, Volvo FM Electric is best evaluated against real route patterns: daily kilometers, dwell time, depot charging windows, and whether the vehicle returns to a predictable base. Charging information is CCS 350 kW, 20-80% in around 65 min, which directly affects turnaround planning and charger capacity requirements.\n\nFor fleet and business planning, the practical question is whether Volvo FM Electric can reduce diesel exposure without disrupting utilization. Its verified operating-weight information is Gross Combination Weight up to 65 tonnes, so payload and route economics should be validated before procurement.\n\nResearch Insights\nThe most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment.",
+  "executiveSummary": "Volvo FM Electric is a heavy-duty truck from Volvo Trucks. It is described as an electric rigid / tractor truck with a battery electric powertrain, aimed at regional distribution, urban high-capacity transport, container transport, crane services.\n\nThe most important technical signal is its energy-and-range envelope: 360-540 kWh, 4-6 batteries with a verified range figure of Up to 470 km. That matters because battery capacity is not just a number on a spec sheet; it defines how much route distance, payload variation, and charging buffer the truck can realistically support.\n\nOperationally, Volvo FM Electric is best evaluated against real route patterns: daily kilometers, dwell time, depot charging windows, and whether the vehicle returns to a predictable base. Charging information is CCS 350 kW, 20-80% in around 65 min, which directly affects turnaround planning and charger capacity requirements.\n\nFor fleet and business planning, the practical question is whether Volvo FM Electric can reduce diesel exposure without disrupting utilization. Its verified operating-weight information is Gross Combination Weight up to 65 tonnes, so payload and route economics should be validated before procurement.\n\nResearch Insights\nThe most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment.",
+  "keyFindings": [
+    {
+      "label": "Volvo FM Electric",
+      "a": "Battery electric"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Power",
+      "a": "Up to 540 kW total output"
+    },
+    {
+      "label": "Transmission",
+      "a": "I-Shift transmission for electric trucks"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Grocery deliveries, container transport, crane services, urban and regional operations"
+    },
+    {
+      "label": "Range",
+      "a": "Up to 470 km"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "360-540 kWh, 4-6 batteries"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "Gross Combination Weight up to 65 tonnes"
+    },
+    {
+      "label": "Charging",
+      "a": "CCS 350 kW, 20-80% in around 65 min"
+    },
+    {
+      "label": "Usable Battery Energy",
+      "a": "Up to 460 kWh"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "Electric driveline",
+        "I-Shift electric transmission",
+        "Dedicated electromobility services"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    }
+  ],
+  "recommendation": "Volvo FM Electric is the strongest recommendation for this query because its verified use cases align most closely with the requested operation: Regional distribution, Urban high-capacity transport, Container transport, Crane services. It comes from Volvo Trucks and uses a Battery electric powertrain, so the recommendation is based on duty-cycle fit rather than one isolated headline specification.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | Evidence available: Up to 470 km |\n| Charging Suitability | Evidence available: CCS 350 kW, 20-80% in around 65 min |\n| Payload Suitability | That information was not found in the verified sources reviewed. This creates procurement uncertainty and should be checked directly with the OEM. |\n| Infrastructure Fit | Charging evidence available: CCS 350 kW, 20-80% in around 65 min |\n| Fleet Scalability | Multi-use-case fit: Regional distribution, Urban high-capacity transport, Container transport |\n| Data Confidence | 96% extraction confidence |\n\nThe operational implication is that Volvo FM Electric should be tested against actual route length, loading pattern, depot dwell time, and charger access. Its verified range is Up to 470 km, battery information is 360-540 kWh, 4-6 batteries, payload information is That information was not found in the verified sources reviewed., and charging information is CCS 350 kW, 20-80% in around 65 min.\n\nNo stronger alternative was found in the verified evidence set for this specific operating requirement. Conclusion: shortlist Volvo FM Electric first, but treat final selection as a fleet-fit decision: validate payload, charging window, route reliability, service coverage, and total operating cost before procurement.",
+  "sources": [
+    {
+      "title": "Volvo Trucks - Volvo FM Electric",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "official": true,
+      "snippet": "Volvo FM Electric specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh, range up to 470 km, and CCS charging at 350 kW from 20-80% in around 65 minutes.",
+      "accessedAt": "2026-06-05",
+      "confidence": 96,
+      "type": "Web",
+      "evidenceCount": 10
+    }
+  ],
+  "trust": {
+    "score": 83,
+    "evidenceCount": 9,
+    "officialSources": 1,
+    "crossVerification": "Passed",
+    "level": "TRUSTED",
+    "missingInformation": 0,
+    "conflictingInformation": 0,
+    "status": "TRUSTED",
+    "badge": "GREEN"
+  },
+  "oemCoverage": [
+    {
+      "oem": "Volvo Trucks",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Volvo FM Electric"
+      ],
+      "sourcesFound": 1,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "researchId": "617aa664-74bb-4a9c-8327-fb7480b01df6"
+}

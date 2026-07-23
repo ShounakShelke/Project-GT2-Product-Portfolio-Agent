@@ -1,0 +1,10 @@
+{
+  "source_url": "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
+  "raw_text": "Scania official electric trucks source. Technical specifications include wheel configurations A/B 4x2, A/B 6x2, B 6x2*4, A/B 6x4, B 8x4*4; cab options L, P, G, R, S; electric propulsion continuous 210 to 450 kW; battery capacity options 240, 320, 400, 480 or 560 kWh usable capacity; maximum possible range up to 560 km at 29 t GTW, 515 km at 42 t GTW, 360 km at 64 t GTW; CCS2 375 kW/500 A DC charging; technical GTW max 74 t.",
+  "metadata": {
+    "title": "Scania Group - Electric trucks",
+    "raw_path": "app\\storage\\raw\\scania_group_-_electric_trucks.txt",
+    "manufacturer": "Scania",
+    "source_type": "Web"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "query": "Describe Daimler India Commercial Vehicles portfolio",
+  "answer": "### Answer\nDAIMLER INDIA COMMERCIAL VEHICLES PVT LTD currently appears in DRAF's commercial-vehicle evidence set with 6 vehicles spanning freight, logistics, and electrification use cases. The portfolio is best understood by duty cycle rather than as a simple model list.\n\nFor heavier freight and tractor-trailer work, BharatBenz HDT R, BharatBenz HDT RT, BharatBenz HDT C, BharatBenz HDT T anchor the higher-capacity side of the portfolio. Those models should be evaluated around operating weight, trailer configuration, route length, uptime, and service support.\n\nOverall, this portfolio should be treated as a commercial mobility map: shortlist vehicles by mission first, then validate payload, GVW, range, energy/fuel strategy, service coverage, and pricing before procurement.",
+  "executiveSummary": "### Answer\nDAIMLER INDIA COMMERCIAL VEHICLES PVT LTD currently appears in DRAF's commercial-vehicle evidence set with 6 vehicles spanning freight, logistics, and electrification use cases. The portfolio is best understood by duty cycle rather than as a simple model list.\n\nFor heavier freight and tractor-trailer work, BharatBenz HDT R, BharatBenz HDT RT, BharatBenz HDT C, BharatBenz HDT T anchor the higher-capacity side of the portfolio. Those models should be evaluated around operating weight, trailer configuration, route length, uptime, and service support.\n\nOverall, this portfolio should be treated as a commercial mobility map: shortlist vehicles by mission first, then validate payload, GVW, range, energy/fuel strategy, service coverage, and pricing before procurement.",
+  "keyFindings": [
+    {
+      "label": "BharatBenz MDT",
+      "a": "Commercial vehicle platform"
+    },
+    {
+      "label": "BharatBenz HDT R",
+      "a": "Commercial vehicle platform"
+    },
+    {
+      "label": "BharatBenz HDT RT",
+      "a": "Commercial vehicle platform"
+    },
+    {
+      "label": "BharatBenz HDT C",
+      "a": "Commercial vehicle platform"
+    },
+    {
+      "label": "BharatBenz HDT T",
+      "a": "Commercial vehicle platform"
+    },
+    {
+      "label": "BharatBenz Bus Chassis Family",
+      "a": "Commercial vehicle platform"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Commercial vehicle platform",
+      "b": "Commercial vehicle platform"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "The product navigation lists trucks including MDT 10-19 tonnes, HDT R 28-48 tonnes, HDT RT 28-48 tonnes, HDT C 19-35 tonnes, HDT T 40-55 tonnes, and buses including school bus, staff bus, medium duty bus chassis and heav",
+      "b": "The product navigation lists trucks including MDT 10-19 tonnes, HDT R 28-48 tonnes, HDT RT 28-48 tonnes, HDT C 19-35 tonnes, HDT T 40-55 tonnes, and buses including school bus, staff bus, medium duty bus chassis and heav"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Regional logistics, Cargo transport",
+      "b": "Long-haul transport, Rigid haulage"
+    },
+    {
+      "label": "Strategy Signal",
+      "a": "Portfolio positioned around market-specific operating conditions.",
+      "b": "Portfolio positioned around market-specific operating conditions."
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "BharatBenz MDT",
+      "points": [
+        "Official portfolio evidence discovered"
+      ]
+    },
+    {
+      "entity": "BharatBenz HDT R",
+      "points": [
+        "Official portfolio evidence discovered"
+      ]
+    },
+    {
+      "entity": "BharatBenz HDT RT",
+      "points": [
+        "Official portfolio evidence discovered"
+      ]
+    },
+    {
+      "entity": "BharatBenz HDT C",
+      "points": [
+        "Official portfolio evidence discovered"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "BharatBenz MDT",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "BharatBenz HDT R",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "BharatBenz HDT RT",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "BharatBenz HDT C",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    }
+  ],
+  "recommendation": "BharatBenz MDT is the strongest recommendation for this query because its verified use cases align most closely with the requested operation: Regional logistics, Cargo transport. It comes from DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD and uses a Commercial vehicle platform powertrain, so the recommendation is based on duty-cycle fit rather than one isolated headline specification.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | That information was not found in the verified sources reviewed. This creates procurement uncertainty and should be checked directly with the OEM. |\n| Charging Suitability | That information was not found in the verified sources reviewed. This creates procurement uncertainty and should be checked directly with the OEM. |\n| Payload Suitability | That information was not found in the verified sources reviewed. This creates procurement uncertainty and should be checked directly with the OEM. |\n| Infrastructure Fit | That information was not found in the verified sources reviewed. Depot charger planning cannot be finalized from the current evidence alone. |\n| Fleet Scalability | Multi-use-case fit: Regional logistics, Cargo transport |\n| Evidence Completeness | 4 of 4 fields found |\n\nThe operational implication is that BharatBenz MDT should be tested against actual route length, loading pattern, depot dwell time, and charger access. Its verified range is That information was not found in the verified sources reviewed., battery information is That information was not found in the verified sources reviewed., payload information is That information was not found in the verified sources reviewed., and charging information is That information was not found in the verified sources reviewed..\n\nThe closest alternative is BharatBenz HDT T, which remains relevant for Long-haul transport, Tractor-trailer operations. It was not preferred here because BharatBenz MDT shows a tighter match to the requested duty cycle in the current evidence set, while the alternative should still be considered if its range, payload, charging, or configuration better matches the buyer's real routes. Shortlist BharatBenz MDT first, but treat final selection as a fleet-fit decision: validate payload, charging window, route reliability, service coverage, and total operating cost before procurement.",
+  "sources": [
+    {
+      "title": "BharatBenz - Trucks and Buses",
+      "url": "https://www.bharatbenz.com/",
+      "official": true,
+      "snippet": "BharatBenz official source. BharatBenz trucks and buses are tailored for India by Daimler Truck AG. The product navigation lists trucks including MDT 10-19 tonnes, HDT R 28-48 tonnes, HDT RT 28-48 tonnes, HDT C 19-35 tonnes, HDT T 40-55 tonnes, and buses including school bus, sta",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-08",
+      "type": "Web",
+      "evidenceCount": 30
+    },
+    {
+      "title": "BharatBenz - Truck Portfolio",
+      "url": "https://www.bharatbenz.com/trucks/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Daimler Truck - BharatBenz Portfolio Milestone",
+      "url": "https://www.daimlertruck.com/en/newsroom/pressrelease/daimler-truck-brand-bharatbenz-reaches-milestone-200000-vehicles-for-the-indian-market-53083444",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "BharatBenz MDT",
+        "BharatBenz HDT R",
+        "BharatBenz HDT RT",
+        "BharatBenz HDT C",
+        "BharatBenz HDT T",
+        "BharatBenz Bus Chassis Family"
+      ],
+      "sourcesFound": 4,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 0,
+    "exactResultsFound": 0,
+    "vectorResultsFound": 4,
+    "graphResultsFound": 17,
+    "sourceCount": 4,
+    "productCount": 6
+  },
+  "researchId": "d6f70b6e-b82c-413f-bedf-335876c2044c"
+}

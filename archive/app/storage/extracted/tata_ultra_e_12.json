@@ -1,0 +1,32 @@
+{
+  "manufacturer": "Tata Motors Commercial Vehicles",
+  "product_name": "Tata Ultra E.12",
+  "category": "Electric truck",
+  "vehicle_type": "Battery electric medium truck",
+  "attributes": {
+    "Powertrain": {
+      "value": "Battery electric",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "confidence": 80,
+      "evidence_text": "Tata Trucks.ev range covers multiple commercial vehicle classes.",
+      "verification_status": "VERIFIED"
+    },
+    "Use Cases": {
+      "value": "Urban and regional clean logistics",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "confidence": 72,
+      "evidence_text": "Tata positions electric trucks for sustainable commercial transport.",
+      "verification_status": "PARTIAL"
+    }
+  },
+  "use_cases": [
+    "Urban logistics",
+    "Regional distribution"
+  ],
+  "features": [
+    "Electric truck platform"
+  ],
+  "source_url": "https://trucks.tatamotors.com/trucks-launch",
+  "extraction_timestamp": "2026-06-08T10:26:47.808717Z",
+  "extraction_confidence": 80
+}

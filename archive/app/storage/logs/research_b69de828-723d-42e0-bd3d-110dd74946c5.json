@@ -1,0 +1,163 @@
+{
+  "query": "Analyze Ashok Leyland's commercial vehicle portfolio.",
+  "answer": "ASHOK LEYLAND LIMITED's commercial-vehicle strategy visible in the verified product set is portfolio-led rather than one-vehicle-led. The discovered families cover specific fleet missions instead of treating the market as a single universal vehicle requirement.\n\n- ASHOK LEYLAND LIMITED: discovered portfolio evidence covers Ashok Leyland Trucks, Ashok Leyland Buses, Ashok Leyland Light Commercial Vehicles, Ashok Leyland Defense and Special Applications, Ashok Leyland Boss 1218 Electric, Ashok Leyland AVTR 55T Electric Tractor. Electric signal: Ashok Leyland Boss 1218 Electric, Ashok Leyland AVTR 55T Electric Tractor.\n\nThe important strategic takeaway is that product-family breadth matters only when it maps to actual duty cycles: distribution, long-haul freight, construction, passenger mobility, special applications, and electrification pilots each create different procurement risks and infrastructure needs.\n\nResearch Insights\nThe most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment.",
+  "executiveSummary": "ASHOK LEYLAND LIMITED's commercial-vehicle strategy visible in the verified product set is portfolio-led rather than one-vehicle-led. The discovered families cover specific fleet missions instead of treating the market as a single universal vehicle requirement.\n\n- ASHOK LEYLAND LIMITED: discovered portfolio evidence covers Ashok Leyland Trucks, Ashok Leyland Buses, Ashok Leyland Light Commercial Vehicles, Ashok Leyland Defense and Special Applications, Ashok Leyland Boss 1218 Electric, Ashok Leyland AVTR 55T Electric Tractor. Electric signal: Ashok Leyland Boss 1218 Electric, Ashok Leyland AVTR 55T Electric Tractor.\n\nThe important strategic takeaway is that product-family breadth matters only when it maps to actual duty cycles: distribution, long-haul freight, construction, passenger mobility, special applications, and electrification pilots each create different procurement risks and infrastructure needs.\n\nResearch Insights\nThe most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment.",
+  "keyFindings": [
+    {
+      "label": "Ashok Leyland Trucks",
+      "a": "Commercial vehicle platform"
+    },
+    {
+      "label": "Ashok Leyland Buses",
+      "a": "Commercial vehicle platform"
+    },
+    {
+      "label": "Ashok Leyland Light Commercial Vehicles",
+      "a": "Commercial vehicle platform"
+    },
+    {
+      "label": "Ashok Leyland Defense and Special Applications",
+      "a": "Commercial vehicle platform"
+    },
+    {
+      "label": "Ashok Leyland Boss 1218 Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Ashok Leyland AVTR 55T Electric Tractor",
+      "a": "Battery electric"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Commercial vehicle platform",
+      "b": "Commercial vehicle platform"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Distribution, Long-haul transport, Construction, Tractor-trailer operations",
+      "b": "Public transport, Staff transport, School transport"
+    },
+    {
+      "label": "Strategy Signal",
+      "a": "Portfolio positioned around broad application coverage.",
+      "b": "Portfolio positioned around broad application coverage."
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Ashok Leyland Trucks",
+      "points": [
+        "Local operating-condition fit"
+      ]
+    },
+    {
+      "entity": "Ashok Leyland Buses",
+      "points": [
+        "Local operating-condition fit"
+      ]
+    },
+    {
+      "entity": "Ashok Leyland Light Commercial Vehicles",
+      "points": [
+        "Local operating-condition fit"
+      ]
+    },
+    {
+      "entity": "Ashok Leyland Defense and Special Applications",
+      "points": [
+        "Local operating-condition fit"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Ashok Leyland Trucks",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "Ashok Leyland Buses",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "Ashok Leyland Light Commercial Vehicles",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "Ashok Leyland Defense and Special Applications",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    }
+  ],
+  "recommendation": "Ashok Leyland Trucks is the strongest recommendation for this query because its verified use cases align most closely with the requested operation: Distribution, Long-haul transport, Construction, Tractor-trailer operations. It comes from ASHOK LEYLAND LIMITED and uses a Commercial vehicle platform powertrain, so the recommendation is based on duty-cycle fit rather than one isolated headline specification.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | That information was not found in the verified sources reviewed. This creates procurement uncertainty and should be checked directly with the OEM. |\n| Charging Suitability | That information was not found in the verified sources reviewed. This creates procurement uncertainty and should be checked directly with the OEM. |\n| Payload Suitability | That information was not found in the verified sources reviewed. This creates procurement uncertainty and should be checked directly with the OEM. |\n| Infrastructure Fit | That information was not found in the verified sources reviewed. Depot charger planning cannot be finalized from the current evidence alone. |\n| Fleet Scalability | Multi-use-case fit: Distribution, Long-haul transport, Construction |\n| Data Confidence | 82% extraction confidence |\n\nThe operational implication is that Ashok Leyland Trucks should be tested against actual route length, loading pattern, depot dwell time, and charger access. Its verified range is That information was not found in the verified sources reviewed., battery information is That information was not found in the verified sources reviewed., payload information is That information was not found in the verified sources reviewed., and charging information is That information was not found in the verified sources reviewed..\n\nThe closest alternative is Ashok Leyland Light Commercial Vehicles, which remains relevant for Last-mile delivery, Urban logistics, Regional distribution. It was not preferred here because Ashok Leyland Trucks shows a tighter match to the requested duty cycle in the current evidence set, while the alternative should still be considered if its range, payload, charging, or configuration better matches the buyer's real routes. Conclusion: shortlist Ashok Leyland Trucks first, but treat final selection as a fleet-fit decision: validate payload, charging window, route reliability, service coverage, and total operating cost before procurement.",
+  "sources": [
+    {
+      "title": "Ashok Leyland - About Us",
+      "url": "https://ashokleyland.com/in/aboutus",
+      "official": true,
+      "snippet": "Ashok Leyland official about-us source. Ashok Leyland Limited is described as a major commercial vehicle manufacturer and bus manufacturer with a diversified commercial vehicle portfolio. The source describes products suitable for a wide range of applications and says the company",
+      "accessedAt": "2026-06-08",
+      "confidence": 84,
+      "type": "Web",
+      "evidenceCount": 16
+    },
+    {
+      "title": "Ashok Leyland - Electric Truck Delivery Release",
+      "url": "https://www.ashokleyland.com/backend/wp-content/uploads/2024/10/49BillionE.pdf",
+      "official": true,
+      "snippet": "Ashok Leyland official electric truck release. The release describes the commencement of electric truck deliveries to BillionE Group. It identifies Boss 1218 Electric as an electric truck in the ICV range and AVTR 55T Electric Tractor as an electric tractor product. It positions ",
+      "accessedAt": "2026-06-08",
+      "confidence": 84,
+      "type": "PDF",
+      "evidenceCount": 8
+    }
+  ],
+  "trust": {
+    "score": 95,
+    "evidenceCount": 18,
+    "officialSources": 3,
+    "crossVerification": "Passed",
+    "level": "TRUSTED",
+    "missingInformation": 0,
+    "conflictingInformation": 0,
+    "status": "TRUSTED",
+    "badge": "GREEN"
+  },
+  "oemCoverage": [
+    {
+      "oem": "ASHOK LEYLAND LIMITED",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Ashok Leyland Trucks",
+        "Ashok Leyland Buses",
+        "Ashok Leyland Light Commercial Vehicles",
+        "Ashok Leyland Defense and Special Applications",
+        "Ashok Leyland Boss 1218 Electric",
+        "Ashok Leyland AVTR 55T Electric Tractor"
+      ],
+      "sourcesFound": 3,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 0,
+    "exactResultsFound": 0,
+    "vectorResultsFound": 3,
+    "graphResultsFound": 20,
+    "sourceCount": 3,
+    "productCount": 6
+  },
+  "researchId": "b69de828-723d-42e0-bd3d-110dd74946c5"
+}

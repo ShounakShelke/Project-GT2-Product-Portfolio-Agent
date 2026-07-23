@@ -1,0 +1,174 @@
+{
+  "report": "volvo_buses_portfolio_aa7caf59.docx",
+  "generated_at": "2026-06-11T15:45:44",
+  "fields": [
+    {
+      "vehicle": "Volvo FM Electric",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "Unknown",
+      "source_url": "https://assets.volvo.com/is/image/VolvoInformationTechnologyAB/volvo-fm-electric-front?qlt=82&wid=1440&ts=1776078035512&dpr=off&fit=constrain&fmt=png-alpha"
+    },
+    {
+      "vehicle": "Volvo FM Electric",
+      "field": "Name",
+      "value": "Volvo FM Electric",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "Volvo FM Electric",
+      "field": "Application",
+      "value": "Regional distribution, Urban high-capacity transport, Container transport, Crane services",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "Volvo FM Electric",
+      "field": "Price",
+      "value": "\u20b973.20 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "Volvo FM Electric",
+      "field": "Payload",
+      "value": "Not Publicly Available",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "Volvo FM Electric",
+      "field": "GVW",
+      "value": "Gross Combination Weight up to 65 tonnes",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "Volvo FM Electric",
+      "field": "Passengers",
+      "value": "N/A",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "Volvo FM Electric",
+      "field": "Range",
+      "value": "Up to 470 km",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "Volvo FH Electric",
+      "field": "Image",
+      "value": "",
+      "source_type": "Unavailable",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FH Electric",
+      "field": "Name",
+      "value": "Volvo FH Electric",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FH Electric",
+      "field": "Application",
+      "value": "Regional transport, Long-haul transport",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FH Electric",
+      "field": "Price",
+      "value": "\u20b970.35 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FH Electric",
+      "field": "Payload",
+      "value": "Not Publicly Available",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FH Electric",
+      "field": "GVW",
+      "value": "Information not available in verified sources.",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FH Electric",
+      "field": "Passengers",
+      "value": "N/A",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FH Electric",
+      "field": "Range",
+      "value": "Battery electric",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FL Electric",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "Unknown",
+      "source_url": "https://www.electrive.com/media/2025/12/volvo-trucks-fl-electric-14-tonner-e-lkw-electric-truck-2025-01.jpeg"
+    },
+    {
+      "vehicle": "Volvo FL Electric",
+      "field": "Name",
+      "value": "Volvo FL Electric",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FL Electric",
+      "field": "Application",
+      "value": "Urban distribution, Municipal operations",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FL Electric",
+      "field": "Price",
+      "value": "Not Publicly Available",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FL Electric",
+      "field": "Payload",
+      "value": "Not Publicly Available",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FL Electric",
+      "field": "GVW",
+      "value": "Information not available in verified sources.",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FL Electric",
+      "field": "Passengers",
+      "value": "N/A",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    },
+    {
+      "vehicle": "Volvo FL Electric",
+      "field": "Range",
+      "value": "Battery electric",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html"
+    }
+  ]
+}

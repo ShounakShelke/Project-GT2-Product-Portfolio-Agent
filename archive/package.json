@@ -1,0 +1,57 @@
+{
+  "name": "project-gt2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tata Motors Digital AI Labs - Project GT2 Monorepo",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "npm run backend & npm run frontend",
+    "backend": "cd backend && uv run uvicorn app.main:app --reload",
+    "frontend": "cd frontend && npm run dev",
+    "build": "npm run build:frontend",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && uv run python -m build",
+    "lint": "cd frontend && npm run lint",
+    "lint:backend": "cd backend && uv run ruff check .",
+    "test": "cd frontend && npm run test && cd ../backend && uv run pytest",
+    "test:frontend": "cd frontend && npm run test",
+    "test:backend": "cd backend && uv run pytest",
+    "clean": "cd frontend && npm run clean || true && cd ../backend && rm -rf dist build *.egg-info __pycache__ .pytest_cache .ruff_cache && find . -name '*.pyc' -delete && find . -name '__pycache__' -type d -delete",
+    "install:all": "npm install && cd backend && uv sync --frozen",
+    "start": "cd backend && uv run uvicorn app.main:app",
+    "backend:start": "cd backend && uv run uvicorn app.main:app",
+    "frontend:start": "cd frontend && npm run dev",
+    "preinstall": "cd backend && uv sync --frozen",
+    "postinstall": "echo \"Project GT2 monorepo setup complete. Run 'npm run dev' to start development.\""
+  },
+  "keywords": [
+    "tata-motors",
+    "ai",
+    "full-stack",
+    "monorepo",
+    "react",
+    "fastapi",
+    "python",
+    "typescript"
+  ],
+  "author": "Tata Motors Digital AI Labs",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0",
+    "python": ">=3.12",
+    "uv": ">=0.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ShounakShelke/Project-MAC-Multi-Agent-Cognition.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ShounakShelke/Project-MAC-Multi-Agent-Cognition/issues"
+  },
+  "homepage": "https://github.com/ShounakShelke/Project-MAC-Multi-Agent-Cognition#readme"
+}

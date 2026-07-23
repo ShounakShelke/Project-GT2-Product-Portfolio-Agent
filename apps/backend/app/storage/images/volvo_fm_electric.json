@@ -1,0 +1,11 @@
+{
+  "image_id": "volvo_fm_electric",
+  "vehicle_id": "volvo_fm_electric",
+  "vehicle_name": "Volvo FM Electric",
+  "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+  "image_url": "https://assets.volvo.com/is/image/VolvoInformationTechnologyAB/electric-landing-volvo-fm-electric-cgi-exterior-2?qlt=82&wid=1440&ts=1776146240499&dpr=off&fit=constrain&fmt=png-alpha",
+  "resolution": "320x240",
+  "source_type": "live_search",
+  "stored_path": "app\\storage\\images\\volvo_fm_electric.png",
+  "timestamp": "2026-06-10T15:33:58"
+}

@@ -1,0 +1,239 @@
+{
+  "query": "Recommend vehicles for last-mile delivery, urban logistics, and regional freight",
+  "answer": "The query asks for more than one operating category, so the recommendation should be split by duty cycle rather than reduced to a single winner. Each category below uses the closest verified use-case fit and then flags what still needs OEM validation.\n\n- Last-mile delivery: Tata Ace EV is the strongest current fit. Verified use cases: Last-mile delivery, Urban logistics. Range: 154 km certified range. Payload: 600 kg payload. Charging: That information was not found in the verified sources reviewed.\n- Urban logistics: Tata Ace EV is the strongest current fit. Verified use cases: Last-mile delivery, Urban logistics. Range: 154 km certified range. Payload: 600 kg payload. Charging: That information was not found in the verified sources reviewed.\n- Regional freight: Volvo FM Electric is the strongest current fit. Verified use cases: Regional distribution, Urban high-capacity transport, Container transport, Crane services. Range: Up to 470 km. Payload: That information was not found in the verified sources reviewed.. Charging: CCS 350 kW, 20-80% in around 65 min.\n\nThe procurement implication is that each duty cycle should be validated separately. Last-mile vehicles should be checked for payload and city-route uptime, urban logistics should focus on route density and charging windows, and regional freight should prioritize range, GCW/GTW, charging speed, and depot infrastructure.\n\nResearch Insights\nThe most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment.",
+  "executiveSummary": "The query asks for more than one operating category, so the recommendation should be split by duty cycle rather than reduced to a single winner. Each category below uses the closest verified use-case fit and then flags what still needs OEM validation.\n\n- Last-mile delivery: Tata Ace EV is the strongest current fit. Verified use cases: Last-mile delivery, Urban logistics. Range: 154 km certified range. Payload: 600 kg payload. Charging: That information was not found in the verified sources reviewed.\n- Urban logistics: Tata Ace EV is the strongest current fit. Verified use cases: Last-mile delivery, Urban logistics. Range: 154 km certified range. Payload: 600 kg payload. Charging: That information was not found in the verified sources reviewed.\n- Regional freight: Volvo FM Electric is the strongest current fit. Verified use cases: Regional distribution, Urban high-capacity transport, Container transport, Crane services. Range: Up to 470 km. Payload: That information was not found in the verified sources reviewed.. Charging: CCS 350 kW, 20-80% in around 65 min.\n\nThe procurement implication is that each duty cycle should be validated separately. Last-mile vehicles should be checked for payload and city-route uptime, urban logistics should focus on route density and charging windows, and regional freight should prioritize range, GCW/GTW, charging speed, and depot infrastructure.\n\nResearch Insights\nThe most useful decision signal is not the specification by itself, but how completely the verified evidence explains route fit, charging needs, payload or weight suitability, and procurement risk. Where a value is missing, that gap should be treated as a validation item before fleet commitment.",
+  "keyFindings": [
+    {
+      "label": "Volvo FM Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Volvo FH Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Volvo FL Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Scania Battery Electric Truck",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Scania 45R Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Tata Signa 5530.S",
+      "a": "Diesel"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Battery electric",
+      "b": "Battery electric"
+    },
+    {
+      "label": "Power",
+      "a": "Up to 540 kW total output",
+      "b": "REJECT"
+    },
+    {
+      "label": "Transmission",
+      "a": "I-Shift transmission for electric trucks",
+      "b": "REJECT"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "360-540 kWh, 4-6 batteries",
+      "b": "REJECT"
+    },
+    {
+      "label": "Usable Battery Energy",
+      "a": "Up to 460 kWh",
+      "b": "REJECT"
+    },
+    {
+      "label": "Range",
+      "a": "Up to 470 km",
+      "b": "REJECT"
+    },
+    {
+      "label": "Charging",
+      "a": "CCS 350 kW, 20-80% in around 65 min",
+      "b": "REJECT"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "Gross Combination Weight up to 65 tonnes",
+      "b": "REJECT"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Grocery deliveries, container transport, crane services, urban and regional operations",
+      "b": "Regional and long-haul transport"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "Electric driveline",
+        "I-Shift electric transmission",
+        "Dedicated electromobility services"
+      ]
+    },
+    {
+      "entity": "Volvo FH Electric",
+      "points": [
+        "Electric heavy-duty platform"
+      ]
+    },
+    {
+      "entity": "Volvo FL Electric",
+      "points": [
+        "Low-noise zero-tailpipe-emission operations"
+      ]
+    },
+    {
+      "entity": "Scania Battery Electric Truck",
+      "points": [
+        "Configurable battery capacity",
+        "Multiple cab choices",
+        "Fast CCS2 charging"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "Volvo FH Electric",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "Volvo FL Electric",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    },
+    {
+      "entity": "Scania Battery Electric Truck",
+      "points": [
+        "That information was not found in the verified sources reviewed."
+      ]
+    }
+  ],
+  "recommendation": "The query asks for more than one operating category, so the recommendation should be split by duty cycle rather than reduced to a single winner. Each category below uses the closest verified use-case fit and then flags what still needs OEM validation.\n\n- Last-mile delivery: Tata Ace EV is the strongest current fit. Verified use cases: Last-mile delivery, Urban logistics. Range: 154 km certified range. Payload: 600 kg payload. Charging: That information was not found in the verified sources reviewed.\n- Urban logistics: Tata Ace EV is the strongest current fit. Verified use cases: Last-mile delivery, Urban logistics. Range: 154 km certified range. Payload: 600 kg payload. Charging: That information was not found in the verified sources reviewed.\n- Regional freight: Volvo FM Electric is the strongest current fit. Verified use cases: Regional distribution, Urban high-capacity transport, Container transport, Crane services. Range: Up to 470 km. Payload: That information was not found in the verified sources reviewed.. Charging: CCS 350 kW, 20-80% in around 65 min.\n\nThe procurement implication is that each duty cycle should be validated separately. Last-mile vehicles should be checked for payload and city-route uptime, urban logistics should focus on route density and charging windows, and regional freight should prioritize range, GCW/GTW, charging speed, and depot infrastructure.",
+  "sources": [
+    {
+      "title": "Volvo Trucks - Volvo FM Electric",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "official": true,
+      "snippet": "Volvo FM Electric specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh, range up to 470 km, and CCS charging at 350 kW from 20-80% in around 65 minutes.",
+      "accessedAt": "2026-06-05",
+      "confidence": 96,
+      "type": "Web",
+      "evidenceCount": 15
+    },
+    {
+      "title": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "official": true,
+      "snippet": null,
+      "accessedAt": "2026-06-05",
+      "confidence": 75,
+      "type": "Web",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Scania Group - Electric trucks",
+      "url": "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
+      "official": true,
+      "snippet": "Scania lists battery-electric truck technical specifications including power, batteries, charging, range and GTW.",
+      "accessedAt": "2026-06-05",
+      "confidence": 96,
+      "type": "Web",
+      "evidenceCount": 22
+    },
+    {
+      "title": "Tata Motors - Signa 5530.S leaflet",
+      "url": "https://trucks.tatamotors.com/assets/trucks/files/brochures/2023-10/signa-leaflet.pdf",
+      "official": true,
+      "snippet": "Tata Signa leaflet lists model Signa 5530.S and gross vehicle weight of 55,000 kg.",
+      "accessedAt": "2026-06-05",
+      "confidence": 94,
+      "type": "PDF",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Tata Trucks - Tata Signa 5530.S",
+      "url": "https://trucks.tatamotors.com/tata-trucks/tractor-trailers/tata-signa-5530s-4x2/overview.aspx",
+      "official": true,
+      "snippet": "Official Tata Trucks product page for Tata Signa 5530.S tractor-trailer.",
+      "accessedAt": "2026-06-05",
+      "confidence": 92,
+      "type": "Web",
+      "evidenceCount": 3
+    },
+    {
+      "title": "Tata Trucks - Next-generation trucks launch",
+      "url": "https://trucks.tatamotors.com/trucks-launch",
+      "official": true,
+      "snippet": "Tata launched Tata Trucks.ev, India's widest electric truck range based on I-MOEV architecture.",
+      "accessedAt": "2026-06-05",
+      "confidence": 88,
+      "type": "Web",
+      "evidenceCount": 7
+    },
+    {
+      "title": "Tata Motors - Tata Ace EV product note",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "official": true,
+      "snippet": "Official Tata Ace EV product note lists certified range, GVW, payload and EVOGEN powertrain details.",
+      "accessedAt": "2026-06-05",
+      "confidence": 94,
+      "type": "PDF",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Tata Motors - Tata Ace EV brochure",
+      "url": "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/ace_ev_brochure_hr_rgp_lowres.pdf?VersionId=LAT9H7Pg5V8JAUXFIo7na5ymc3bpMwbh",
+      "official": true,
+      "snippet": "Official Tata Ace EV brochure lists battery capacity as 21.3 kWh and payload as 600 kg.",
+      "accessedAt": "2026-06-05",
+      "confidence": 90,
+      "type": "PDF",
+      "evidenceCount": 1
+    }
+  ],
+  "trust": {
+    "score": 75,
+    "evidenceCount": 54,
+    "officialSources": 6,
+    "crossVerification": "Passed",
+    "level": "TRUSTED",
+    "missingInformation": 5,
+    "conflictingInformation": 0,
+    "status": "TRUSTED",
+    "badge": "GREEN"
+  },
+  "oemCoverage": [],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 0,
+    "exactResultsFound": 0,
+    "vectorResultsFound": 6,
+    "graphResultsFound": 20,
+    "sourceCount": 6,
+    "productCount": 12
+  },
+  "researchId": "ab1f2f12-ec04-406a-92cf-82d8b6a40c8e"
+}

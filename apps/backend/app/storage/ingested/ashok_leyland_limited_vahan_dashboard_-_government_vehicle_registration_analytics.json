@@ -1,0 +1,15 @@
+{
+  "source_url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+  "source_type": "Web",
+  "oem": "ASHOK LEYLAND LIMITED",
+  "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+  "metadata": {
+    "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+    "raw_path": "app\\storage\\raw\\vahan_dashboard_-_government_vehicle_registration_analytics.txt",
+    "manufacturer": "ASHOK LEYLAND LIMITED",
+    "source_type": "Web"
+  },
+  "version": 1,
+  "ingested_at": "2026-07-19T20:23:41.171243+00:00",
+  "content_hash": "80119c1ca01119f9ea9c6585cd6ad0c9320da8afb9f0f36b3532e1148e6a3052"
+}

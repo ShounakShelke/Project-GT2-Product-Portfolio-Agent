@@ -1,0 +1,342 @@
+{
+  "report": "daimler_india_commercial_vehicles_portfolio_bf1e0d79.docx",
+  "generated_at": "2026-06-19T00:13:25",
+  "fields": [
+    {
+      "vehicle": "BharatBenz MDT",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/uploads/truck_images/product_types/BB1217REnew.png"
+    },
+    {
+      "vehicle": "BharatBenz MDT",
+      "field": "Name",
+      "value": "BharatBenz MDT (Medium duty trucks)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz MDT",
+      "field": "Application",
+      "value": "Tipper operations, Construction materials, Specialized cargo",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz MDT",
+      "field": "Price",
+      "value": "\u20b914-20 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz MDT",
+      "field": "Payload",
+      "value": "6,000-9,000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz MDT",
+      "field": "GVW",
+      "value": "Tipper operations, Construction materials, Specialized cargo",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz MDT",
+      "field": "Passengers",
+      "value": "Driver + 1 Passenger",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz MDT",
+      "field": "Range",
+      "value": "Commercial vehicle platform",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT C",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/assets/images/truck_210x100.webp"
+    },
+    {
+      "vehicle": "BharatBenz HDT C",
+      "field": "Name",
+      "value": "BharatBenz HDT C (Heavy duty construction trucks)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT C",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT C",
+      "field": "Price",
+      "value": "\u20b925-45 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT C",
+      "field": "Payload",
+      "value": "15,000-30,000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT C",
+      "field": "GVW",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT C",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT C",
+      "field": "Range",
+      "value": "Commercial vehicle platform",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT R",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "Unknown",
+      "source_url": "https://www.horizonmotorsindia.com/wp-content/uploads/2024/12/truck-hdtr.webp"
+    },
+    {
+      "vehicle": "BharatBenz HDT R",
+      "field": "Name",
+      "value": "BharatBenz HDT R (Heavy duty rigid trucks)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT R",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT R",
+      "field": "Price",
+      "value": "\u20b925-45 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT R",
+      "field": "Payload",
+      "value": "15,000-30,000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT R",
+      "field": "GVW",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT R",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT R",
+      "field": "Range",
+      "value": "Commercial vehicle platform",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT RT",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/uploads/truck_images/product_types/THUMBN_IMG_2823RT.png"
+    },
+    {
+      "vehicle": "BharatBenz HDT RT",
+      "field": "Name",
+      "value": "BharatBenz HDT RT (Heavy duty rigid tipper trucks)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT RT",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT RT",
+      "field": "Price",
+      "value": "\u20b925-45 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT RT",
+      "field": "Payload",
+      "value": "15,000-30,000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT RT",
+      "field": "GVW",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT RT",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT RT",
+      "field": "Range",
+      "value": "Commercial vehicle platform",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT T",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "Unknown",
+      "source_url": "https://www.horizonmotorsindia.com/wp-content/uploads/2024/12/HDT-T-700x655.webp"
+    },
+    {
+      "vehicle": "BharatBenz HDT T",
+      "field": "Name",
+      "value": "BharatBenz HDT T (Heavy duty tractors)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT T",
+      "field": "Application",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT T",
+      "field": "Price",
+      "value": "\u20b925-45 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT T",
+      "field": "Payload",
+      "value": "15,000-30,000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT T",
+      "field": "GVW",
+      "value": "Long-haul freight, Tractor-trailer, High-volume logistics",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT T",
+      "field": "Passengers",
+      "value": "Driver + 2 Passengers",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz HDT T",
+      "field": "Range",
+      "value": "Commercial vehicle platform",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html"
+    },
+    {
+      "vehicle": "BharatBenz Bus Chassis Family",
+      "field": "Image",
+      "value": "Embedded image from temporary download",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/uploads/truck_images/product_types/thumb_hdb.png"
+    },
+    {
+      "vehicle": "BharatBenz Bus Chassis Family",
+      "field": "Name",
+      "value": "BharatBenz Bus Chassis Family (Bus)",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/"
+    },
+    {
+      "vehicle": "BharatBenz Bus Chassis Family",
+      "field": "Application",
+      "value": "Inter-city transport, Passenger routes, Fleet operations",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/"
+    },
+    {
+      "vehicle": "BharatBenz Bus Chassis Family",
+      "field": "Price",
+      "value": "\u20b915-35 Lakh",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/"
+    },
+    {
+      "vehicle": "BharatBenz Bus Chassis Family",
+      "field": "Payload",
+      "value": "2,500-10,000 kg",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/"
+    },
+    {
+      "vehicle": "BharatBenz Bus Chassis Family",
+      "field": "GVW",
+      "value": "Inter-city transport, Passenger routes, Fleet operations",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/"
+    },
+    {
+      "vehicle": "BharatBenz Bus Chassis Family",
+      "field": "Passengers",
+      "value": "45-70 seaters",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/"
+    },
+    {
+      "vehicle": "BharatBenz Bus Chassis Family",
+      "field": "Range",
+      "value": "Commercial vehicle platform",
+      "source_type": "OEM Verified",
+      "source_url": "https://www.bharatbenz.com/"
+    }
+  ]
+}

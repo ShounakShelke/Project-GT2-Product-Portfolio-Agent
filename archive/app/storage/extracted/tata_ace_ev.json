@@ -1,0 +1,84 @@
+{
+  "manufacturer": "Tata Motors Commercial Vehicles",
+  "product_name": "Tata Ace EV",
+  "category": "Small commercial vehicle",
+  "vehicle_type": "Battery electric last-mile truck",
+  "attributes": {
+    "Powertrain": {
+      "value": "EVOGEN battery-electric powertrain",
+      "source": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "confidence": 92,
+      "evidence_text": "The official Tata Ace EV product note identifies Ace EV as featuring Tata Motors' EVOGEN powertrain.",
+      "verification_status": "VERIFIED"
+    },
+    "Range": {
+      "value": "154 km certified range",
+      "source": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "confidence": 92,
+      "evidence_text": "The official Tata Ace EV product note states a certified range of 154 km on a single charge.",
+      "verification_status": "VERIFIED"
+    },
+    "GVW/GTW": {
+      "value": "1,840 kg gross vehicle weight",
+      "source": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "confidence": 90,
+      "evidence_text": "The official Tata Ace EV product note technical specifications list gross vehicle weight as 1840 kg.",
+      "verification_status": "VERIFIED"
+    },
+    "Payload": {
+      "value": "600 kg payload",
+      "source": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "confidence": 90,
+      "evidence_text": "The official Tata Ace EV product note technical specifications list payload as 600 kg.",
+      "verification_status": "VERIFIED"
+    },
+    "Battery Capacity": {
+      "value": "21.3 kWh LFP battery",
+      "source": "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/ace_ev_brochure_hr_rgp_lowres.pdf?VersionId=LAT9H7Pg5V8JAUXFIo7na5ymc3bpMwbh",
+      "confidence": 86,
+      "evidence_text": "The official Tata Ace EV brochure lists battery capacity as 21.3 kWh.",
+      "verification_status": "VERIFIED"
+    },
+    "Use Cases": {
+      "value": "Last-mile delivery and urban e-cargo logistics",
+      "source": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "confidence": 88,
+      "evidence_text": "Tata positions Ace EV for e-cargo and last-mile delivery operations.",
+      "verification_status": "VERIFIED"
+    },
+    "Charging": {
+      "value": "REJECT",
+      "source": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "confidence": 0,
+      "evidence_text": "Charging time is not accepted in the current source-backed MVP data.",
+      "verification_status": "REJECT"
+    },
+    "Power": {
+      "value": "REJECT",
+      "source": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "confidence": 0,
+      "evidence_text": "Motor output is not accepted in the current source-backed MVP data.",
+      "verification_status": "REJECT"
+    },
+    "Torque": {
+      "value": "REJECT",
+      "source": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "confidence": 0,
+      "evidence_text": "Torque is not accepted in the current source-backed MVP data.",
+      "verification_status": "REJECT"
+    }
+  },
+  "use_cases": [
+    "Last-mile delivery",
+    "Urban logistics"
+  ],
+  "features": [
+    "EVOGEN powertrain",
+    "Certified 154 km range",
+    "600 kg payload",
+    "Urban e-cargo operations"
+  ],
+  "source_url": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+  "extraction_timestamp": "2026-06-08T10:26:47.808717Z",
+  "extraction_confidence": 92
+}

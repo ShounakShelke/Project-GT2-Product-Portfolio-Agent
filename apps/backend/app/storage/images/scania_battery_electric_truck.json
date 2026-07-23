@@ -1,0 +1,11 @@
+{
+  "image_id": "scania_battery_electric_truck",
+  "vehicle_id": "scania_battery_electric_truck",
+  "vehicle_name": "Scania Battery Electric Truck",
+  "source_url": "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
+  "image_url": "https://www.scania.com/content/dam/www/market/master/products/attributes/electrification/new-energy/electric-truck-new-energy-16-9.jpg.transform/Rend_1200X630/image.jpg",
+  "resolution": "360x203",
+  "source_type": "live_search",
+  "stored_path": "app\\storage\\images\\scania_battery_electric_truck.png",
+  "timestamp": "2026-06-10T15:34:22"
+}

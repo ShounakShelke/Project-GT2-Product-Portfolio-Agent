@@ -1,0 +1,127 @@
+{
+  "query": "Show the technical specifications of Tata Ace EV.",
+  "answer": "Tata Ace EV is a small commercial vehicle from Tata Motors Commercial Vehicles. It is described as a battery electric last-mile truck with a evogen battery-electric powertrain powertrain, aimed at last-mile delivery, urban logistics.\n\nThe most important technical signal is its energy-and-range envelope: 21.3 kWh LFP battery with a verified range figure of 154 km certified range. That matters because battery capacity is not just a number on a spec sheet; it defines how much route distance, payload variation, and charging buffer the truck can realistically support.\n\nOperationally, Tata Ace EV is best evaluated against real route patterns: daily kilometers, dwell time, depot charging windows, and whether the vehicle returns to a predictable base. Charging information is That information was not found in the verified sources reviewed., which directly affects turnaround planning and charger capacity requirements.\n\nFor fleet and business planning, the practical question is whether Tata Ace EV can reduce diesel exposure without disrupting utilization. Its verified operating-weight information is 1,840 kg gross vehicle weight, so payload and route economics should be validated before procurement.\n\nConclusion: Tata Ace EV is strongest where its verified range, battery, charging, and use-case profile align with predictable commercial operations rather than uncertain, ad-hoc route patterns.",
+  "executiveSummary": "Tata Ace EV is a small commercial vehicle from Tata Motors Commercial Vehicles. It is described as a battery electric last-mile truck with a evogen battery-electric powertrain powertrain, aimed at last-mile delivery, urban logistics.\n\nThe most important technical signal is its energy-and-range envelope: 21.3 kWh LFP battery with a verified range figure of 154 km certified range. That matters because battery capacity is not just a number on a spec sheet; it defines how much route distance, payload variation, and charging buffer the truck can realistically support.\n\nOperationally, Tata Ace EV is best evaluated against real route patterns: daily kilometers, dwell time, depot charging windows, and whether the vehicle returns to a predictable base. Charging information is That information was not found in the verified sources reviewed., which directly affects turnaround planning and charger capacity requirements.\n\nFor fleet and business planning, the practical question is whether Tata Ace EV can reduce diesel exposure without disrupting utilization. Its verified operating-weight information is 1,840 kg gross vehicle weight, so payload and route economics should be validated before procurement.\n\nConclusion: Tata Ace EV is strongest where its verified range, battery, charging, and use-case profile align with predictable commercial operations rather than uncertain, ad-hoc route patterns.",
+  "keyFindings": [
+    {
+      "label": "Tata Ace EV",
+      "a": "EVOGEN battery-electric powertrain"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "EVOGEN battery-electric powertrain"
+    },
+    {
+      "label": "Range",
+      "a": "154 km certified range"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "1,840 kg gross vehicle weight"
+    },
+    {
+      "label": "Payload",
+      "a": "600 kg payload"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "21.3 kWh LFP battery"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Last-mile delivery and urban e-cargo logistics"
+    },
+    {
+      "label": "Charging",
+      "a": "REJECT"
+    },
+    {
+      "label": "Power",
+      "a": "REJECT"
+    },
+    {
+      "label": "Torque",
+      "a": "REJECT"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "EVOGEN powertrain",
+        "Certified 154 km range",
+        "600 kg payload"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "Charging",
+        "Power",
+        "Torque"
+      ]
+    }
+  ],
+  "recommendation": "Tata Ace EV is the strongest recommendation for this query because its verified use cases align most closely with the requested operation: Last-mile delivery, Urban logistics. It comes from Tata Motors Commercial Vehicles and uses the EVOGEN battery-electric powertrain, so the recommendation is based on duty-cycle fit rather than one isolated headline specification.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | Evidence available: 154 km certified range |\n| Charging Suitability | That information was not found in the verified sources reviewed. This creates procurement uncertainty and should be checked directly with the OEM. |\n| Payload Suitability | Evidence available: 600 kg payload |\n| Infrastructure Fit | That information was not found in the verified sources reviewed. Depot charger planning cannot be finalized from the current evidence alone. |\n| Fleet Scalability | Multi-use-case fit: Last-mile delivery, Urban logistics |\n| Data Confidence | 92% extraction confidence |\n\nThe operational implication is that Tata Ace EV should be tested against actual route length, loading pattern, depot dwell time, and charger access. Its verified range is 154 km certified range, battery information is 21.3 kWh LFP battery, payload information is 600 kg payload, and charging information is That information was not found in the verified sources reviewed..\n\nNo stronger alternative was found in the verified evidence set for this specific operating requirement. Conclusion: shortlist Tata Ace EV first, but treat final selection as a fleet-fit decision: validate payload, charging window, route reliability, service coverage, and total operating cost before procurement.",
+  "sources": [
+    {
+      "title": "Tata Motors - Tata Ace EV product note",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "official": true,
+      "snippet": "Official Tata Ace EV product note lists certified range, GVW, payload and EVOGEN powertrain details.",
+      "accessedAt": "2026-06-05",
+      "confidence": 94,
+      "type": "PDF",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Tata Motors - Tata Ace EV brochure",
+      "url": "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/ace_ev_brochure_hr_rgp_lowres.pdf?VersionId=LAT9H7Pg5V8JAUXFIo7na5ymc3bpMwbh",
+      "official": true,
+      "snippet": "Official Tata Ace EV brochure lists battery capacity as 21.3 kWh and payload as 600 kg.",
+      "accessedAt": "2026-06-05",
+      "confidence": 90,
+      "type": "PDF",
+      "evidenceCount": 1
+    }
+  ],
+  "trust": {
+    "score": 73,
+    "evidenceCount": 6,
+    "officialSources": 2,
+    "crossVerification": "Passed",
+    "level": "TRUSTED",
+    "missingInformation": 3,
+    "conflictingInformation": 0,
+    "status": "TRUSTED",
+    "badge": "GREEN"
+  },
+  "oemCoverage": [
+    {
+      "oem": "Tata Motors Commercial Vehicles",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Tata Ace EV"
+      ],
+      "sourcesFound": 2,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 6,
+    "exactResultsFound": 1,
+    "vectorResultsFound": 2,
+    "graphResultsFound": 8,
+    "sourceCount": 2,
+    "productCount": 1
+  },
+  "researchId": "62f9eca2-3e38-43ab-adb4-f6ef4ffba5d4"
+}

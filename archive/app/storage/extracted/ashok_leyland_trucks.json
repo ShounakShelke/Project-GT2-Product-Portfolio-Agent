@@ -1,0 +1,50 @@
+{
+  "manufacturer": "ASHOK LEYLAND LIMITED",
+  "product_name": "Ashok Leyland Trucks",
+  "category": "Truck portfolio",
+  "vehicle_type": "Medium and heavy commercial trucks",
+  "attributes": {
+    "Powertrain": {
+      "value": "Commercial vehicle platform",
+      "source": "https://ashokleyland.com/in/aboutus",
+      "evidence_weight": 82,
+      "evidence_text": "Ashok Leyland official about-us source. Ashok Leyland Limited is described as a major commercial vehicle manufacturer and bus manufacturer with a diversified commercial vehicle portfolio. The source describes products suitable for a wide range of applications and says the company",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source"
+    },
+    "Use Cases": {
+      "value": "Distribution, Long-haul transport, Construction, Tractor-trailer operations",
+      "source": "https://ashokleyland.com/in/aboutus",
+      "evidence_weight": 82,
+      "evidence_text": "Ashok Leyland official about-us source. Ashok Leyland Limited is described as a major commercial vehicle manufacturer and bus manufacturer with a diversified commercial vehicle portfolio. The source describes products suitable for a wide range of applications and says the company",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source"
+    },
+    "Strategy Signal": {
+      "value": "Portfolio positioned around broad application coverage.",
+      "source": "https://ashokleyland.com/in/aboutus",
+      "evidence_weight": 80,
+      "evidence_text": "Ashok Leyland official about-us source. Ashok Leyland Limited is described as a major commercial vehicle manufacturer and bus manufacturer with a diversified commercial vehicle portfolio. The source describes products suitable for a wide range of applications and says the company",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source"
+    }
+  },
+  "use_cases": [
+    "Distribution",
+    "Long-haul transport",
+    "Construction",
+    "Tractor-trailer operations"
+  ],
+  "features": [
+    "Local operating-condition fit"
+  ],
+  "source_url": "https://ashokleyland.com/in/aboutus",
+  "extraction_timestamp": "2026-06-11T10:51:38.026747Z",
+  "extraction_evidence_weight": 82
+}
