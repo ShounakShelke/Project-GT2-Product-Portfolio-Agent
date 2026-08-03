@@ -54,7 +54,7 @@ class TieredScraperMixin:
         # Actually LiveResearchService returns DiscoveredSource. We would normally pass this to WebReader/Firecrawl.
         # Assuming LiveResearchService search fetches snippets, we can combine snippets as a baseline.
         # To truly integrate Firecrawl/WebReader:
-        from app.agents.reader import WebReader
+        from app.agents.discovery import WebReader
 
         reader = WebReader()
 

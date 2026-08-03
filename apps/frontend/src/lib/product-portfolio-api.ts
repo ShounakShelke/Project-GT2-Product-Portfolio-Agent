@@ -86,6 +86,29 @@ export const agentReportSchema = z
     procurementAnalysis: z.array(procurementAssessmentSchema).default([]),
     trustScore: z.number().default(0),
     decisionSummary: z.array(decisionSummarySchema).default([]),
+      metrics: z
+        .object({
+          llmTokens: z.number().default(0),
+          searchTokens: z.number().default(0),
+          graphTokens: z.number().default(0),
+          retrievalTokens: z.number().default(0),
+          latencyMs: z.number().default(0),
+          systemInputTokens: z.number().default(0),
+          userInputTokens: z.number().default(0),
+          retrievalInputTokens: z.number().default(0),
+          kgInputTokens: z.number().default(0),
+          toolOutputTokens: z.number().default(0),
+          outputTokens: z.number().default(0),
+          totalTokens: z.number().default(0),
+          estimatedCostUsd: z.number().default(0),
+          // WebSearch API metrics
+          websearchApiCalls: z.number().default(0),
+          websearchPagesScraped: z.number().default(0),
+          websearchWebsitesVisited: z.number().default(0),
+          websearchProvider: z.string().default(""),
+          websearchEstimatedCostUsd: z.number().default(0),
+        })
+        .optional(),
   })
   .passthrough();
 
@@ -364,7 +387,12 @@ function emitStreamLine(line: string, onEvent: (event: StreamEvent) => void) {
   if (!line.trim()) return;
   const raw = JSON.parse(line);
   if (raw.type === "report") {
-    onEvent({ type: "report", payload: agentReportSchema.parse(raw.payload) });
+    try {
+      onEvent({ type: "report", payload: agentReportSchema.parse(raw.payload) });
+    } catch (err) {
+      console.error("Zod Schema parsing failed for report payload:", err, raw.payload);
+      onEvent({ type: "error", payload: { message: `Report schema validation failed: ${err instanceof Error ? err.message : String(err)}` } });
+    }
     return;
   }
   onEvent(raw as StreamEvent);

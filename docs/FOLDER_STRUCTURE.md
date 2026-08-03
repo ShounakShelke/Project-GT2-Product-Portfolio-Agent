@@ -1,7 +1,7 @@
-# GT2 — Folder Structure Reference
+# Profolio — Folder Structure Reference
 
 > **Project:** Deep Research Product Portfolio Agent  
-> **Root:** `Project GT2/`  
+> **Root:** `Project Profolio/`  
 > **Last Updated:** 2026-07-20
 
 ---
@@ -9,7 +9,7 @@
 ## Complete Folder Tree
 
 ```
-Project GT2/
+Project Profolio/
 │
 ├── README.md                          # Project landing page
 ├── CHANGELOG.md                       # Version history

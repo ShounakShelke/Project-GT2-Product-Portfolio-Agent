@@ -203,16 +203,39 @@ class DecisionSummary(BaseModel):
     blockers: list[str] = Field(default_factory=list)
 
 
+class RequestMetrics(BaseModel):
+    llmTokens: int = 0
+    searchTokens: int = 0
+    graphTokens: int = 0
+    retrievalTokens: int = 0
+    latencyMs: int = 0
+    systemInputTokens: int = 0
+    userInputTokens: int = 0
+    retrievalInputTokens: int = 0
+    kgInputTokens: int = 0
+    toolOutputTokens: int = 0
+    outputTokens: int = 0
+    totalTokens: int = 0
+    estimatedCostUsd: float = 0.0
+    
+    # WebSearch API metrics
+    websearchApiCalls: int = 0
+    websearchPagesScraped: int = 0
+    websearchWebsitesVisited: int = 0
+    websearchEstimatedCostUsd: float = 0.0
+    websearchProvider: str = ""
+
+
 class AgentReport(BaseModel):
     query: str
     answer: str
     executiveSummary: str
-    keyFindings: list[dict[str, str]]
-    specs: list[dict[str, str]]
+    keyFindings: list[dict[str, str]] = Field(default_factory=list)
+    specs: list[dict[str, str]] = Field(default_factory=list)
     comparisonHeaders: tuple[str, str] | None = None
-    advantages: list[dict[str, Any]]
-    disadvantages: list[dict[str, Any]]
-    recommendation: str
+    advantages: list[dict[str, Any]] = Field(default_factory=list)
+    disadvantages: list[dict[str, Any]] = Field(default_factory=list)
+    recommendation: str = ""
     sources: list[SourceRef]
     oemCoverage: list[OemCoverage] = Field(default_factory=list)
     retrievalDiagnostics: RetrievalDiagnostics = Field(default_factory=RetrievalDiagnostics)
@@ -224,6 +247,7 @@ class AgentReport(BaseModel):
     trustScore: int = Field(default=0, ge=0, le=100)
     decisionSummary: list[DecisionSummary] = Field(default_factory=list)
     conflictRecords: list[ConflictRecord] = Field(default_factory=list)
+    metrics: RequestMetrics = Field(default_factory=RequestMetrics)
 
 
 class FieldProvenance(BaseModel):

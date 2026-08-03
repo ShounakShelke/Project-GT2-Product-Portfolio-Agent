@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import re
 from datetime import datetime
@@ -7,11 +7,11 @@ import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.discovery import SourceDiscoveryService
-from app.agents.extraction import ExtractionAgent
-from app.agents.gvw_recovery import GVWRecoveryAgent
-from app.agents.query_router import QueryRouter
-from app.agents.upcoming_model import UpcomingModelAgent
-from app.agents.validation import FactValidator
+from app.agents.discovery import ExtractionAgent
+from app.agents.analysis import GVWRecoveryAgent
+from app.agents.orchestrator import QueryRouter
+from app.agents.discovery import UpcomingModelAgent
+from app.agents.orchestrator import FactValidator
 from app.core.config import get_settings
 from app.schemas.enums import SourceLevel, SourceType
 from app.schemas.research import (

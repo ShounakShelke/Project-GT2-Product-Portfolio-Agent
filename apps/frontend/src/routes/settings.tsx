@@ -50,7 +50,7 @@ type HealthCard = {
   status: ServiceStatus;
 };
 
-const BUILD_VERSION = "GT2 Â· 1.0.0";
+const BUILD_VERSION = "Profolio Â· 1.0.0";
 
 function SettingsPage() {
   const { logs } = useWorkspace();

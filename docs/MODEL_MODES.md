@@ -1,6 +1,6 @@
 # Model Modes Comparison
 
-This document provides a professional comparison between the available Portfolio Modes in the GT2 Portfolio Project.
+This document provides a professional comparison between the available Portfolio Modes in the Profolio Portfolio Project.
 
 | Feature | Portfolio_V1 | Portfolio_V1_MAX | Portfolio_V2 | Portfolio_V2_MAX |
 |---|---|---|---|---|

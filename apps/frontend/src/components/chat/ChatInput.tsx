@@ -2,17 +2,12 @@ import { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ArrowUp, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ModelSelector, type ChatbotVersion } from "./ModelSelector";
 
 export type ChatInputProps = {
   input: string;
   setInput: (value: string) => void;
   onSubmit: () => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
-  chatbotVersion: ChatbotVersion;
-  setChatbotVersion: (version: ChatbotVersion) => void;
-  maxThinking: boolean;
-  setMaxThinking: (enabled: boolean) => void;
   isStreaming: boolean;
   onStop?: () => void;
   className?: string;
@@ -23,10 +18,6 @@ export function ChatInput({
   setInput,
   onSubmit,
   onKeyDown,
-  chatbotVersion,
-  setChatbotVersion,
-  maxThinking,
-  setMaxThinking,
   isStreaming,
   onStop,
   className,
@@ -60,14 +51,6 @@ export function ChatInput({
       transition={{ duration: 0.5 }}
       className={cn("w-full max-w-3xl mx-auto flex flex-col gap-1 relative", className)}
     >
-      <div className="flex items-center px-1">
-        <ModelSelector
-          chatbotVersion={chatbotVersion}
-          setChatbotVersion={setChatbotVersion}
-          maxThinking={maxThinking}
-          setMaxThinking={setMaxThinking}
-        />
-      </div>
 
       <div className="rounded-[24px] border border-border/40 bg-muted/40 px-2 py-1 shadow-sm focus-within:ring-1 focus-within:ring-border transition-all duration-200 backdrop-blur-md">
         <div className="flex items-end gap-2">

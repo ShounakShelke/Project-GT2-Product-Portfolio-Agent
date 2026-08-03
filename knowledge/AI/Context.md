@@ -7,9 +7,9 @@ related: [SystemOverview, ArchitectureSummary, TechStack]
 
 # 🌍 Project Context
 
-## What is GT2?
+## What is Profolio?
 
-**GT2** is an enterprise-grade, AI-powered **Product Portfolio Intelligence Platform** for the commercial vehicle industry. It combines a 16-stage agentic research pipeline with a Neo4j Knowledge Graph, GraphRAG hybrid retrieval, and a ChatGPT-inspired UI to deliver instant, evidence-grounded answers about OEM portfolios, competitive benchmarking, procurement decisions, and fleet intelligence.
+**Profolio** is an enterprise-grade, AI-powered **Product Portfolio Intelligence Platform** for the commercial vehicle industry. It combines a 16-stage agentic research pipeline with a Neo4j Knowledge Graph, GraphRAG hybrid retrieval, and a ChatGPT-inspired UI to deliver instant, evidence-grounded answers about OEM portfolios, competitive benchmarking, procurement decisions, and fleet intelligence.
 
 ## Organization
 

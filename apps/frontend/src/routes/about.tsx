@@ -20,7 +20,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "GT2 is a multi-agent product portfolio platform combining a knowledge graph, RAG pipeline and executive reporting.",
+          "Profolio is a multi-agent product portfolio platform combining a knowledge graph, RAG pipeline and executive reporting.",
       },
     ],
   }),
@@ -130,7 +130,7 @@ function AboutPage() {
       </section>
 
       <section>
-        <SectionHeader eyebrow="Capabilities" title="What GT2 does" />
+        <SectionHeader eyebrow="Capabilities" title="What Profolio does" />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f, i) => (
             <motion.div

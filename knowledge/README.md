@@ -1,14 +1,14 @@
 ---
-title: "GT2 Knowledge Vault"
+title: "Profolio Knowledge Vault"
 created: 2026-07-20
 tags: [home, index, project-root]
 ---
 
-# 🏭 GT2 — Product Portfolio Intelligence Platform
+# 🏭 Profolio — Product Portfolio Intelligence Platform
 
 > **Tata Motors Digital AI Labs** · Enterprise AI Platform · Phase 2 v0.2.0
 
-Welcome to the **GT2 Obsidian Knowledge Vault** — an AI-first, interconnected documentation system for the Deep Research Product Portfolio Agent.
+Welcome to the **Profolio Obsidian Knowledge Vault** — an AI-first, interconnected documentation system for the Deep Research Product Portfolio Agent.
 
 ## 🚀 Quick Navigation
 

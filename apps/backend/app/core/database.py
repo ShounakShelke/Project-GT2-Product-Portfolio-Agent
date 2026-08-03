@@ -53,6 +53,11 @@ async def init_db() -> None:
         ParsedContentBlock,
         RetrievalUnit,
     )
+    from app.models.metrics import (  # noqa: F401
+        LLMUsageRecord,
+        WebSearchUsageRecord,
+        ApiUsageLimit,
+    )
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

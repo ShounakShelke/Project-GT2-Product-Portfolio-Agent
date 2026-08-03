@@ -1,6 +1,6 @@
 # Architecture
 
-The GT2 Portfolio Project has been upgraded to a professional, production-grade architecture.
+The Profolio Portfolio Project has been upgraded to a professional, production-grade architecture.
 
 ## Key Components
 

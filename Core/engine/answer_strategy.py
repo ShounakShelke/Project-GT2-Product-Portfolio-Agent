@@ -56,17 +56,19 @@ class AnswerStrategy:
 
     def _mock_llm_generate(self, query, context, template, mode, category, mode_settings) -> str:
         """
-        Simulates the LLM output based on the mode and template.
+        Simulates the LLM output based on the mode and template, enforcing new formatting constraints.
         """
-        if mode == "Portfolio_V1":
-            return "# Fast Response\n- Fact 1\n- Fact 2\n- Fact 3"
-        elif mode == "Portfolio_V1_MAX":
-            return "# Structured Response\n| Feature | Val |\n|---|---|\n| A | B |\n\n- Fact 1"
-        elif mode == "Portfolio_V2":
-            if category.name == "COMPARISON" and "missing" in context.lower():
-                return "> **Missing Data:** A complete comparison is not possible because data for one of the requested vehicles is unavailable.\n\n# Executive Summary\nPartial overview based on available data."
-            return "# Executive Summary\nProfessional overview.\n\n## Comparison\n| Option | Verdict |\n|---|---|\n| A | Good |\n\n## Recommendation\nChoose A."
-        else: # V2_MAX
-            if category.name == "COMPARISON" and "missing" in context.lower():
-                return "> **Missing Data:** A complete comparison is not possible because data for one of the requested vehicles is unavailable.\n\n# Executive Summary\nPartial overview based on available data."
-            return "# Executive Summary\nDeep analysis.\n\n## Detailed Technical Comparison\n| Param | Val |\n|---|---|\n| X | Y |\n\n## SWOT Analysis\n### Strengths\n- S1\n\n## Recommendation Matrix\n| Case | Rec |\n|---|---|\n| C1 | R1 |"
+        format_instr = mode_settings.get("format_instructions", "")
+        # In a real LLM call, `format_instr` would be appended to the system prompt.
+        
+        if mode == "Portfolio-Flash":
+            return "- Fact 1\n- Fact 2\n- Fact 3"
+        elif mode == "Portfolio-Flash(Max)":
+            return "- Fact 1\n- Fact 2\n- Fact 3\n- Fact 4\n- Fact 5\n\n| Feature | Val |\n|---|---|\n| A | B |"
+        elif mode == "Portfolio":
+            return "- Insight 1\n- Insight 2\n\n| Option | Verdict |\n|---|---|\n| A | Good |\n\n| Specs | Details |\n|---|---|\n| X | Y |"
+        elif mode == "Portfolio(Max)":
+            return "- Deep Insight 1\n- Deep Insight 2\n- Deep Insight 3\n\n## Detailed Technical Comparison\n| Param | Val |\n|---|---|\n| X | Y |\n\n## Recommendation Matrix\n| Case | Rec |\n|---|---|\n| C1 | R1 |"
+        
+        return "- Fact 1"
+

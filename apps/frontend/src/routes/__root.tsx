@@ -97,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         {
           name: "description",
           content:
-            "GT2 is an AI-powered product portfolio research platform for OEM discovery, benchmarking and report generation.",
+            "Profolio is an AI-powered product portfolio research platform for OEM discovery, benchmarking and report generation.",
         },
         { name: "author", content: "Product Portfolio Agent" },
         {
@@ -151,7 +151,7 @@ function RootComponent() {
               <header className="sticky top-0 z-20 h-12 flex items-center gap-2 border-b border-border bg-background/80 backdrop-blur px-3">
                 <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
                 <div className="text-xs text-muted-foreground">
-                  Product Portfolio Agent · GT2
+                  Product Portfolio Agent · Profolio
                 </div>
               </header>
               <main className="flex-1 min-w-0">

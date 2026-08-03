@@ -1,4 +1,4 @@
-# GT2 — Database Schema Reference
+# Profolio — Database Schema Reference
 
 > **Last Updated:** 2026-07-20
 
@@ -6,7 +6,7 @@
 
 ## Overview
 
-GT2 uses a **two-database strategy**:
+Profolio uses a **two-database strategy**:
 - **SQLite** (`draf_local.db`) — Knowledge cache: raw crawl data, extracted facts, product registry, vector embeddings, review queue, ingestion history
 - **Neo4j** — Knowledge Graph: canonical entities (OEM, Product, Category), relationships, graph-traversal queries
 

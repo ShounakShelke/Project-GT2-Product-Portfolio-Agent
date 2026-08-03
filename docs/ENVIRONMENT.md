@@ -1,4 +1,4 @@
-# GT2 — Environment Variables Reference
+# Profolio — Environment Variables Reference
 
 > **Last Updated:** 2026-07-20  
 > **Config Class:** `apps/backend/app/core/config.py` → `Settings`

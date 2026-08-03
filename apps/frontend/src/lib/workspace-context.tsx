@@ -71,8 +71,6 @@ export type ChatMessage = {
   content: string;
   timestamp: number;
   report?: AgentReport;
-  modelVersion?: ChatbotVersion;
-  maxThinking?: boolean;
 };
 
 export type LogEntry = {
@@ -103,7 +101,6 @@ export type TestingStep = {
   status: "pending" | "running" | "done" | "error";
 };
 
-export type ChatbotVersion = "Portfolio_V1" | "Portfolio_V2";
 
 type WorkspaceState = {
   messages: ChatMessage[];
@@ -111,8 +108,6 @@ type WorkspaceState = {
     text: string,
     options?: {
       silent?: boolean;
-      model_version?: ChatbotVersion;
-      max_thinking?: boolean;
     },
   ) => Promise<AgentReport | null>;
   regenerateLast: () => Promise<void>;
@@ -131,10 +126,6 @@ type WorkspaceState = {
   generatePortfolioArtifact: (
     oem: string,
   ) => Promise<{ preview: PortfolioPreview; blob: Blob; filename: string }>;
-  chatbotVersion: ChatbotVersion;
-  setChatbotVersion: (version: ChatbotVersion) => void;
-  maxThinking: boolean;
-  setMaxThinking: (enabled: boolean) => void;
   stopStreaming: () => void;
 };
 
@@ -173,9 +164,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [testingSteps, setTestingSteps] = useState<TestingStep[]>(
     initialTestingSteps(),
   );
-  const [chatbotVersion, setChatbotVersion] =
-    useState<ChatbotVersion>("Portfolio_V1");
-  const [maxThinking, setMaxThinking] = useState<boolean>(false);
 
   // Load messages from storage
   useEffect(() => {
@@ -234,8 +222,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       text: string,
       options?: {
         silent?: boolean;
-        model_version?: ChatbotVersion;
-        max_thinking?: boolean;
       },
     ) => {
       const query = text.trim();
@@ -257,8 +243,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           role: "assistant",
           content: "",
           timestamp: Date.now(),
-          modelVersion: options?.model_version,
-          maxThinking: options?.max_thinking ?? false,
         },
       ]);
       setIsStreaming(true);
@@ -299,9 +283,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           if (event.type === "report") {
             report = event.payload;
             const concise = formatConciseAnswer(
-              event.payload,
-              options?.model_version,
-              options?.max_thinking,
+              event.payload
             );
             setReports((current) => [...current, event.payload].slice(-30));
             setMessages((current) =>
@@ -311,8 +293,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
                       ...message,
                       content: concise,
                       report: event.payload,
-                      modelVersion: options?.model_version,
-                      maxThinking: options?.max_thinking ?? false,
                     }
                   : message,
               ),
@@ -321,11 +301,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           if (event.type === "error") {
             throw new Error(event.payload.message);
           }
-        },
-        {
-          model_version: options?.model_version,
-          max_thinking: options?.max_thinking,
-        },
+        }
       );
         addLog({
           level: "success",
@@ -551,10 +527,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       testingComplete,
       runTestingWorkflow,
       generatePortfolioArtifact,
-      chatbotVersion,
-      setChatbotVersion,
-      maxThinking,
-      setMaxThinking,
       stopStreaming,
     }),
     [
@@ -574,10 +546,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       testingComplete,
       runTestingWorkflow,
       generatePortfolioArtifact,
-      chatbotVersion,
-      setChatbotVersion,
-      maxThinking,
-      setMaxThinking,
       stopStreaming,
     ],
   );

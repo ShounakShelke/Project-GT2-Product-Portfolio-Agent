@@ -3,7 +3,7 @@
 The project has been reorganized into a clear, modular layout avoiding circular dependencies and code duplication.
 
 ```text
-Project GT2/
+Project Profolio/
 ├── Agents/       - Agent implementations (Portfolio, Search, etc.)
 ├── Core/         - Core framework components (LLM wrappers, Answer Engine)
 ├── Models/       - Pydantic and database schema models

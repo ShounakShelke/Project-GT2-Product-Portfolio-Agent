@@ -74,7 +74,7 @@ The new `frontend/` app is now wired to the FastAPI backend using the same API c
 |------|--------|
 | FE → backend integration | Done |
 | `run-gt2.bat` rebuilt | Done (port 3000, Neo4j env checks, health waits) |
-| Sidebar cleanup (`GT2 · v1.0`, `Enterprise Preview`) | Done |
+| Sidebar cleanup (`Profolio · v1.0`, `Enterprise Preview`) | Done |
 | Remove `Commercial Vehicle Intelligence` | Done |
 | Home → Agent-Chat (route stays `/`) | Done |
 | Remove suggestion chips | Done |

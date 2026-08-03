@@ -1,7 +1,7 @@
-# GT2 — Security Review
+# Profolio — Security Review
 
 > **Last Updated:** 2026-07-20  
-> **Scope:** GT2 v0.2.0 local deployment
+> **Scope:** Profolio v0.2.0 local deployment
 
 ---
 

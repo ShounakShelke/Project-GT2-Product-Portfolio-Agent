@@ -981,3 +981,190 @@ SET n += row.properties;
 **Last Updated**: July 21, 2024
 **Author**: Knowledge Graph Pipeline Team
 **License**: MIT
+
+---
+
+## Section 1.3 — Weekly Update Pipeline: Automated Knowledge Graph Refresh
+
+> **Added**: 2026-07-27 as part of the GT2 Agent Architecture Consolidation.
+
+### Overview
+
+The Weekly Update Pipeline ensures the Knowledge Graph stays current without manual intervention. It automatically discovers, validates, and merges new OEM product data into Neo4j every Sunday at 2 AM, then syncs the JSON file-based store as a backup.
+
+---
+
+### How It Works — Step by Step
+
+```
+Sunday 2:00 AM (UTC)
+       │
+       ▼
+┌──────────────────┐
+│  APScheduler     │  ← Cron: 0 2 * * 0
+│  weekly_update.py│
+└───────┬──────────┘
+        │
+        ▼ calls
+┌──────────────────────┐
+│  SyncOrchestrator    │  ← services/sync_service.py
+│  .run_weekly_sync()  │
+└───────┬──────────────┘
+        │  for each item in source_data
+        ▼
+┌──────────────────────────┐
+│  KnowledgeSyncService    │  ← knowledge/sync_service.py
+│  .ingest_knowledge()     │
+└───────┬──────────────────┘
+        │
+   ┌────┴──────┐
+   │           │
+   ▼           ▼
+Neo4j        JSON
+(MERGE)    (file sync)
+```
+
+---
+
+### 1. Trigger — APScheduler Cron
+
+**File:** `apps/backend/app/tasks/weekly_update.py`
+
+The scheduler is configured using `APScheduler`'s `AsyncIOScheduler`, which runs inside the FastAPI event loop (no separate process needed).
+
+```python
+scheduler.add_job(
+    weekly_update_job,
+    'cron',
+    day_of_week='sun',  # Every Sunday
+    hour=2,             # 2:00 AM UTC
+    minute=0
+)
+```
+
+When the cron fires, `weekly_update_job()` is called. This function:
+1. Prepares the `source_data` payload — a list of structured dicts representing entities to sync (type, data, source name)
+2. Instantiates `KnowledgeSyncService` and `SyncOrchestrator`
+3. Calls `orchestrator.run_weekly_sync(source_data)`
+4. Logs the final success/error counts for audit
+
+---
+
+### 2. Orchestration — SyncOrchestrator
+
+**File:** `apps/backend/app/services/sync_service.py`
+
+`SyncOrchestrator.run_weekly_sync()` iterates over the incoming batch and for each item:
+
+- Extracts `entity_type`, `data`, and `source`
+- **Conflict Detection:** If two sources disagree on a field, the entry with the newer `updated_at` timestamp wins (Neo4j node is updated in place)
+- **Duplicate Detection:** `KnowledgeSyncService` uses `MERGE` Cypher — if a node with the same `id` already exists, it is updated; no new node is created
+- Calls `KnowledgeSyncService.ingest_knowledge()` for the actual write
+- Catches exceptions per-item — a single item failure does not abort the entire batch; the error count is logged and the batch continues
+
+**Audit Output:**
+```json
+{ "success": 47, "error": 2 }
+```
+
+---
+
+### 3. Ingestion — KnowledgeSyncService
+
+**File:** `apps/backend/app/knowledge/sync_service.py`
+
+`ingest_knowledge()` is the single point of entry for all newly discovered or updated knowledge. It:
+
+1. **Applies Versioning Metadata** via `_apply_versioning()`:
+   - Sets `created_at` if the node is new
+   - Always updates `updated_at` to the current UTC timestamp
+   - Increments `version` counter
+   - Records `source` and `confidence` score (0–100)
+   - Sets `verified = True` if `confidence >= 95.0`
+
+2. **Syncs to Neo4j** via `_sync_neo4j()`:
+   - Issues `MERGE (n:EntityType {id: $id}) SET n += $props` Cypher
+   - Uses parameterised queries (safe from injection)
+   - Incremental upsert — existing nodes are updated, new nodes are created
+
+3. **Syncs to JSON** via `_sync_json()`:
+   - After the Neo4j write commits, the corresponding JSON file is updated
+   - JSON serves as the read fallback layer when Neo4j is unavailable
+
+4. **Syncs to SQLite** via `_sync_sqlite()`:
+   - Maintains a relational backup for structured queries and audit logs
+
+---
+
+### 4. Schema Enforcement — KnowledgeGraphAgent
+
+**File:** `apps/backend/app/agents/knowledge_graph.py`
+
+Before any weekly update writes, `KnowledgeGraphAgent.initialize_schema()` is called at app startup to apply:
+- **UNIQUE constraints** on `id` fields for all node labels
+- **Indexes** on `name`, `city`, `category` for fast lookups
+
+This ensures that even if the weekly update introduces duplicate IDs, Neo4j will reject them at the constraint level before any bad data enters the graph.
+
+---
+
+### 5. Rollback Strategy
+
+If a batch item fails during Neo4j write:
+- The item is skipped and logged (`error_count += 1`)
+- The `KnowledgeSyncService` does NOT apply a partial write — the `MERGE + SET` Cypher is atomic per node
+- JSON sync is only triggered after a successful Neo4j commit, so JSON and Neo4j are never out of sync from a failed write
+- If `error_count / total_count > 1%`, the Monitoring Agent raises an alert
+
+**Manual Rollback:**
+```bash
+# Neo4j: Restore from last backup
+neo4j-admin database restore neo4j --from-path=/backups/pre-weekly
+
+# JSON: Restore from versioned backup
+rsync -av /backups/json/latest/ /data/json/
+```
+
+---
+
+### 6. What Data Gets Updated
+
+The weekly job currently processes:
+- **OEM entities** — Tata Motors, Mahindra, Ashok Leyland, etc.
+- **Product entries** — New or updated vehicle specs
+- **Dealer network** — New dealership registrations or location changes
+- **Regulatory updates** — Emissions norms, certification changes
+
+In production, `source_data` will be fetched from:
+1. Configured OEM API endpoints
+2. Government regulatory portals
+3. The Discovery Agent's cached results from high-traffic queries during the week
+
+---
+
+### 7. Monitoring
+
+Every weekly run is tracked by the `MonitoringAgent`:
+- Total items processed
+- Success vs. error count
+- Sync duration
+- Alert if error rate exceeds 1% threshold
+
+Results are available in the Token Dashboard under the "Sync History" tab.
+
+---
+
+### Sequence Diagram
+
+```
+APScheduler          SyncOrchestrator      KnowledgeSyncService       Neo4j          JSON
+     │                      │                       │                    │              │
+     │─── cron fires ───────►                       │                    │              │
+     │                      │── run_weekly_sync() ──►                    │              │
+     │                      │                       │── _apply_ver() ────►              │
+     │                      │                       │── _sync_neo4j() ───► MERGE node   │
+     │                      │                       │                    │◄─ commit ────│
+     │                      │                       │── _sync_json() ─────────────────► │
+     │                      │◄── {success, error} ──│                    │              │
+     │◄── audit log ─────────                       │                    │              │
+```

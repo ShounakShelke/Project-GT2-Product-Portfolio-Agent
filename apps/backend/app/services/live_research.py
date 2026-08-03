@@ -27,19 +27,44 @@ class LiveSearchResult:
 class LiveResearchService:
     def __init__(self) -> None:
         self.settings = get_settings()
+        # Track websearch API usage
+        self._websearch_stats = {
+            "api_calls": 0,
+            "pages_scraped": 0,
+            "websites_visited": 0,
+            "provider": ""
+        }
 
     @property
     def enabled(self) -> bool:
         return self.settings.enable_live_fetch and not os.getenv("PYTEST_CURRENT_TEST")
 
+    def get_websearch_stats(self) -> dict:
+        """Return the current websearch API usage statistics."""
+        return self._websearch_stats.copy()
+
+    def reset_websearch_stats(self) -> None:
+        """Reset websearch statistics for a new query."""
+        self._websearch_stats = {
+            "api_calls": 0,
+            "pages_scraped": 0,
+            "websites_visited": 0,
+            "provider": ""
+        }
+
     async def search(self, query: str, manufacturer: str | None = None) -> list[DiscoveredSource]:
         if not self.enabled:
             return []
+        # Reset stats for new search
+        self.reset_websearch_stats()
         results: dict[str, DiscoveredSource] = {}
         for source in await self._tavily_search(query, manufacturer):
             results[source.source_url] = source
         for source in await self._firecrawl_search(query, manufacturer):
             results.setdefault(source.source_url, source)
+        # Update stats
+        self._websearch_stats["pages_scraped"] = len(results)
+        self._websearch_stats["websites_visited"] = len(results)
         return list(results.values())
 
     async def generate_answer(
@@ -80,6 +105,9 @@ class LiveResearchService:
     async def _tavily_search(self, query: str, manufacturer: str | None) -> list[DiscoveredSource]:
         if not self.settings.tavily_api_key:
             return []
+        # Track API call
+        self._websearch_stats["api_calls"] += 1
+        self._websearch_stats["provider"] = "tavily"
         payload = {
             "query": self._query(query, manufacturer),
             "search_depth": "basic",
@@ -113,6 +141,12 @@ class LiveResearchService:
     ) -> list[DiscoveredSource]:
         if not self.settings.firecrawl_api_key:
             return []
+        # Track API call
+        self._websearch_stats["api_calls"] += 1
+        if self._websearch_stats["provider"] == "tavily":
+            self._websearch_stats["provider"] = "tavily+firecrawl"
+        else:
+            self._websearch_stats["provider"] = "firecrawl"
         payload = {
             "query": self._query(query, manufacturer),
             "limit": 5,

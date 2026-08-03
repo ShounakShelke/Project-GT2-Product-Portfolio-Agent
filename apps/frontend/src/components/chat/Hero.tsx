@@ -8,14 +8,12 @@ import {
   Zap,
   GitCompare,
 } from "lucide-react";
-export type { ChatbotVersion } from "./ModelSelector";
+
 import { cn } from "@/lib/utils";
+import logoImg from "../../assets/logo.png";
 
 export type HeroProps = {
-  chatbotVersion: ChatbotVersion;
-  setChatbotVersion: (version: ChatbotVersion) => void;
-  maxThinking: boolean;
-  setMaxThinking: (enabled: boolean) => void;
+
   onStartChat: (prompt?: string) => void;
   className?: string;
 };
@@ -87,10 +85,7 @@ const USE_CASES = [
 ];
 
 export function Hero({
-  chatbotVersion,
-  setChatbotVersion,
-  maxThinking,
-  setMaxThinking,
+
   onStartChat,
   className,
 }: HeroProps) {
@@ -106,9 +101,9 @@ export function Hero({
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-tata-blue text-white shadow-lg shadow-tata-blue/25"
+        className="mb-5 flex h-24 w-24 overflow-hidden rounded-2xl shadow-lg"
       >
-        <Sparkles className="h-8 w-8" />
+        <img src={logoImg} alt="Chatbot Logo" className="w-full h-full object-cover bg-white" />
       </motion.div>
 
       <motion.h1
@@ -126,9 +121,9 @@ export function Hero({
         transition={{ duration: 0.6, delay: 0.1 }}
         className="mt-3 text-base md:text-lg text-muted-foreground text-center max-w-xl leading-relaxed"
       >
-        Deep research · GraphRAG · Neo4j Knowledge Graph · 16-stage AI pipeline
+        Deep research · GraphRAG · Neo4j Knowledge Graph
         <br />
-        <span className="text-sm">Tata Motors Digital AI Labs — GT2</span>
+        <span className="text-sm">Tata Motors Digital AI Labs — Profolio</span>
       </motion.p>
 
       {/* Use-case chips */}

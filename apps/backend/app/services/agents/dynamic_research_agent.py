@@ -258,10 +258,10 @@ class DynamicResearchAgent:
         sources: dict[str, DiscoveredSource],
     ) -> tuple[list[ExtractedProduct], list]:
         """Read every source and run the extractor over the documents."""
-        from app.agents.reader import PDFReader, WebReader
-        from app.agents.extraction import ExtractionAgent
-        from app.agents.validation import FactValidator
-        from app.agents.query_router import QueryRouter
+        from app.agents.discovery import PDFReader, WebReader
+        from app.agents.discovery import ExtractionAgent
+        from app.agents.orchestrator import FactValidator
+        from app.agents.orchestrator import QueryRouter
 
         plan = QueryRouter().classify(f"Analyze {oem} commercial vehicle portfolio")
         documents = []

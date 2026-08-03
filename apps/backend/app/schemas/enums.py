@@ -1,5 +1,4 @@
-﻿from enum import StrEnum
-
+from enum import StrEnum
 
 class QueryType(StrEnum):
     PRODUCT_DETAIL = "PRODUCT_DETAIL"
@@ -9,12 +8,10 @@ class QueryType(StrEnum):
     MANUFACTURER_QUERY = "MANUFACTURER_QUERY"
     RESEARCH_QUERY = "RESEARCH_QUERY"
 
-
 class SourceType(StrEnum):
     WEB = "Web"
     PDF = "PDF"
     API = "API"
-
 
 class SourceLevel(StrEnum):
     OFFICIAL = "OFFICIAL"
@@ -22,12 +19,10 @@ class SourceLevel(StrEnum):
     SECONDARY = "SECONDARY"
     UNVERIFIED = "UNVERIFIED"
 
-
 class VerificationStatus(StrEnum):
     VERIFIED = "VERIFIED"
     PARTIAL = "PARTIAL"
     REJECT = "REJECT"
-
 
 class ResponseStyleType(StrEnum):
     FACT_QUERY = "FACT_QUERY"
@@ -38,7 +33,6 @@ class ResponseStyleType(StrEnum):
     OEM_STRATEGY_QUERY = "OEM_STRATEGY_QUERY"
     MARKET_RESEARCH_QUERY = "MARKET_RESEARCH_QUERY"
     PORTFOLIO_QUERY = "PORTFOLIO_QUERY"
+    PORTFOLIO_LIST_QUERY = "PORTFOLIO_LIST_QUERY"
     TECHNICAL_DEEP_DIVE = "TECHNICAL_DEEP_DIVE"
     GENERAL_QA = "GENERAL_QA"
-
-

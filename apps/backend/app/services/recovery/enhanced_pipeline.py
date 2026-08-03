@@ -95,6 +95,15 @@ class EnhancedRecoveryPipeline:
     # Tavily API configuration — resolved lazily from pydantic settings
     SEARCH_TIMEOUT = 30  # seconds
 
+    def __init__(self):
+        """Initialize with websearch stats tracking."""
+        self._websearch_stats = {
+            "api_calls": 0,
+            "pages_scraped": 0,
+            "websites_visited": 0,
+            "provider": "tavily"
+        }
+
     @classmethod
     def _get_tavily_key(cls) -> str:
         """Read Tavily API key from pydantic Settings (respects .env file)."""
@@ -104,6 +113,19 @@ class EnhancedRecoveryPipeline:
             return get_settings().tavily_api_key or ""
         except Exception:
             return os.getenv("TAVILY_API_KEY", "")
+
+    def get_websearch_stats(self) -> dict:
+        """Return the current websearch API usage statistics."""
+        return self._websearch_stats.copy()
+
+    def reset_websearch_stats(self) -> None:
+        """Reset websearch statistics for a new query."""
+        self._websearch_stats = {
+            "api_calls": 0,
+            "pages_scraped": 0,
+            "websites_visited": 0,
+            "provider": "tavily"
+        }
 
     # Field-specific search patterns
     SEARCH_PATTERNS = {
@@ -142,9 +164,8 @@ class EnhancedRecoveryPipeline:
         "GVW": r"(\d+(?:\.\d+)?)\s*(?:tonnes?|t)",
     }
 
-    @classmethod
     async def recover_missing_fields(
-        cls,
+        self,
         products: list[ExtractedProduct],
         fields_to_recover: Optional[list[str]] = None,
     ) -> list[ExtractedProduct]:
@@ -169,6 +190,9 @@ class EnhancedRecoveryPipeline:
         if not products:
             return products
 
+        # Reset stats for new recovery run
+        self.reset_websearch_stats()
+
         if fields_to_recover is None:
             fields_to_recover = ["Price", "Payload", "GVW", "Passengers", "Range", "Application"]
 
@@ -179,25 +203,25 @@ class EnhancedRecoveryPipeline:
         )
 
         # ── Phase 10.2 Pass 1: wipe lazy placeholders before any search ──
-        products = cls._wipe_lazy_placeholders(products)
+        products = self._wipe_lazy_placeholders(products)
 
         # Build search queries for missing fields
-        search_queries = cls._build_search_queries(products, fields_to_recover)
+        search_queries = self._build_search_queries(products, fields_to_recover)
 
         if not search_queries:
             logger.info("No missing fields requiring web search recovery")
             # Still run BEV Range gate even if no web search needed
-            products = await cls._enforce_bev_range_numeric(products)
+            products = await self._enforce_bev_range_numeric(products)
             return products
 
         # Execute batch web searches
-        search_results = await cls._execute_batch_searches(search_queries)
+        search_results = await self._execute_batch_searches(search_queries)
 
         # Parse results and update products
-        updated_products = cls._apply_search_results(products, search_results)
+        updated_products = self._apply_search_results(products, search_results)
 
         # ── Phase 10.2 Pass 2: BEV Range numeric enforcement ──────────────
-        updated_products = await cls._enforce_bev_range_numeric(updated_products)
+        updated_products = await self._enforce_bev_range_numeric(updated_products)
 
         logger.info("EnhancedRecoveryPipeline: recovered %d field(s)", len(search_results))
         return updated_products
@@ -436,13 +460,26 @@ class EnhancedRecoveryPipeline:
                     continue
 
                 # Build search query
-                oem = product.manufacturer or "Unknown"
-                model = product.product_name or "Model"
+                # Build search query — trim verbose OEM/model names to prevent Tavily 432 errors
+                oem = (product.manufacturer or "Unknown").strip()
+                model = (product.product_name or "Model").strip()
+
+                # Deduplicate: if model name already starts with OEM name, strip the prefix
+                if model.lower().startswith(oem.lower()):
+                    model = model[len(oem):].strip()
+
+                # Truncate to keep queries short
+                oem = oem[:40].strip()
+                model = model[:40].strip()
 
                 if field in cls.SEARCH_PATTERNS:
                     pattern = cls.SEARCH_PATTERNS[field]
-                    primary_terms = [t.format(oem=oem, model=model) for t in pattern["primary"]]
-                    fallback_terms = [t.format(oem=oem, model=model) for t in pattern["fallback"]]
+                    primary_terms = [
+                        t.format(oem=oem, model=model)[:150] for t in pattern["primary"]
+                    ]
+                    fallback_terms = [
+                        t.format(oem=oem, model=model)[:150] for t in pattern["fallback"]
+                    ]
 
                     query = SearchQuery(
                         field_name=field,
@@ -457,9 +494,8 @@ class EnhancedRecoveryPipeline:
 
         return queries_by_field
 
-    @classmethod
     async def _execute_batch_searches(
-        cls,
+        self,
         queries_by_field: dict[str, list[tuple[str, SearchQuery]]],
     ) -> dict[str, list[dict]]:
         """Execute batch web searches using Tavily API."""
@@ -475,7 +511,7 @@ class EnhancedRecoveryPipeline:
             # Execute searches in batches
             for product_id, query in query_list:
                 try:
-                    search_result = await cls._tavily_search(
+                    search_result = await self._tavily_search(
                         query.search_terms[0],
                         fallback_query=query.fallback_terms[0] if query.fallback_terms else None,
                     )
@@ -496,62 +532,64 @@ class EnhancedRecoveryPipeline:
 
         return results
 
-    @classmethod
     async def _tavily_search(
-        cls,
+        self,
         query: str,
         fallback_query: Optional[str] = None,
         max_results: int = 5,
     ) -> Optional[dict]:
         """Execute Tavily API search with fallback."""
-        tavily_key = cls._get_tavily_key()
+        tavily_key = self._get_tavily_key()
         if not tavily_key:
             logger.warning("TAVILY_API_KEY not configured, skipping web search")
             return None
 
-        try:
-            import httpx
+        # Cap query length — Tavily returns 432 for queries > ~400 chars
+        query = query[:400].strip()
 
-            async with httpx.AsyncClient(timeout=cls.SEARCH_TIMEOUT) as client:
-                payload = {
-                    "api_key": tavily_key,
-                    "query": query,
-                    "include_answer": True,
-                    "max_results": max_results,
-                }
+        async def _do_search(q: str) -> Optional[dict]:
+            try:
+                import httpx
+                async with httpx.AsyncClient(timeout=self.SEARCH_TIMEOUT) as client:
+                    payload = {
+                        "query": q,
+                        "include_answer": True,
+                        "max_results": max_results,
+                    }
+                    headers = {"Authorization": f"Bearer {tavily_key}"}
+                    response = await client.post(
+                        "https://api.tavily.com/search",
+                        json=payload,
+                        headers=headers,
+                    )
+                    response.raise_for_status()
+                    return response.json()
+            except Exception as exc:
+                logger.warning(f"Tavily search failed for '{q}': {exc}")
+                return None
 
-                response = await client.post(
-                    "https://api.tavily.com/search",
-                    json=payload,
-                )
-                response.raise_for_status()
-                return response.json()
+        # Track primary API call
+        self._websearch_stats["api_calls"] += 1
+        
+        result = await _do_search(query)
+        if result:
+            # Track results
+            num_results = len(result.get("results", []))
+            self._websearch_stats["pages_scraped"] += num_results
+            self._websearch_stats["websites_visited"] += num_results
+            return result
 
-        except Exception as exc:
-            logger.warning(f"Tavily search failed for '{query}': {exc}")
+        if fallback_query:
+            # Track fallback API call
+            self._websearch_stats["api_calls"] += 1
+            result = await _do_search(fallback_query[:400].strip())
+            if result:
+                num_results = len(result.get("results", []))
+                self._websearch_stats["pages_scraped"] += num_results
+                self._websearch_stats["websites_visited"] += num_results
+            return result
 
-            # Try fallback query if available
-            if fallback_query:
-                try:
-                    import httpx
-
-                    async with httpx.AsyncClient(timeout=cls.SEARCH_TIMEOUT) as client:
-                        payload = {
-                            "api_key": tavily_key,
-                            "query": fallback_query,
-                            "include_answer": True,
-                            "max_results": max_results,
-                        }
-                        response = await client.post(
-                            "https://api.tavily.com/search",
-                            json=payload,
-                        )
-                        response.raise_for_status()
-                        return response.json()
-                except Exception:
-                    pass
-
-            return None
+        return None
 
     @classmethod
     def _apply_search_results(

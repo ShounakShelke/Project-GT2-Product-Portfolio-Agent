@@ -1,4 +1,4 @@
-# GT2 — Deployment Guide
+# Profolio — Deployment Guide
 
 > **Last Updated:** 2026-07-20
 
@@ -6,7 +6,7 @@
 
 ## Overview
 
-GT2 can be deployed in three modes:
+Profolio can be deployed in three modes:
 1. **Local Development** — fastest startup, for development and demo
 2. **Production (manual)** — hardened configuration, reverse proxy
 3. **Docker / Docker Compose** — containerized, portable deployment
@@ -29,7 +29,7 @@ GT2 can be deployed in three modes:
 
 ### Step 1 — Clone / Unzip
 ```bash
-cd "Tata Motors Digital AI Labs/Project GT2"
+cd "Tata Motors Digital AI Labs/Project Profolio"
 ```
 
 ### Step 2 — Configure Environment
@@ -286,7 +286,7 @@ docker compose -f deploy/docker-compose.yml down
 Create `.github/workflows/ci.yml`:
 
 ```yaml
-name: GT2 CI/CD
+name: Profolio CI/CD
 
 on:
   push:

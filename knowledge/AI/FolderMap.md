@@ -10,7 +10,7 @@ related: [ImportantFiles, SystemOverview]
 ## Root Level
 
 ```
-Project GT2/
+Project Profolio/
 ├── apps/               ← Application code (backend + frontend)
 ├── docs/               ← All project documentation
 ├── config/             ← Project-level configuration

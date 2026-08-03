@@ -17,8 +17,8 @@ function numberedList(items: string[]): string {
 }
 
 function pickFindings(report: AgentReport, max = 6): string[] {
-  const raw = report.keyFindings
-    .flatMap((row) => Object.values(row))
+  const raw = (report.keyFindings || [])
+    .flatMap((row) => Object.values(row || {}))
     .filter((v) => typeof v === "string" && String(v).trim().length > 10)
     .map(String);
   if (raw.length >= 2) return raw.slice(0, max);
@@ -30,10 +30,10 @@ function pickFindings(report: AgentReport, max = 6): string[] {
 }
 
 function pickSpecs(report: AgentReport, max = 5): string[] {
-  return report.specs
+  return (report.specs || [])
     .slice(0, max)
     .map((spec) =>
-      Object.entries(spec)
+      Object.entries(spec || {})
         .filter(([, v]) => String(v).trim())
         .map(([k, v]) => `**${k}:** ${v}`)
         .join(" · "),
@@ -43,28 +43,33 @@ function pickSpecs(report: AgentReport, max = 5): string[] {
 
 function pickRecommendations(report: AgentReport, max = 4): string[] {
   const items: string[] = [];
-  if (report.recommendation.trim()) items.push(report.recommendation.trim());
-  for (const d of report.decisionSummary) {
-    if (d.recommendation.trim()) items.push(d.recommendation.trim());
-    if (d.rationale.trim()) items.push(d.rationale.trim());
+  if (report.recommendation?.trim()) items.push(report.recommendation.trim());
+  for (const d of report.decisionSummary || []) {
+    if (d.recommendation?.trim()) items.push(d.recommendation.trim());
+    if (d.rationale?.trim()) items.push(d.rationale.trim());
   }
-  for (const adv of report.advantages) {
-    for (const pt of adv.points.slice(0, 2)) {
-      if (pt.trim()) items.push(`${adv.entity}: ${pt.trim()}`);
+  for (const adv of report.advantages || []) {
+    for (const pt of (adv.points || []).slice(0, 2)) {
+      if (pt?.trim()) items.push(`${adv.entity}: ${pt.trim()}`);
     }
   }
   if (items.length < 2) {
-    const fallback = report.executiveSummary
+    const fallback = (report.executiveSummary || "")
       .split(/[.;]/)
       .map((p) => p.trim())
       .filter((p) => p.length > 20);
     items.push(...fallback);
   }
-  return [...new Set(items)].slice(0, max);
+  
+  const pointwise = items.flatMap(item => 
+    item.split(/(?<=[.?!])\s+(?=[A-Z0-9])/)
+  ).map(i => i.trim()).filter(i => i.length > 10);
+  
+  return [...new Set(pointwise)].slice(0, max * 2);
 }
 
 function trustBadge(score: number): string {
-  const pct = Math.round(score * 100);
+  const pct = Math.round(score);
   if (pct === 0) return "";
   const bar = pct >= 80 ? "🟢" : pct >= 60 ? "🟡" : "🔴";
   return `${bar} Trust score: **${pct}%**`;
@@ -88,7 +93,7 @@ export function formatConciseAnswer(
   const sections: string[] = [];
 
   // ── Always: main answer ───────────────────────────────────────────────────
-  const answer = report.answer.trim() || report.executiveSummary.trim() || "Analysis complete.";
+  const answer = report.answer?.trim() || report.executiveSummary?.trim() || "Analysis complete.";
   sections.push(answer);
 
   // ── Key findings (all models) ─────────────────────────────────────────────
@@ -112,11 +117,11 @@ export function formatConciseAnswer(
   // ── Max Thinking extras ───────────────────────────────────────────────────
   if (maxThinking) {
     // Advantages vs Disadvantages
-    const pros = report.advantages.flatMap((a) =>
-      a.points.slice(0, 3).map((p) => `**${a.entity}:** ${p}`),
+    const pros = (report.advantages || []).flatMap((a) =>
+      (a.points || []).slice(0, 3).map((p) => `**${a.entity}:** ${p}`),
     );
-    const cons = report.disadvantages.flatMap((d) =>
-      d.points.slice(0, 3).map((p) => `**${d.entity}:** ${p}`),
+    const cons = (report.disadvantages || []).flatMap((d) =>
+      (d.points || []).slice(0, 3).map((p) => `**${d.entity}:** ${p}`),
     );
     if (pros.length || cons.length) {
       let procon = "\n### Comparative Analysis";
@@ -127,7 +132,7 @@ export function formatConciseAnswer(
 
     // Decision summary / blockers
     const blockerLines: string[] = [];
-    for (const d of report.decisionSummary) {
+    for (const d of report.decisionSummary || []) {
       if (d.blockers?.length) {
         blockerLines.push(
           ...d.blockers.map((b) => `**${d.entity}:** ${b}`),
@@ -144,8 +149,27 @@ export function formatConciseAnswer(
   }
 
   // ── V2-only: executive summary footer ────────────────────────────────────
-  if (isV2 && report.executiveSummary.trim() && report.executiveSummary !== answer) {
+  if (isV2 && report.executiveSummary?.trim() && report.executiveSummary !== answer) {
     sections.push(`\n---\n> ${report.executiveSummary.trim()}`);
+  }
+
+  // ── Request Metrics ────────────────────────────────────────────────────────
+  if (report.metrics) {
+    const { llmTokens, searchTokens, graphTokens, retrievalTokens, latencyMs } = report.metrics;
+    sections.push(`
+<br/>
+<details>
+<summary><span style="font-size: 0.8em; color: gray;">Usage Metrics (${latencyMs}ms)</span></summary>
+
+| Metric | Approx Tokens |
+| --- | --- |
+| **LLM Output** | ${llmTokens} |
+| **Search/Web** | ${searchTokens} |
+| **Graph DB** | ${graphTokens} |
+| **Retrieval/Vector** | ${retrievalTokens} |
+| **Latency** | ${latencyMs} ms |
+
+</details>`);
   }
 
   return sections.join("\n").trim();

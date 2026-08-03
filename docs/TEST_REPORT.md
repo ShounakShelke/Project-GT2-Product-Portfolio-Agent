@@ -1,4 +1,4 @@
-# GT2 Test Report
+# Profolio Test Report
 
 ## Execution Summary
 - **Total Tests Run**: 60

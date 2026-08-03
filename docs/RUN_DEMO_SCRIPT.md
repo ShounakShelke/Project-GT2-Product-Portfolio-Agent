@@ -1,7 +1,7 @@
-# Project GT2 - Demo Script & Run Guide
+# Project Profolio - Demo Script & Run Guide
 
 ## 📋 Overview
-This document provides a comprehensive guide to running, testing, and building Project GT2, including error resolution steps.
+This document provides a comprehensive guide to running, testing, and building Project Profolio, including error resolution steps.
 
 ---
 
@@ -357,13 +357,13 @@ cd ..
 
 ```bash
 #!/bin/bash
-# Demo script for Project GT2
+# Demo script for Project Profolio
 
-echo "🚀 Project GT2 - Quick Start Demo"
+echo "🚀 Project Profolio - Quick Start Demo"
 echo "================================="
 
 # Step 1: Setup
-echo "📦 Setting up Project GT2..."
+echo "📦 Setting up Project Profolio..."
 npm run install:all
 
 # Step 2: Start services
@@ -501,7 +501,7 @@ After completing all steps, verify:
 
 ## 🎉 Congratulations!
 
-You've successfully set up Project GT2. The system is now ready for development, testing, and production deployment.
+You've successfully set up Project Profolio. The system is now ready for development, testing, and production deployment.
 
 **Next Steps:**
 1. Add your actual API keys to `backend/.env`

@@ -5,12 +5,12 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.research_agent import ResearchAgent, encode_event
+from app.agents.orchestrator import OrchestratorAgent, encode_event
 from app.agents.discovery import SourceDiscoveryService
-from app.agents.extraction import ExtractionAgent
-from app.agents.query_router import QueryRouter
-from app.agents.reader import PDFReader, WebReader
-from app.agents.validation import FactValidator
+from app.agents.discovery import ExtractionAgent
+from app.agents.orchestrator import QueryRouter
+from app.agents.discovery import PDFReader, WebReader
+from app.agents.orchestrator import FactValidator
 from app.core.database import get_session
 from app.ingestion.pipeline_runner import IngestionPipelineRunner
 from app.ingestion.scheduler import ContinuousIngestionScheduler
@@ -73,7 +73,7 @@ async def health() -> dict:
 
 @router.post("/query")
 async def query(request: QueryRequest, session: AsyncSession = Depends(get_session)) -> dict:
-    agent = ResearchAgent(session)
+    agent = OrchestratorAgent(session)
     report = await agent.run(request)
     return report.model_dump(mode="json")
 
@@ -84,7 +84,7 @@ async def query_stream(
     session: AsyncSession = Depends(get_session),
 ) -> StreamingResponse:
     async def generator() -> AsyncGenerator[str, None]:
-        agent = ResearchAgent(session)
+        agent = OrchestratorAgent(session)
         try:
             async for event in agent.stream(request):
                 yield encode_event(event)
@@ -501,3 +501,4 @@ async def graph_cypher(request: CypherRequest) -> list[dict]:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         await graph.close()
+

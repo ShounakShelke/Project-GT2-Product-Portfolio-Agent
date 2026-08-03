@@ -1,6 +1,6 @@
 # Advanced Response Generation Framework
 
-The GT2 Portfolio Intelligence Platform uses an advanced Response Generation Framework.
+The Profolio Portfolio Intelligence Platform uses an advanced Response Generation Framework.
 
 ## Architecture & Flowchart
 

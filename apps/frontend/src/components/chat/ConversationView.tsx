@@ -1,7 +1,9 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download as DownloadIcon,
   ExternalLink,
@@ -68,6 +70,10 @@ function Message({ m, isLast, onRegenerate, isStreaming }: MessageProps) {
               ))}
             </div>
           </div>
+        )}
+
+        {m.report?.metrics && (
+          <TokenUsagePanel metrics={m.report.metrics} />
         )}
 
         {m.content && (
@@ -268,5 +274,55 @@ function Dot({ delay }: { delay: number }) {
       animate={{ opacity: [0.3, 1, 0.3] }}
       transition={{ duration: 1.1, repeat: Infinity, delay }}
     />
+  );
+}
+
+function TokenUsagePanel({ metrics }: { metrics: any }) {
+  const [isOpen, setIsOpen] = useState(false);
+  
+  if (!metrics) return null;
+  
+  return (
+    <div className="mt-4 overflow-hidden rounded-lg border border-border bg-card text-xs">
+      <button 
+        onClick={() => setIsOpen(!isOpen)} 
+        className="flex w-full items-center justify-between bg-muted/50 px-3 py-2 hover:bg-muted"
+      >
+        <span className="flex items-center gap-2 font-medium text-muted-foreground">
+          Token Usage & Metrics ({metrics.latencyMs || 0}ms)
+        </span>
+        {isOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+      </button>
+      {isOpen && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-3">
+          <div>
+            <div className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">LLM Token Inputs</div>
+            <div className="flex justify-between"><span>System</span><span>{metrics.systemInputTokens || 0}</span></div>
+            <div className="flex justify-between"><span>User</span><span>{metrics.userInputTokens || 0}</span></div>
+            <div className="flex justify-between"><span>Retrieval</span><span>{metrics.retrievalInputTokens || 0}</span></div>
+            <div className="flex justify-between"><span>Graph DB</span><span>{metrics.kgInputTokens || 0}</span></div>
+            <div className="mt-1 flex justify-between font-medium">
+              <span>Total Input</span>
+              <span>{(metrics.systemInputTokens || 0) + (metrics.userInputTokens || 0) + (metrics.retrievalInputTokens || 0) + (metrics.kgInputTokens || 0)}</span>
+            </div>
+          </div>
+          <div>
+            <div className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">LLM Token Outputs & Cost</div>
+            <div className="flex justify-between"><span>Output Tokens</span><span>{metrics.outputTokens || 0}</span></div>
+            <div className="flex justify-between"><span>Tool Tokens</span><span>{metrics.toolOutputTokens || 0}</span></div>
+            <div className="mt-1 flex justify-between font-medium"><span>Total Tokens</span><span>{metrics.totalTokens || 0}</span></div>
+            <div className="mt-1 flex justify-between text-tata-blue"><span>Est. LLM Cost</span><span>${(metrics.estimatedCostUsd || 0).toFixed(5)}</span></div>
+          </div>
+          <div>
+            <div className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">WebSearch API</div>
+            <div className="flex justify-between"><span>API Calls</span><span>{metrics.websearchApiCalls || 0}</span></div>
+            <div className="flex justify-between"><span>Pages Scraped</span><span>{metrics.websearchPagesScraped || 0}</span></div>
+            <div className="flex justify-between"><span>Websites Visited</span><span>{metrics.websearchWebsitesVisited || 0}</span></div>
+            <div className="flex justify-between"><span>Provider</span><span>{metrics.websearchProvider || "N/A"}</span></div>
+            <div className="mt-1 flex justify-between text-tata-blue"><span>Est. WebSearch Cost</span><span>${(metrics.websearchEstimatedCostUsd || 0).toFixed(5)}</span></div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

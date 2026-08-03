@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 
 from app.agents.discovery import SourceDiscoveryService
-from app.agents.extraction import ExtractionAgent
-from app.agents.reader import PDFReader, WebReader
-from app.agents.validation import FactValidator
+from app.agents.discovery import ExtractionAgent
+from app.agents.discovery import PDFReader, WebReader
+from app.agents.orchestrator import FactValidator
 from app.ingestion.framework import IngestionFramework
 from app.schemas.enums import QueryType, SourceType
 from app.schemas.research import QueryPlan

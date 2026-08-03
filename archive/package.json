@@ -2,7 +2,7 @@
   "name": "project-gt2",
   "version": "1.0.0",
   "private": true,
-  "description": "Tata Motors Digital AI Labs - Project GT2 Monorepo",
+  "description": "Tata Motors Digital AI Labs - Project Profolio Monorepo",
   "workspaces": [
     "frontend",
     "backend"
@@ -26,7 +26,7 @@
     "backend:start": "cd backend && uv run uvicorn app.main:app",
     "frontend:start": "cd frontend && npm run dev",
     "preinstall": "cd backend && uv sync --frozen",
-    "postinstall": "echo \"Project GT2 monorepo setup complete. Run 'npm run dev' to start development.\""
+    "postinstall": "echo \"Project Profolio monorepo setup complete. Run 'npm run dev' to start development.\""
   },
   "keywords": [
     "tata-motors",

@@ -1,7 +1,7 @@
-# Project GT2 - Complete Implementation Verification & QA Audit
+# Project Profolio - Complete Implementation Verification & QA Audit
 
 ## Audit Objective
-This audit suite provides a systematic, evidence-based verification of all Project GT2 features, components, and integrations. Every claim must be verified through direct inspection, execution, or testing.
+This audit suite provides a systematic, evidence-based verification of all Project Profolio features, components, and integrations. Every claim must be verified through direct inspection, execution, or testing.
 
 ## Audit Phases
 
@@ -54,7 +54,7 @@ This audit suite provides a systematic, evidence-based verification of all Proje
 - [ ] Verify logo uses light blue background
 - [ ] Verify white PRO text
 - [ ] Verify black border
-- [ ] Verify GT2 branding removed
+- [ ] Verify Profolio branding removed
 - [ ] Verify page title updated
 - [ ] Verify favicon updated
 - [ ] Verify clean centered layout

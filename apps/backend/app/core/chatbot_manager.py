@@ -10,8 +10,8 @@ from typing import AsyncGenerator, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.portfolio_v2_agent import PortfolioV2Agent
-from app.agents.research_agent import ResearchAgent
+from app.agents.report import PortfolioV2Agent
+from app.agents.orchestrator import ResearchAgent
 from app.schemas.research import AgentReport, QueryRequest
 from app.core.config import get_settings
 

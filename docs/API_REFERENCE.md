@@ -1,4 +1,4 @@
-# GT2 — API Reference
+# Profolio — API Reference
 
 > **Base URL (local):** `http://127.0.0.1:8000`  
 > **API Docs (Swagger):** `http://127.0.0.1:8000/docs`  

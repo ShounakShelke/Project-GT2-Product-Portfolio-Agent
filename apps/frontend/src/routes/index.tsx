@@ -29,10 +29,6 @@ function Index() {
     regenerateLast,
     clearChat,
     isStreaming,
-    chatbotVersion,
-    setChatbotVersion,
-    maxThinking,
-    setMaxThinking,
     stopStreaming,
   } = useWorkspace();
 
@@ -43,10 +39,7 @@ function Index() {
     if (!trimmed || isStreaming) return;
     setInput("");
     try {
-      await sendMessage(trimmed, {
-        model_version: chatbotVersion,
-        max_thinking: maxThinking,
-      });
+      await sendMessage(trimmed, {});
     } catch (error) {
       console.error("Request failed:", error);
       toast.error("Request failed", {
@@ -145,10 +138,6 @@ function Index() {
                   setInput={setInput}
                   onSubmit={() => submit(input)}
                   onKeyDown={onKeyDown}
-                  chatbotVersion={chatbotVersion}
-                  setChatbotVersion={setChatbotVersion}
-                  maxThinking={maxThinking}
-                  setMaxThinking={setMaxThinking}
                   isStreaming={isStreaming}
                   onStop={stopStreaming}
                 />
@@ -164,10 +153,6 @@ function Index() {
         >
           {/* Hero/Homepage View */}
           <Hero
-            chatbotVersion={chatbotVersion}
-            setChatbotVersion={setChatbotVersion}
-            maxThinking={maxThinking}
-            setMaxThinking={setMaxThinking}
             onStartChat={onStartChat}
           />
 
@@ -179,10 +164,6 @@ function Index() {
                 setInput={setInput}
                 onSubmit={() => submit(input)}
                 onKeyDown={onKeyDown}
-                chatbotVersion={chatbotVersion}
-                setChatbotVersion={setChatbotVersion}
-                maxThinking={maxThinking}
-                setMaxThinking={setMaxThinking}
                 isStreaming={isStreaming}
                 onStop={stopStreaming}
               />
@@ -196,43 +177,6 @@ function Index() {
 
 // ── Inline Message component ────────────────────────────────────────────────
 
-const MODE_COLORS: Record<string, string> = {
-  Portfolio_V1:     "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300",
-  Portfolio_V1_MAX: "bg-blue-100 text-blue-700 border-blue-300 dark:bg-blue-900 dark:text-blue-200",
-  Portfolio_V2:     "bg-violet-100 text-violet-700 border-violet-300 dark:bg-violet-900 dark:text-violet-200",
-  Portfolio_V2_MAX: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900 dark:text-amber-200",
-};
-
-const MODEL_LABELS: Record<string, string> = {
-  Portfolio_V1:     "V1 · Fast",
-  Portfolio_V1_MAX: "V1 MAX · Structured",
-  Portfolio_V2:     "V2 · Professional",
-  Portfolio_V2_MAX: "V2 MAX · Executive",
-};
-
-function ModelBadge({
-  modelVersion,
-  maxThinking,
-}: {
-  modelVersion?: string;
-  maxThinking?: boolean;
-}) {
-  if (!modelVersion) return null;
-  const label = MODEL_LABELS[modelVersion] ?? modelVersion;
-  const colorClass = MODE_COLORS[modelVersion] ?? "bg-muted/50 text-muted-foreground border-border/60";
-  return (
-    <div className="mt-3 flex items-center gap-2">
-      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${colorClass}`}>
-        {label}
-      </span>
-      {maxThinking && (
-        <span className="inline-flex items-center gap-1 rounded-full border border-tata-blue/30 bg-tata-blue/10 px-2 py-0.5 text-[10px] font-medium text-tata-blue">
-          ✦ Max Thinking
-        </span>
-      )}
-    </div>
-  );
-}
 
 function Message({
   m,
@@ -293,8 +237,6 @@ function Message({
           </div>
         )}
 
-        {/* Model badge */}
-        <ModelBadge modelVersion={m.modelVersion} maxThinking={m.maxThinking} />
 
         {/* Action buttons */}
         {m.content && (

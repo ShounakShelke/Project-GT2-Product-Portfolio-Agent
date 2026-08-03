@@ -2,7 +2,7 @@ import os
 import shutil
 import json
 
-src_dir = r"C:\Users\HP\Desktop\Project GT2"
+src_dir = r"C:\Users\HP\Desktop\Project Profolio"
 dst_dir = r"C:\Users\HP\Desktop\chatbot_module"
 
 # Map of destination files to search for in source
