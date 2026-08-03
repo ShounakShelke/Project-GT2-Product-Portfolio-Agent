@@ -1,0 +1,92 @@
+2026-07-03 17:12:43,064 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:12:45,179 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:13:52,379 - pipelines.rag_pipeline - WARNING - Empty context found. Returning fallback.
+2026-07-03 17:19:33,250 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:19:35,345 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:19:48,780 - pipelines.rag_pipeline - WARNING - Empty context found. Returning fallback.
+2026-07-03 17:21:25,916 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:21:28,045 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:21:38,990 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:22:50,956 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:23:27,537 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:23:48,672 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:23:50,772 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:23:50,963 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:23:52,032 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:24:27,545 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:24:50,967 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:25:27,549 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:25:50,977 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:26:21,993 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:26:27,553 - app.orchestrator - ERROR - Error processing query
+2026-07-03 17:27:23,393 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:27:25,480 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:31:49,181 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 17:31:52,577 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 22:00:40,880 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-03 22:00:43,030 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-06 15:30:45,696 - services.neo4j_service - WARNING - [WARNING] Neo4j connection failed after 3 attempts. Running in JSON/SQLite mode.
+2026-07-06 15:31:02,229 - services.neo4j_service - WARNING - [WARNING] Neo4j connection failed after 3 attempts. Running in JSON/SQLite mode.
+2026-07-06 15:33:51,151 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-06 15:33:53,377 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-06 19:20:05,979 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-06 19:20:08,115 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-06 19:22:10,551 - services.llm_manager - WARNING - Groq unavailable. Falling back to Gemini.
+2026-07-06 19:22:13,998 - services.llm_manager - ERROR - Gemini LLM Generation failed.
+2026-07-06 19:23:18,966 - services.llm_manager - WARNING - Groq unavailable. Falling back to Gemini.
+2026-07-06 19:23:20,110 - services.llm_manager - ERROR - Gemini LLM Generation failed.
+2026-07-08 22:31:23,386 - services.llm_manager - WARNING - Groq unavailable. Falling back to Gemini.
+2026-07-08 22:31:31,974 - services.llm_manager - ERROR - Gemini LLM Generation failed.
+2026-07-08 22:53:37,778 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-08 22:53:39,941 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-08 22:54:37,615 - services.crawler_service - WARNING - No TAVILY_API_KEY found. Returning generic fallback.
+2026-07-08 22:54:41,715 - services.llm_manager - WARNING - NVIDIA LLM failed: Error code: 403 - {'status': 403, 'title': 'Forbidden', 'detail': 'Authorization failed'}. Falling back to Priority 2.
+2026-07-08 22:54:45,800 - services.llm_manager - WARNING - Gemini LLM failed: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}. Falling back to Priority 3.
+2026-07-08 23:27:46,558 - services.crawler_service - WARNING - TAVILY_API_KEY not configured. Web research unavailable.
+2026-07-08 23:27:46,561 - services.json_kg_service - ERROR - Item data missing name/model_name for products update.
+2026-07-08 23:27:50,409 - services.llm_manager - WARNING - Priority 1 LLM failed: Error code: 403 - {'status': 403, 'title': 'Forbidden', 'detail': 'Authorization failed'}. Falling back to Priority 2.
+2026-07-08 23:27:54,190 - services.llm_manager - WARNING - Priority 2 LLM failed: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\nPlease retry in 5.375466078s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '5s'}]}}. Falling back to Priority 3.
+2026-07-08 23:27:56,674 - app.orchestrator - ERROR - Error processing query
+2026-07-08 23:51:22,611 - services.neo4j_service - WARNING - [WARNING] Neo4j authentication failed. Running in JSON/SQLite mode.
+2026-07-08 23:52:08,541 - services.llm_manager - ERROR - Health check failed for nvidia: Error code: 403 - {'status': 403, 'title': 'Forbidden', 'detail': 'Authorization failed'}
+2026-07-08 23:52:09,249 - services.llm_manager - ERROR - Health check failed for gemini: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-2.0-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-07-08 23:52:12,634 - services.llm_manager - ERROR - Health check failed for nvidia: Error code: 403 - {'status': 403, 'title': 'Forbidden', 'detail': 'Authorization failed'}
+2026-07-08 23:52:14,271 - services.llm_manager - ERROR - Health check failed for gemini: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-2.0-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-07-08 23:52:19,802 - services.llm_manager - ERROR - Health check failed for nvidia: Error code: 403 - {'status': 403, 'title': 'Forbidden', 'detail': 'Authorization failed'}
+2026-07-08 23:52:20,719 - services.llm_manager - ERROR - Health check failed for gemini: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-2.0-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-07-08 23:52:24,000 - services.llm_manager - ERROR - Health check failed for nvidia: Error code: 403 - {'status': 403, 'title': 'Forbidden', 'detail': 'Authorization failed'}
+2026-07-08 23:52:24,869 - services.llm_manager - ERROR - Health check failed for gemini: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-2.0-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-07-08 23:53:49,440 - services.crawler_service - WARNING - TAVILY_API_KEY not configured. Web research unavailable.
+2026-07-08 23:53:49,442 - services.json_kg_service - ERROR - Item data missing name/model_name for products update.
+2026-07-08 23:53:50,020 - services.llm_manager - WARNING - Provider nvidia failed: Error code: 403 - {'status': 403, 'title': 'Forbidden', 'detail': 'Authorization failed'}. Trying next...
+2026-07-08 23:53:51,663 - app.orchestrator - ERROR - Error processing query
+2026-07-08 23:54:00,570 - services.crawler_service - WARNING - TAVILY_API_KEY not configured. Web research unavailable.
+2026-07-08 23:54:00,570 - services.json_kg_service - ERROR - Item data missing name/model_name for products update.
+2026-07-08 23:54:01,080 - services.llm_manager - WARNING - Provider nvidia failed: Error code: 403 - {'status': 403, 'title': 'Forbidden', 'detail': 'Authorization failed'}. Trying next...
+2026-07-08 23:54:02,737 - app.orchestrator - ERROR - Error processing query
+2026-07-08 23:59:38,315 - services.llm_manager - ERROR - Health check failed for gemini: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-2.0-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-07-09 00:01:23,373 - services.llm_manager - ERROR - Health check failed for gemini: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-2.0-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-07-09 00:02:06,479 - services.llm_manager - ERROR - Health check failed for gemini: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-2.0-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-07-09 00:02:14,362 - services.llm_manager - ERROR - Health check failed for gemini: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-2.0-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-07-09 00:02:29,393 - services.crawler_service - WARNING - TAVILY_API_KEY not configured. Web research unavailable.
+2026-07-09 00:02:29,403 - services.json_kg_service - ERROR - Item data missing name/model_name for products update.
+2026-07-09 00:03:00,379 - app.orchestrator - ERROR - Error processing query
+2026-07-09 00:03:10,223 - services.crawler_service - WARNING - TAVILY_API_KEY not configured. Web research unavailable.
+2026-07-09 00:03:10,224 - services.json_kg_service - ERROR - Item data missing name/model_name for products update.
+2026-07-09 00:04:31,184 - app.orchestrator - ERROR - Error processing query
+2026-07-09 00:33:36,910 - __main__ - ERROR - Unexpected error in main loop: FormatterAgent.format_report() missing 2 required positional arguments: 'intent' and 'query'
+2026-07-09 00:33:52,818 - __main__ - ERROR - Unexpected error in main loop: FormatterAgent.format_report() missing 2 required positional arguments: 'intent' and 'query'
+2026-07-09 00:34:02,792 - __main__ - ERROR - Unexpected error in main loop: FormatterAgent.format_report() missing 2 required positional arguments: 'intent' and 'query'
+2026-07-09 17:14:14,495 - __main__ - ERROR - Unexpected error in main loop: 'JsonKnowledgeGraphService' object has no attribute 'get_oem_portfolio'
+2026-07-09 17:14:34,882 - __main__ - ERROR - Unexpected error in main loop: 'JsonKnowledgeGraphService' object has no attribute 'get_oem_portfolio'
+2026-07-09 17:19:27,588 - __main__ - ERROR - Unexpected error in main loop: 'Neo4jService' object has no attribute 'get_oem_relationships'
+2026-07-09 17:21:59,337 - services.crawler_service - ERROR - Tavily API error: {"detail":{"error":"This request exceeds your plan's set usage limit. Please upgrade your plan or contact support@tavily.com"}}
+2026-07-09 17:22:24,665 - services.crawler_service - ERROR - Tavily API error: {"detail":{"error":"This request exceeds your plan's set usage limit. Please upgrade your plan or contact support@tavily.com"}}
+2026-07-09 17:22:24,696 - services.crawler_service - ERROR - Tavily API error: {"detail":{"error":"This request exceeds your plan's set usage limit. Please upgrade your plan or contact support@tavily.com"}}
+2026-07-09 17:23:45,931 - services.crawler_service - ERROR - Tavily API error: {"detail":{"error":"This request exceeds your plan's set usage limit. Please upgrade your plan or contact support@tavily.com"}}
+2026-07-09 17:24:32,429 - __main__ - ERROR - Unexpected error in main loop: 'SQLiteService' object has no attribute 'get_vehicle_specs'
+2026-07-09 17:27:32,694 - services.crawler_service - ERROR - Tavily API error: {"detail":{"error":"This request exceeds your plan's set usage limit. Please upgrade your plan or contact support@tavily.com"}}
+2026-07-09 17:28:37,289 - services.crawler_service - ERROR - Tavily API error: {"detail":{"error":"This request exceeds your plan's set usage limit. Please upgrade your plan or contact support@tavily.com"}}
+2026-07-09 18:49:06,782 - services.llm_manager - WARNING - Provider nvidia (LLM1) failed: Error code: 500 - {'type': 'urn:inference-connection:problem-details:internal-server-error', 'title': 'Internal Server Error', 'status': 500, 'detail': 'Inference connection error while making inference request'}. Trying next...
+2026-07-20 11:48:36,331 - services.llm_manager - WARNING - Provider nvidia (LLM1) failed: Connection error.. Trying next...
+2026-07-20 11:49:20,713 - services.crawler_service - ERROR - Web crawler exception: HTTPSConnectionPool(host='api.tavily.com', port=443): Read timed out. (read timeout=30)

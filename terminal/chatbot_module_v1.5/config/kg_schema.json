@@ -1,0 +1,62 @@
+{
+  "OEM": {
+    "properties": [
+      "name", "country", "headquarters", "founded", "website", "ownership", 
+      "parent_company", "stock_symbol", "logo", "description", 
+      "annual_revenue", "employees", "manufacturing_locations"
+    ]
+  },
+  "Vehicle": {
+    "properties": [
+      "model_name", "model_code", "variant", "generation", "launch_date", 
+      "discontinued", "image_url", "brochure_url"
+    ]
+  },
+  "Category": [
+    "SCV", "ICV", "MCV", "HCV", "Bus", "Pickup", "EV", "Upcoming"
+  ],
+  "Application": [
+    "Cargo", "Tipper", "Refrigerated", "Tanker", "School Bus", 
+    "Staff Bus", "Ambulance", "Mining", "Construction", "E-commerce", 
+    "Last Mile"
+  ],
+  "Market": {
+    "properties": ["country", "region", "state"]
+  },
+  "ProductAttributes": {
+    "BasicInformation": ["Image", "Name", "Variant", "Category", "Sub-category", "Model Code", "Launch Date", "Status"],
+    "CommercialInformation": ["Price", "Ex-showroom price", "On-road price", "Finance options", "EMI", "Warranty", "Service package"],
+    "TechnicalSpecifications": {
+      "Dimensions": ["Length", "Width", "Height", "Wheelbase", "Ground clearance", "Turning radius"],
+      "Weight": ["Kerb weight", "Payload", "GVW", "GCW", "Axle load"],
+      "Engine": ["Engine name", "Engine code", "Fuel type", "Displacement", "Cylinders", "BS Norm", "Horsepower", "Torque", "RPM"],
+      "Transmission": ["Gearbox", "Number of gears", "AMT", "Manual", "Automatic", "PTO"],
+      "Chassis": ["Frame type", "Suspension", "Brakes", "Steering", "Tyres"],
+      "Performance": ["Mileage", "Fuel tank", "AdBlue tank", "Top speed", "Gradeability"]
+    },
+    "EVSpecifications": [
+      "Battery chemistry", "Battery capacity", "Range", "Charging time", 
+      "Fast charging", "Motor power", "Motor torque", "Regenerative braking", "Charging standards"
+    ],
+    "PassengerInformation": ["Driver seats", "Passenger seats", "Sleeper berths", "Standing capacity"],
+    "Applications": ["Mining", "Cement", "Construction", "Logistics", "Municipal", "E-commerce", "Refrigerated", "Agriculture"],
+    "CabinInformation": ["AC", "Sleeper", "Infotainment", "Telematics", "GPS", "Driver monitoring", "Safety features"],
+    "Maintenance": ["Service interval", "AMC", "Spare cost", "Maintenance cost", "Fuel efficiency"],
+    "DealerInformation": ["Available states", "Dealer count", "Service center count", "Nearest dealer"],
+    "MarketIntelligence": ["Sales volume", "Market share", "Growth", "Competitors"],
+    "Regulatory": ["BS6", "AIS standards", "Safety certifications", "Homologation"],
+    "FinancialInformation": ["TCO", "ROI", "Cost per km", "Residual value", "Resale value"],
+    "BrochureInformation": ["PDF", "Images", "Tables", "Feature list", "Specifications", "Promotional claims"]
+  },
+  "Companies": [
+    "ALTIGREEN", "ARRIVAL", "ASHOK LEYLAND LIMITED", "ASHWA MOBILITY", "ATUL AUTO", 
+    "BLUE ENERGY MOTORS", "DAF TRUCKS", "DAIMLER INDIA COMMERCIAL VEHICLES PVT LTD", 
+    "EINRIDE", "EKA MOBILITY", "EULER MOTORS PVT LTD", "FORCE MOTORS LIMITED", 
+    "GREENPOWER MOTOR", "ISUZU INDIA", "JBM AUTO LIMITED", "KINETIC GREEN", 
+    "LION ELECTRIC", "MONTRA ELECTRIC", "NIKOLA", "OLECTRA GREENTECH LIMITED", 
+    "OMEGA SEIKI MOBILITY", "PIAGGIO VEHICLES", "PROTERRA", "SCANIA INDIA", 
+    "SML ISUZU LIMITED", "STROM MOTORS", "SWITCH MOBILITY LIMITED", 
+    "TATA MOTORS LIMITED CV", "VAYVE MOBILITY", "VE COMMERCIAL VEHICLES LIMITED", 
+    "VOLTA TRUCKS", "VOLVO BUSES INDIA", "WARDWIZARD INNOVATIONS", "XOS TRUCKS"
+  ]
+}

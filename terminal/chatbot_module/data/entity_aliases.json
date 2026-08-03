@@ -1,0 +1,17 @@
+{
+  "OEM": {
+    "Tata Motors": ["tata", "tata motors"],
+    "Ashok Leyland": ["ashok leyland"],
+    "VE Commercial Vehicles": ["eicher", "ve commercial vehicles"],
+    "Scania": ["scania"]
+  },
+  "Category": {
+    "Commercial Vehicles": ["commercial vehicle", "commercial vehicles", "cv"],
+    "Electric Trucks": ["electric truck", "electric trucks", "ev truck"],
+    "Buses": ["bus", "buses"]
+  },
+  "Vehicle": {
+    "Tata Ace EV": ["ace ev", "tata ace ev"],
+    "Scania Electric Truck": ["scania electric", "scania electric truck"]
+  }
+}
