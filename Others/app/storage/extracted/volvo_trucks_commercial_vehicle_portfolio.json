@@ -1,0 +1,78 @@
+{
+  "manufacturer": "Volvo Trucks",
+  "product_name": "Volvo Trucks Commercial Vehicle Portfolio",
+  "category": "OEM portfolio",
+  "original_category": "",
+  "normalized_category": "",
+  "parent_category": "",
+  "category_code": "",
+  "vehicle_type": "Commercial vehicle portfolio",
+  "attributes": {
+    "Powertrain": {
+      "value": "Battery electric",
+      "source": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "evidence_weight": 82,
+      "evidence_text": "Volvo FM Electric official source. Heavy-duty electric truck for grocery deliveries, container transportation, crane services and urban or regional work. Volvo states five motor power levels with maximum total output power of 540 kW and I-Shift transmission for electric trucks. S",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Use Cases": {
+      "value": "Commercial mobility",
+      "source": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "evidence_weight": 82,
+      "evidence_text": "Volvo FM Electric official source. Heavy-duty electric truck for grocery deliveries, container transportation, crane services and urban or regional work. Volvo states five motor power levels with maximum total output power of 540 kW and I-Shift transmission for electric trucks. S",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Strategy Signal": {
+      "value": "Official source confirms commercial vehicle portfolio presence.",
+      "source": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "evidence_weight": 80,
+      "evidence_text": "Volvo FM Electric official source. Heavy-duty electric truck for grocery deliveries, container transportation, crane services and urban or regional work. Volvo states five motor power levels with maximum total output power of 540 kW and I-Shift transmission for electric trucks. S",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "GVW/GTW": {
+      "value": "Specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh with 4-6 batteries, range up to 470 km, CCS charging at 350 kW from 20-80% in around 65 minutes, and usable battery energy up to ",
+      "source": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "evidence_weight": 78,
+      "evidence_text": "Volvo FM Electric official source. Heavy-duty electric truck for grocery deliveries, container transportation, crane services and urban or regional work. Volvo states five motor power levels with maximum total output power of 540 kW and I-Shift transmission for electric trucks. S",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    }
+  },
+  "use_cases": [
+    "Commercial mobility"
+  ],
+  "features": [
+    "Electric mobility signal"
+  ],
+  "source_url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+  "extraction_timestamp": "2026-07-19T20:45:11.579868Z",
+  "extraction_evidence_weight": 82,
+  "classification_confidence": 0
+}

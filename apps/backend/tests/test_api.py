@@ -2,11 +2,8 @@ import asyncio
 
 from fastapi.testclient import TestClient
 
-from app.agents.discovery import SourceDiscoveryService
-from app.agents.extraction import ExtractionAgent
-from app.agents.query_router import QueryRouter
-from app.agents.reader import PDFReader, WebReader
-from app.agents.validation import FactValidator
+from app.agents.discovery import ExtractionAgent, PDFReader, SourceDiscoveryService, WebReader
+from app.agents.orchestrator import FactValidator, QueryRouter
 from app.core.database import SessionLocal, init_db
 from app.main import app
 from app.schemas.enums import SourceType

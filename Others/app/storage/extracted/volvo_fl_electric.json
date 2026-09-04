@@ -1,0 +1,51 @@
+{
+  "manufacturer": "Volvo Trucks",
+  "product_name": "Volvo FL Electric",
+  "category": "Distribution truck",
+  "original_category": "",
+  "normalized_category": "",
+  "parent_category": "",
+  "category_code": "",
+  "vehicle_type": "Electric rigid truck",
+  "attributes": {
+    "Powertrain": {
+      "value": "Battery electric",
+      "source": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "evidence_weight": 85,
+      "evidence_text": "Volvo includes FL Electric in its electric range.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Use Cases": {
+      "value": "Urban distribution and municipal operations",
+      "source": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "evidence_weight": 78,
+      "evidence_text": "Volvo positions lighter electric trucks for city operations.",
+      "verification_status": "PARTIAL",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    }
+  },
+  "use_cases": [
+    "Urban distribution",
+    "Municipal operations"
+  ],
+  "features": [
+    "Low-noise zero-tailpipe-emission operations"
+  ],
+  "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+  "extraction_timestamp": "2026-07-19T20:45:11.579868Z",
+  "extraction_evidence_weight": 85,
+  "classification_confidence": 0
+}

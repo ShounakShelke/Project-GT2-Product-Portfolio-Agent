@@ -1,1 +1,0 @@
-BharatBenz official truck portfolio source. The truck families include HDT R, HDT RT, HDT C, HDT T, and MDT. The source positions the portfolio around productivity, optimal total cost of ownership, fuel efficiency, safety, comfort, reliability, low maintenance costs, and connected trucks and buses.

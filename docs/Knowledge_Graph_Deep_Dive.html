@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Graph Solutions — Deployment, Market &amp; Business-Case Deep Dive</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --ink:#0a0a0c;
+  --grey-900:#1a1a1c;
+  --grey-600:#6b6b70;
+  --grey-400:#9a9a9f;
+  --grey-200:#e4e4e7;
+  --grey-100:#f3f3f4;
+  --line:#dcdce0;
+  --blue:#1c3fe0;
+  --blue-deep:#0c1f8f;
+  --blue-glow:rgba(28,63,224,0.08);
+  --blue-glow-strong:rgba(28,63,224,0.16);
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --disp: "Neue Haas Grotesk Display","Helvetica Neue", Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Arial, sans-serif;
+  --grid-unit: 96px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--body);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--blue);color:#fff;}
+
+/* engineering grid backdrop */
+.grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(to right, var(--grey-200) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grey-200) 1px, transparent 1px);
+  background-size: var(--grid-unit) var(--grid-unit);
+  opacity:0.55;
+}
+.grid-bg::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 900px 500px at 80% 0%, var(--blue-glow), transparent 60%);
+}
+
+.mono{font-family:var(--mono);}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--blue);
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:22px;
+}
+.eyebrow::before{content:"⌐";display:inline-block;transform:rotate(90deg);color:var(--grey-400);}
+.coord{
+  position:fixed;top:22px;right:28px;z-index:50;
+  font-family:var(--mono);font-size:11px;color:var(--grey-400);letter-spacing:0.06em;
+  pointer-events:none;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 28px;
+  background:rgba(255,255,255,0.86);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .dot{width:11px;height:11px;background:var(--blue);border-radius:2px;}
+.brand span{font-family:var(--mono);font-weight:700;letter-spacing:0.01em;font-size:12.5px;white-space:nowrap;}
+.brand small{font-family:var(--mono);color:var(--grey-400);font-size:10px;margin-left:6px;}
+.navlinks{display:flex;gap:28px;font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--grey-600);}
+.navlinks a{color:inherit;text-decoration:none;position:relative;padding-bottom:3px;transition:color .2s;}
+.navlinks a:hover{color:var(--ink);}
+.navlinks a.active{color:var(--blue);}
+.author-badge{
+  font-family:var(--body);font-size:12px;color:var(--grey-600);
+  border:1px solid var(--line);padding:6px 12px;border-radius:20px;
+  display:flex;align-items:center;gap:6px;
+}
+.author-badge .ab-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);}
+
+/* progress bar */
+.progress-rail{position:fixed;top:0;left:0;height:2px;background:var(--blue);z-index:200;width:0%;transition:width .1s linear;}
+
+/* sidebar mini-map */
+.minimap{
+  position:fixed;right:20px;top:50%;transform:translateY(-50%);
+  z-index:90;display:flex;flex-direction:column;gap:14px;
+}
+.minimap button{
+  width:8px;height:8px;border-radius:50%;background:var(--grey-200);border:none;cursor:pointer;
+  transition:all .25s;position:relative;
+}
+.minimap button.active{background:var(--blue);transform:scale(1.5);}
+.minimap button .mm-label{
+  position:absolute;right:20px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:10px;color:var(--grey-600);white-space:nowrap;
+  opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.minimap button:hover .mm-label{opacity:1;}
+
+section{
+  position:relative;z-index:1;
+  padding:160px 8vw 120px;
+  max-width:1440px;margin:0 auto;
+  min-height:60vh;
+}
+.section-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  border-bottom:1px solid var(--line);
+  padding-bottom:18px;margin-bottom:56px;
+}
+.section-head h2{
+  font-family:var(--disp);
+  font-weight:800;
+  font-size:clamp(34px,4.4vw,58px);
+  letter-spacing:-0.02em;
+  line-height:0.98;
+}
+.section-num{font-family:var(--mono);font-size:12px;color:var(--grey-400);text-align:right;}
+
+/* HERO */
+.hero{min-height:100vh;padding-top:180px;display:flex;flex-direction:column;justify-content:center;}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.hero h1{
+  font-family:var(--disp);
+  font-weight:800;
+  font-size:clamp(52px,8.6vw,132px);
+  line-height:0.92;
+  letter-spacing:-0.03em;
+}
+.hero h1 .line{display:block;overflow:hidden;}
+.hero h1 .line span{display:inline-block;transform:translateY(110%);transition:transform 0.9s cubic-bezier(.16,1,.3,1);}
+.hero h1 .line:nth-child(1) span{transition-delay:.05s;}
+.hero h1 .line:nth-child(2) span{transition-delay:.16s;color:var(--blue);}
+.hero h1 .line:nth-child(3) span{transition-delay:.27s;}
+.hero.in h1 .line span{transform:translateY(0);}
+.hero-sub{
+  margin-top:34px;max-width:620px;font-size:18px;line-height:1.6;color:var(--grey-600);
+  opacity:0;transform:translateY(14px);transition:all .8s cubic-bezier(.16,1,.3,1) .5s;
+}
+.hero.in .hero-sub{opacity:1;transform:translateY(0);}
+.hero-actions{display:flex;gap:14px;margin-top:40px;opacity:0;transform:translateY(14px);transition:all .8s cubic-bezier(.16,1,.3,1) .62s;}
+.hero.in .hero-actions{opacity:1;transform:translateY(0);}
+.btn{
+  font-family:var(--mono);font-size:12px;letter-spacing:0.06em;text-transform:uppercase;
+  padding:15px 26px;border-radius:2px;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;transition:all .25s;border:1px solid transparent;
+}
+.btn-primary{background:var(--ink);color:#fff;}
+.btn-primary:hover{background:var(--blue);}
+.btn-ghost{border-color:var(--line);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+
+.hero-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  margin-top:96px;border-top:1px solid var(--line);
+}
+.hstat{padding:26px 0 0;border-right:1px solid var(--line);}
+.hstat:last-child{border-right:none;}
+.hstat .num{font-family:var(--disp);font-weight:800;font-size:38px;color:var(--ink);}
+.hstat .num .accent{color:var(--blue);}
+.hstat .lbl{font-family:var(--mono);font-size:10.5px;color:var(--grey-600);text-transform:uppercase;letter-spacing:0.06em;margin-top:6px;}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-stagger > *{opacity:0;transform:translateY(20px);transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);}
+.reveal-stagger.in > *{opacity:1;transform:translateY(0);}
+
+p.lede{font-size:19px;line-height:1.7;color:var(--grey-600);max-width:760px;}
+p.lede strong{color:var(--ink);font-weight:600;}
+
+/* card grid */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px;}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px;}
+.card{background:#fff;padding:34px 30px;transition:background .25s;}
+.card:hover{background:var(--grey-100);}
+.card .tag{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;}
+.card h3{font-family:var(--disp);font-size:22px;font-weight:700;margin:12px 0 10px;letter-spacing:-0.01em;}
+.card p{font-size:14.5px;line-height:1.65;color:var(--grey-600);}
+
+/* problem / vision two col */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;}
+.problem-line{
+  display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline;
+}
+.problem-line .idx{font-family:var(--mono);font-size:12px;color:var(--grey-400);}
+.problem-line .txt{font-size:15.5px;color:var(--grey-600);line-height:1.55;}
+.problem-line .txt strong{color:var(--ink);}
+
+/* clickable architecture diagram */
+.arch-wrap{margin-top:56px;border:1px solid var(--line);background:#fff;padding:48px;position:relative;overflow:hidden;}
+.arch-flow{display:flex;flex-direction:column;gap:0;align-items:center;}
+.arch-node{
+  width:100%;max-width:560px;border:1.5px solid var(--ink);padding:20px 26px;
+  cursor:pointer;position:relative;background:#fff;transition:all .25s;
+}
+.arch-node:hover{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow);transform:translateY(-2px);}
+.arch-node.selected{border-color:var(--blue);background:var(--blue-glow);}
+.arch-node .an-title{font-family:var(--disp);font-weight:700;font-size:17px;}
+.arch-node .an-sub{font-family:var(--mono);font-size:10.5px;color:var(--grey-400);margin-top:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.arch-arrow{height:44px;width:1.5px;background:linear-gradient(var(--line),var(--blue));position:relative;overflow:visible;}
+.arch-arrow::after{content:"▾";position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);color:var(--blue);font-size:13px;}
+.arch-flow-dot{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--blue);opacity:0;animation:archFlow 2.4s linear infinite;}
+@keyframes archFlow{
+  0%{opacity:0;top:-4px;}
+  8%{opacity:1;}
+  88%{opacity:1;}
+  100%{opacity:0;top:calc(100% - 2px);}
+}
+.arch-branch{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:900px;margin:0 auto;}
+.arch-detail{
+  margin-top:32px;border-top:1px dashed var(--line);padding-top:28px;
+  max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.16,1,.3,1);
+}
+.arch-detail.open{max-height:400px;}
+.arch-detail-inner{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;}
+.arch-detail h4{font-family:var(--mono);font-size:11px;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;}
+.arch-detail ul{list-style:none;font-size:14px;color:var(--grey-600);line-height:2;}
+.arch-detail ul li::before{content:"→ ";color:var(--blue);}
+
+/* product screenshot cards */
+.shot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px;}
+.shot-card{background:#fff;padding:20px 20px 26px;display:flex;flex-direction:column;}
+.shot-frame{border:1px solid var(--line);overflow:hidden;background:var(--grey-100);margin-bottom:16px;position:relative;}
+.shot-frame::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.04);}
+.shot-frame img{width:100%;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1);}
+.shot-card:hover .shot-frame img{transform:scale(1.035);}
+.shot-card .tag{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;}
+.shot-card h3{font-family:var(--disp);font-size:19px;font-weight:700;margin:10px 0 8px;letter-spacing:-0.01em;}
+.shot-line{font-size:13.5px;line-height:1.6;color:var(--grey-600);}
+
+/* technical architecture vertical stack */
+.tech-stack{margin-top:52px;display:flex;flex-direction:column;align-items:stretch;max-width:820px;}
+.tech-layer{border:1.5px solid var(--ink);background:#fff;padding:22px 26px;display:flex;gap:18px;align-items:flex-start;transition:all .25s;}
+.tech-layer:hover{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow);}
+.tl-badge{font-family:var(--mono);font-weight:800;font-size:22px;color:var(--grey-200);flex:0 0 auto;line-height:1;}
+.tl-body h4{font-family:var(--disp);font-size:17px;font-weight:700;margin-bottom:6px;}
+.tl-tech{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;}
+.tl-body p{font-size:13.5px;line-height:1.6;color:var(--grey-600);}
+.mono-inline{font-family:var(--mono);font-size:0.92em;color:var(--ink);background:var(--grey-100);padding:1px 5px;border-radius:2px;}
+.tl-connector{width:1.5px;height:30px;background:linear-gradient(var(--blue),var(--line));margin:0 0 0 26px;position:relative;}
+.tl-connector::after{content:"▾";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);color:var(--blue);font-size:13px;}
+.tl-dot{position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--blue);opacity:0;animation:tlFlow 2.8s linear infinite;}
+@keyframes tlFlow{
+  0%{opacity:0;top:-3px;}
+  8%{opacity:1;}
+  88%{opacity:1;}
+  100%{opacity:0;top:calc(100% - 2px);}
+}
+
+/* agent cards */
+.agent-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px;}
+.agent-card{background:#fff;padding:26px 22px;min-height:230px;display:flex;flex-direction:column;transition:.25s;position:relative;overflow:hidden;}
+.agent-card:hover{background:var(--ink);color:#fff;}
+.agent-card:hover .agent-num,.agent-card:hover p,.agent-card:hover .agent-role{color:#c9d3ff;}
+.agent-card:hover h3{color:#fff;}
+.agent-num{font-family:var(--mono);font-size:32px;font-weight:700;color:var(--grey-200);line-height:1;}
+.agent-card h3{font-family:var(--disp);font-size:18px;font-weight:700;margin:14px 0 4px;}
+.agent-role{font-family:var(--mono);font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;}
+.agent-card p{font-size:13px;color:var(--grey-600);line-height:1.55;flex:1;}
+.agent-merged{font-family:var(--mono);font-size:10px;color:var(--grey-400);line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px dashed var(--grey-200);}
+.agent-card:hover .agent-merged{color:#8f9ac7;border-top-color:#3a3f6e;}
+.consolidation-banner{
+  margin-top:1px;background:var(--ink);color:#fff;padding:26px 30px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;
+}
+.consolidation-banner .cb-num{font-family:var(--disp);font-weight:800;font-size:40px;}
+.consolidation-banner .cb-num .accent{color:#7d94ff;}
+.consolidation-banner .cb-txt{font-family:var(--mono);font-size:11px;color:#9aa5d9;text-transform:uppercase;letter-spacing:0.06em;}
+
+/* retrieval hierarchy stepped diagram */
+.hier{margin-top:52px;}
+.hier-row{
+  display:grid;grid-template-columns:70px 1fr 130px;gap:20px;align-items:center;
+  padding:18px 0;border-bottom:1px solid var(--line);
+  transition:.2s;
+}
+.hier-row:hover{background:var(--grey-100);}
+.hier-row .hp{font-family:var(--mono);font-size:12px;color:var(--grey-400);}
+.hier-bar-wrap{position:relative;height:36px;background:var(--grey-100);border-radius:2px;overflow:hidden;}
+.hier-bar{height:100%;background:var(--blue);width:0%;transition:width 1.4s cubic-bezier(.16,1,.3,1);display:flex;align-items:center;padding-left:14px;}
+.hier-bar span{color:#fff;font-family:var(--mono);font-size:11.5px;font-weight:600;}
+.hier-row .hlat{font-family:var(--mono);font-size:12px;color:var(--grey-600);text-align:right;}
+
+/* pipeline animated flow (knowledge flow) */
+.pipeline{display:flex;align-items:center;gap:0;margin-top:56px;overflow-x:auto;padding-bottom:20px;}
+.pipe-step{flex:0 0 200px;border:1px solid var(--line);padding:22px 18px;position:relative;background:#fff;}
+.pipe-step .ps-i{font-family:var(--mono);font-size:10px;color:var(--blue);}
+.pipe-step h4{font-family:var(--disp);font-size:16px;font-weight:700;margin:10px 0 6px;}
+.pipe-step p{font-size:12.5px;color:var(--grey-600);line-height:1.5;}
+.pipe-arrow{flex:0 0 40px;text-align:center;color:var(--grey-400);font-size:18px;}
+.pipe-dot{
+  position:absolute;top:50%;left:-4px;width:8px;height:8px;background:var(--blue);border-radius:50%;
+  animation:pipeFlow 3.2s linear infinite;opacity:0;
+}
+@keyframes pipeFlow{
+  0%{opacity:0;transform:translate(0,-50%);}
+  5%{opacity:1;}
+  90%{opacity:1;}
+  100%{opacity:0;transform:translate(240px,-50%);}
+}
+
+/* KPI counters */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px;}
+.kpi-card{background:#fff;padding:34px 26px;}
+.kpi-card .kv{font-family:var(--disp);font-weight:800;font-size:44px;color:var(--ink);}
+.kpi-card .kv .unit{font-size:20px;color:var(--blue);}
+.kpi-card .kl{font-family:var(--mono);font-size:10.5px;color:var(--grey-600);text-transform:uppercase;margin-top:10px;letter-spacing:0.05em;}
+.kpi-card .kd{font-size:12.5px;color:var(--grey-400);margin-top:6px;}
+
+/* bar chart svg */
+.chart-box{border:1px solid var(--line);padding:36px;margin-top:48px;background:#fff;}
+.chart-title{font-family:var(--mono);font-size:11px;color:var(--grey-600);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:24px;}
+.legend{display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--grey-600);}
+.legend-dot{width:10px;height:10px;border-radius:2px;}
+
+/* folder tree */
+.tree{font-family:var(--mono);font-size:13px;line-height:1.9;margin-top:48px;border:1px solid var(--line);padding:32px;background:var(--grey-100);}
+.tree .fold{color:var(--blue);font-weight:700;cursor:pointer;}
+.tree .comment{color:var(--grey-400);}
+.tree .file{color:var(--grey-600);}
+.t-indent1{padding-left:24px;}
+.t-indent2{padding-left:48px;}
+.t-indent3{padding-left:72px;}
+.tree-children{max-height:1200px;overflow:hidden;transition:max-height .4s ease;}
+.tree-children.collapsed{max-height:0;}
+
+/* API table */
+.api-table{width:100%;border-collapse:collapse;margin-top:48px;font-size:13.5px;}
+.api-table th{
+  text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;
+  color:var(--grey-400);padding:12px 16px;border-bottom:1px solid var(--ink);
+}
+.api-table td{padding:16px;border-bottom:1px solid var(--line);color:var(--grey-600);}
+.api-table td.method{font-family:var(--mono);font-weight:700;color:var(--blue);}
+.api-table tr:hover td{background:var(--grey-100);}
+
+/* success metrics before/after */
+.metric-table{width:100%;border-collapse:collapse;margin-top:48px;}
+.metric-table th{text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;color:var(--grey-400);padding:14px 18px;border-bottom:2px solid var(--ink);}
+.metric-table td{padding:18px;border-bottom:1px solid var(--line);font-size:14.5px;}
+.metric-table td:first-child{color:var(--ink);font-weight:600;}
+.metric-table td.before{color:var(--grey-400);text-decoration:line-through;font-family:var(--mono);font-size:13px;}
+.metric-table td.after{color:var(--blue);font-weight:700;font-family:var(--mono);}
+.arrow-cell{color:var(--grey-400);text-align:center;}
+
+/* roadmap timeline */
+.timeline{margin-top:56px;position:relative;padding-left:36px;}
+.timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line);}
+.tl-item{position:relative;padding-bottom:36px;}
+.tl-item::before{
+  content:"";position:absolute;left:-36px;top:4px;width:11px;height:11px;border-radius:50%;
+  background:#fff;border:2px solid var(--blue);
+}
+.tl-item .tl-id{font-family:var(--mono);font-size:11px;color:var(--blue);}
+.tl-item h4{font-family:var(--disp);font-size:18px;font-weight:700;margin:6px 0 6px;}
+.tl-item p{font-size:13.5px;color:var(--grey-600);line-height:1.5;max-width:600px;}
+.tl-status{
+  display:inline-block;margin-top:8px;font-family:var(--mono);font-size:10px;text-transform:uppercase;
+  padding:3px 10px;border:1px solid var(--blue);color:var(--blue);letter-spacing:0.05em;
+}
+
+/* footer / close */
+.close-section{
+  min-height:70vh;display:flex;flex-direction:column;justify-content:center;
+  border-top:1px solid var(--line);
+}
+.close-section h2{
+  font-family:var(--disp);font-weight:800;font-size:clamp(40px,6vw,80px);letter-spacing:-0.02em;line-height:0.98;max-width:900px;
+}
+.close-section h2 .accent{color:var(--blue);}
+footer{
+  padding:40px 8vw 60px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+  font-family:var(--mono);font-size:11.5px;color:var(--grey-400);position:relative;z-index:1;
+}
+footer a{color:var(--grey-600);text-decoration:none;}
+
+::-webkit-scrollbar{width:9px;}
+::-webkit-scrollbar-track{background:var(--grey-100);}
+::-webkit-scrollbar-thumb{background:var(--grey-200);border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--grey-400);}
+
+@media (max-width:900px){
+  .split,.grid-3,.grid-2,.arch-branch,.agent-grid,.kpi-grid,.shot-grid,.tech-stack{grid-template-columns:1fr;}
+  .navlinks,.minimap{display:none;}
+  section{padding:120px 6vw 80px;}
+  .hero-stats{grid-template-columns:repeat(2,1fr);}
+  .agent-card{min-height:auto;}
+}
+
+/* ============ EXTRA COMPONENTS FOR RESEARCH REPORT ============ */
+.lede{font-size:17px;line-height:1.7;color:var(--grey-600);max-width:760px;margin-top:8px;}
+.callout{
+  border:1.5px solid var(--blue);border-left:5px solid var(--blue);
+  background:var(--blue-glow);padding:26px 30px;margin-top:36px;
+}
+.callout .cal-tag{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;}
+.callout p{font-size:14.5px;line-height:1.65;color:var(--ink);}
+.callout p strong{color:var(--blue-deep);}
+
+.rtable{width:100%;border-collapse:collapse;margin-top:36px;font-size:13.5px;}
+.rtable th{
+  text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.05em;
+  color:#fff;background:var(--ink);padding:14px 16px;
+}
+.rtable td{padding:14px 16px;border-bottom:1px solid var(--line);color:var(--grey-600);vertical-align:top;}
+.rtable td:first-child{color:var(--ink);font-weight:600;}
+.rtable tr:nth-child(even) td{background:var(--grey-100);}
+.rtable tr:hover td{background:var(--blue-glow);}
+.rtable.compact td, .rtable.compact th{padding:10px 14px;font-size:12.5px;}
+
+.subhead{font-family:var(--disp);font-size:22px;font-weight:700;margin:44px 0 6px;letter-spacing:-0.01em;}
+.subhead .n{font-family:var(--mono);font-size:13px;color:var(--grey-400);margin-right:10px;}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;}
+.pill{font-family:var(--mono);font-size:11px;color:var(--blue);border:1px solid var(--line);padding:7px 14px;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;background:#fff;}
+
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px;}
+.stat-strip .sbox{background:#fff;padding:26px 22px;}
+.stat-strip .sv{font-family:var(--disp);font-weight:800;font-size:32px;color:var(--ink);}
+.stat-strip .sv .accent{color:var(--blue);}
+.stat-strip .sl{font-family:var(--mono);font-size:10px;color:var(--grey-600);text-transform:uppercase;margin-top:8px;letter-spacing:0.04em;}
+
+.barlist{margin-top:36px;}
+.barrow{display:grid;grid-template-columns:210px 1fr 90px;align-items:center;gap:16px;padding:9px 0;border-bottom:1px solid var(--grey-100);}
+.barrow .bl-label{font-family:var(--mono);font-size:12px;color:var(--grey-600);}
+.barrow .bl-track{height:22px;background:var(--grey-100);border-radius:2px;overflow:hidden;position:relative;}
+.barrow .bl-fill{height:100%;background:var(--blue);width:0%;transition:width 1.2s cubic-bezier(.16,1,.3,1);}
+.barrow .bl-val{font-family:var(--mono);font-size:12px;color:var(--ink);text-align:right;}
+
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:36px;}
+.twocol .tc-card{border:1px solid var(--line);padding:26px 24px;background:#fff;}
+.twocol .tc-card h4{font-family:var(--disp);font-size:16px;font-weight:700;margin-bottom:10px;color:var(--blue);}
+.twocol .tc-card ul{list-style:none;font-size:13px;color:var(--grey-600);line-height:1.9;}
+.twocol .tc-card ul li::before{content:"→ ";color:var(--blue);}
+
+.flow-vert{margin-top:40px;border:1px solid var(--line);background:var(--grey-100);padding:36px;display:flex;flex-direction:column;align-items:center;gap:0;}
+.flow-vert .fnode{font-family:var(--disp);font-weight:700;font-size:14.5px;color:var(--ink);background:#fff;border:1.5px solid var(--ink);padding:12px 26px;border-radius:2px;}
+.flow-vert .farrow{font-family:var(--mono);color:var(--blue);font-size:14px;padding:4px 0;}
+
+.src-list{margin-top:20px;columns:2;column-gap:48px;}
+.src-list li{font-size:13px;color:var(--grey-600);line-height:2;break-inside:avoid;list-style:none;padding-left:18px;position:relative;}
+.src-list li::before{content:"—";position:absolute;left:0;color:var(--grey-400);}
+.src-list li a{color:var(--grey-600);text-decoration:none;border-bottom:1px solid var(--line);transition:.2s;}
+.src-list li a:hover{color:var(--blue);border-bottom-color:var(--blue);}
+
+.rank-badge{
+  display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:50%;
+}
+@media (max-width:900px){
+  .twocol{grid-template-columns:1fr;}
+  .stat-strip{grid-template-columns:repeat(2,1fr);}
+  .barrow{grid-template-columns:120px 1fr 70px;}
+  .src-list{columns:1;}
+}
+
+/* ============ CASE STUDY CARDS + MODAL ============ */
+.cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px;}
+.cs-card{
+  background:#fff;padding:38px 28px;cursor:pointer;transition:.25s;display:flex;flex-direction:column;align-items:flex-start;
+  position:relative;overflow:hidden;
+}
+.cs-card:hover{background:var(--grey-100);}
+.cs-card:hover .cs-logo{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-glow);}
+.cs-logo{
+  width:56px;height:56px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-family:var(--disp);font-weight:800;font-size:19px;color:var(--ink);background:#fff;transition:.25s;margin-bottom:20px;flex-shrink:0;
+}
+.cs-card .cs-status{font-family:var(--mono);font-size:9.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;}
+.cs-card h3{font-family:var(--disp);font-size:19px;font-weight:700;margin-bottom:8px;letter-spacing:-0.01em;}
+.cs-card p{font-size:13px;color:var(--grey-600);line-height:1.6;flex:1;}
+.cs-card .cs-expand{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.05em;margin-top:18px;display:flex;align-items:center;gap:6px;}
+.cs-card .cs-expand::after{content:"↗";transition:transform .25s;}
+.cs-card:hover .cs-expand::after{transform:translate(2px,-2px);}
+
+.cs-overlay{
+  position:fixed;inset:0;z-index:900;background:rgba(10,10,12,0.72);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-start;justify-content:center;padding:60px 24px;overflow-y:auto;
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+}
+.cs-overlay.open{opacity:1;pointer-events:all;}
+.cs-modal{
+  background:#fff;max-width:920px;width:100%;border:1px solid var(--line);position:relative;
+  transform:translateY(24px);transition:transform .35s cubic-bezier(.16,1,.3,1);margin-bottom:60px;
+}
+.cs-overlay.open .cs-modal{transform:translateY(0);}
+.cs-modal-head{
+  position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:26px 40px;
+  display:flex;align-items:center;gap:18px;z-index:10;
+}
+.cs-modal-head .cs-logo{margin-bottom:0;width:48px;height:48px;font-size:16px;}
+.cs-modal-head .cmh-text{flex:1;}
+.cs-modal-head h2{font-family:var(--disp);font-size:24px;font-weight:800;margin:0;}
+.cs-modal-head .cmh-sub{font-family:var(--mono);font-size:10.5px;color:var(--grey-400);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;}
+.cs-close{
+  width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--grey-600);transition:.2s;flex-shrink:0;
+}
+.cs-close:hover{border-color:var(--ink);color:var(--ink);background:var(--grey-100);}
+.cs-modal-body{padding:40px;}
+.cs-modal-body h4.cs-h{font-family:var(--disp);font-size:19px;font-weight:700;margin:36px 0 12px;color:var(--ink);border-top:1px solid var(--grey-200);padding-top:28px;}
+.cs-modal-body h4.cs-h:first-child{margin-top:0;border-top:none;padding-top:0;}
+.cs-modal-body h5.cs-h5{font-family:var(--disp);font-size:15.5px;font-weight:700;margin:22px 0 8px;color:var(--blue);}
+.cs-modal-body p{font-size:14px;line-height:1.75;color:var(--grey-600);margin-bottom:14px;}
+.cs-modal-body p strong{color:var(--ink);}
+.cs-modal-body ul.cs-bullets{list-style:none;margin:14px 0;}
+.cs-modal-body ul.cs-bullets li{font-size:13.5px;line-height:1.7;color:var(--grey-600);padding-left:20px;position:relative;margin-bottom:9px;}
+.cs-modal-body ul.cs-bullets li::before{content:"→";color:var(--blue);position:absolute;left:0;font-family:var(--mono);}
+.cs-modal-body ul.cs-bullets li strong{color:var(--ink);}
+.cs-badge{
+  display:inline-block;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:0.05em;
+  padding:3px 9px;border-radius:10px;margin-right:6px;margin-bottom:4px;
+}
+.cs-badge.confirmed{background:#dcfce7;color:#166534;}
+.cs-badge.likely{background:#dbeafe;color:#1e40af;}
+.cs-badge.possible{background:#fef3c7;color:#92400e;}
+.cs-badge.proposed{background:var(--blue-glow-strong);color:var(--blue-deep);}
+.cs-badge.none{background:#fee2e2;color:#991b1b;}
+
+.cs-diagram{
+  margin:24px 0;border:1px solid var(--line);background:var(--grey-100);padding:30px 24px;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+}
+.cs-diagram .cd-node{
+  font-family:var(--mono);font-weight:700;font-size:12.5px;color:var(--ink);background:#fff;
+  border:1.5px solid var(--ink);padding:10px 20px;border-radius:2px;text-align:center;min-width:180px;
+}
+.cs-diagram .cd-node.accent{border-color:var(--blue);color:var(--blue-deep);background:var(--blue-glow);}
+.cs-diagram .cd-arrow{font-family:var(--mono);color:var(--blue);font-size:13px;padding:3px 0;}
+.cs-diagram .cd-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:4px 0;}
+.cs-diagram .cd-label{font-family:var(--mono);font-size:9.5px;color:var(--grey-400);text-transform:uppercase;letter-spacing:0.05em;margin:14px 0 6px;text-align:center;}
+
+.cs-quote{
+  border-left:3px solid var(--blue);padding:14px 22px;margin:20px 0;background:var(--grey-100);
+  font-size:13.5px;font-style:italic;color:var(--grey-900);line-height:1.7;
+}
+
+.cs-roadmap{margin:20px 0;}
+.cs-phase{border:1px solid var(--line);padding:18px 22px;margin-bottom:1px;background:#fff;}
+.cs-phase .cp-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px;}
+.cs-phase .cp-title{font-family:var(--disp);font-weight:700;font-size:15px;color:var(--ink);}
+.cs-phase .cp-cost{font-family:var(--mono);font-size:12px;color:var(--blue);font-weight:700;}
+.cs-phase p{font-size:13px;margin-bottom:0;}
+
+body.cs-lock{overflow:hidden;}
+
+@media (max-width:900px){
+  .cs-grid{grid-template-columns:1fr;}
+  .cs-modal-body{padding:26px 22px;}
+  .cs-modal-head{padding:20px 22px;}
+  .cs-diagram .cd-node{min-width:140px;font-size:11px;}
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="progress-rail" id="progressRail"></div>
+<div class="coord" id="coord">X: 0000 · Y: 0000</div>
+
+<nav>
+  <div class="brand">
+    <div class="dot"></div>
+    <span>KG DEEP DIVE<small>Tata Motors · Aug 2026</small></span>
+  </div>
+  <div class="navlinks" id="navlinks">
+    <a href="#deployment" data-sec="deployment">Deployment</a>
+    <a href="#market" data-sec="market">Market</a>
+    <a href="#usecases" data-sec="usecases">Use Cases</a>
+    <a href="#case-studies" data-sec="case-studies">Case Studies</a>
+    <a href="#tata" data-sec="tata">Tata Motors</a>
+    <a href="#gt2" data-sec="gt2">Product Portfolio Agent Sizing</a>
+    <a href="#langgraph" data-sec="langgraph">Architecture</a>
+    <a href="#search-apis" data-sec="search-apis">Search APIs</a>
+    <a href="#recommendations" data-sec="recommendations">Roadmap</a>
+  </div>
+  <div class="author-badge"><span class="ab-dot"></span>Shounak Shelke</div>
+</nav>
+<div class="minimap" id="minimap"></div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero-section">
+  <div class="hero-top">
+    <span class="eyebrow">Deep Research Report · Graph Infrastructure</span>
+  </div>
+  <h1>
+    <span class="line"><span>Knowledge Graph Solutions:</span></span>
+    <span class="line"><span>Deployment, Market &amp;</span></span>
+    <span class="line"><span>Business-Case Deep Dive</span></span>
+  </h1>
+  <p class="hero-sub" style="max-width:680px;font-size:16.5px;line-height:1.7;color:var(--grey-600);margin-top:26px;">
+    Which Neo4j deployment model fits our scale and budget, how knowledge graphs are used today across automotive, streaming, e-commerce and big tech, a focused Tata Motors opportunity assessment, applied Product Portfolio Agent cost sizing in INR, a LangGraph-vs-Neo4j architecture clarification, and cost-effective alternatives to Tavily for web search.
+  </p>
+  <div class="hero-actions">
+    <a href="#deployment" class="btn btn-primary">Start reading →</a>
+    <a href="#recommendations" class="btn btn-ghost">Jump to recommendations</a>
+  </div>
+  <div class="hero-stats reveal-stagger" style="margin-top:56px;max-width:900px;">
+    <div class="hstat"><div class="num"><span class="accent">₹861B</span></div><div class="lbl">KG market by 2032</div></div>
+    <div class="hstat"><div class="num">~32<span class="accent">%</span></div><div class="lbl">CAGR 2026–2032</div></div>
+    <div class="hstat"><div class="num">72–76<span class="accent">%</span></div><div class="lbl">Top-5 vendor share</div></div>
+    <div class="hstat"><div class="num"><span class="accent">₹0</span></div><div class="lbl">Product Portfolio Agent recommended monthly cost</div></div>
+  </div>
+</section>
+
+<!-- ============ EXEC SUMMARY ============ -->
+<section id="summary">
+  <div class="section-head">
+    <h2>Executive<br>summary</h2>
+    <div class="section-num">SEC.01 / SUMMARY</div>
+  </div>
+  <p class="lede reveal">This report answers five linked questions: which Neo4j deployment model best fits our scale, budget and effort constraints; how knowledge graphs are used in the real world today; what the opportunity looks like specifically for Tata Motors; how a concrete Product Portfolio Agent-scale graph (200 OEMs, 50K+ nodes) should be sized and costed in INR; whether LangGraph can replace Neo4j; and what the cost-effective alternatives to Tavily are for web search in AI/RAG workflows.</p>
+
+  <div class="grid-2 reveal-stagger" style="margin-top:44px;">
+    <div class="card">
+      <span class="tag">Deployment</span>
+      <h3>AuraDB is fastest to ship</h3>
+      <p>Neo4j AuraDB (Neo4j's managed cloud service) is fastest to get running with minimal ops. Self-managed Enterprise is cheaper at very large steady scale but carries significant DevOps overhead. Community Edition is free and fine for prototyping.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Market</span>
+      <h3>Neo4j leads a concentrated market</h3>
+      <p>Neo4j is the most widely adopted graph DB, but the market is concentrated — the top five vendors account for roughly 72–76% of share. The KG market is projected to grow at ~32% CAGR to ₹861B by 2032.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Tata Motors</span>
+      <h3>No public KG initiative — yet</h3>
+      <p>Tata's Tether Auto platform ingests 2.3M+ connected vehicles and 600+TB/month, but doesn't unify it via a knowledge graph. Competitors BMW and Cox Automotive already do, via AWS Neptune.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Product Portfolio Agent Applied Sizing</span>
+      <h3>Community Edition comfortably fits</h3>
+      <p>200 OEMs, 50,000+ nodes and 200,000+ relationships is still a small graph in Neo4j terms — it fits in 2–4GB RAM and can be run for ₹0/month on a local development machine or ~₹700–1,500/month on a small VPS.</p>
+    </div>
+  </div>
+
+  <div class="callout reveal" style="margin-top:44px;">
+    <div class="cal-tag">Headline takeaway</div>
+    <p>Building graph capability now unlocks immediate BI/RAG gains and positions Tata Motors for future AI/graph-AI synergy — starting cheap on <strong>Neo4j Community Edition</strong> for Product Portfolio Agent, with a clear, low-risk migration path to <strong>AuraDB</strong> or <strong>Enterprise</strong> if operational requirements (HA, RBAC, clustering) demand it later.</p>
+  </div>
+</section>
+
+<!-- ============ DEPLOYMENT ============ -->
+<section id="deployment">
+  <div class="section-head">
+    <h2>Neo4j deployment<br>options</h2>
+    <div class="section-num">SEC.02 / DEPLOYMENT</div>
+  </div>
+  <p class="lede reveal">Neo4j can be deployed in four practical ways, each with different trade-offs between cost, scalability, and operational effort.</p>
+
+  <table class="rtable reveal">
+    <thead><tr><th>Option</th><th>What it is</th><th>Managed by</th><th>License / Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Community Edition</td><td>Free, single-server Neo4j (open source, GPLv3)</td><td>You (self-host)</td><td>Open source (no fee)</td></tr>
+      <tr><td>Neo4j on VM (Local)</td><td>Either Community or Enterprise software on your own VM</td><td>You (self-host)</td><td>CE: free; EE: needs commercial license</td></tr>
+      <tr><td>Enterprise (self-managed)</td><td>Commercial EE on-prem/cloud, clustered, full HA/DR</td><td>You + Neo4j support contract</td><td>Per-core annual license (tens of thousands USD)</td></tr>
+      <tr><td>AuraDB (Managed)</td><td>Neo4j's cloud DBaaS (Professional or Business Critical)</td><td>Neo4j Inc.</td><td>Consumption-based subscription (RAM-hours)</td></tr>
+    </tbody>
+  </table>
+
+  <p style="margin-top:28px;font-size:14.5px;line-height:1.7;color:var(--grey-600);">Community Edition (CE) is full-featured but single-instance: ACID transactions, Cypher, etc. — ideal for learning or small projects. Enterprise Edition (EE) adds clustering, hot backups, fine-grained security (RBAC, LDAP/SSO), and multi-datacenter HA. Infinigraph (EE-only) adds unlimited horizontal sharding for petabyte-scale data. AuraDB is Neo4j's own cloud service (on AWS/Azure/GCP under the covers) with autoscaling, automated backups, multi-AZ HA and a 99.95% SLA.</p>
+
+  <div class="subhead"><span class="n">2.1</span>Scalability</div>
+  <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);">Community/Local CE is limited to a single machine's RAM/CPU with no built-in clustering or HA — fine for PoCs, not for critical production. Enterprise Edition supports very large single nodes (16–64 cores, 128GB+ RAM) and causal clustering; Infinigraph auto-shards for near-unlimited horizontal scale. AuraDB's vertical scale is capped by published instance sizes (~1–64GB on Professional, up to ~384GB on Business Critical), with multi-AZ clustering and billed read-replicas built in.</p>
+
+  <div class="subhead"><span class="n">2.2</span>Feature, licensing &amp; cost comparison</div>
+  <table class="rtable compact reveal">
+    <thead><tr><th>Dimension</th><th>Community CE</th><th>Local VM (EE)</th><th>Enterprise (self)</th><th>AuraDB (cloud)</th></tr></thead>
+    <tbody>
+      <tr><td>License</td><td>GPLv3 (free)</td><td>CE free; EE needs license</td><td>Commercial per-core</td><td>Subscription (RAM-hr)</td></tr>
+      <tr><td>List cost (2026)</td><td>₹0</td><td>VM + optional EE</td><td>₹17.4L–₹1.74Cr+/yr</td><td>₹70K–₹87L+/yr</td></tr>
+      <tr><td>Clustering / HA</td><td>None</td><td>Only if EE deployed</td><td>Full causal + multi-DC</td><td>Built-in multi-AZ, 99.95% SLA</td></tr>
+      <tr><td>Security</td><td>Basic (user/pw)</td><td>CE-level; EE if licensed</td><td>RBAC, field-level, SSO</td><td>VPC isolation, SSO, encryption</td></tr>
+      <tr><td>Setup effort</td><td>Minutes–hours</td><td>Days</td><td>Weeks–months</td><td>Minutes–hours</td></tr>
+      <tr><td>DevOps overhead</td><td>Low</td><td>Medium</td><td>High (dedicated DBA)</td><td>Near zero</td></tr>
+      <tr><td>Best fit</td><td>Learning, PoCs</td><td>On-prem/regulatory</td><td>Very large steady workloads</td><td>Fast time-to-market, AI/GraphRAG</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead"><span class="n">2.3</span>Cost engineering &amp; TCO</div>
+  <div class="twocol">
+    <div class="tc-card">
+      <h4>Track continuously</h4>
+      <ul>
+        <li>Instance-hour metering — RAM-hours per instance, tagged by project/cost center</li>
+        <li>Read-replica costs — same price as a primary in Business Critical</li>
+        <li>Auto-pause schedule for dev/test AuraDB instances</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>Roll up for comparison</h4>
+      <ul>
+        <li>Self-managed: license + VM/compute + ops/DBA headcount + support fees</li>
+        <li>Blend into ₹/GB-month and ₹/million queries</li>
+        <li>Query-cost attribution via APOC or query logging; budget alerts on cloud spend</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subhead"><span class="n">2.6</span>Compute sizing guidance</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Scale</th><th>Self-hosted VM spec</th><th>Approx. AuraDB equivalent</th></tr></thead>
+    <tbody>
+      <tr><td>Dev/PoC (&lt;1M nodes)</td><td>4 vCPU, 8–16GB RAM SSD</td><td>Free / lowest tier</td></tr>
+      <tr><td>Small Prod (1–10M nodes)</td><td>8 vCPU, 16–32GB RAM SSD, no cluster</td><td>8–16GB instance</td></tr>
+      <tr><td>Mid Prod (10–100M nodes)</td><td>16 vCPU, 64–128GB RAM, 3-node cluster</td><td>Business Critical 32–64GB</td></tr>
+      <tr><td>Large Enterprise (100M+ nodes)</td><td>32+ vCPU/node, 256GB+ RAM, Infinigraph</td><td>Highest tiers / dedicated contract</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead"><span class="n">2.7</span>Who should choose which?</div>
+  <div class="pill-row reveal-stagger">
+    <span class="pill">Community → Learning, zero budget, no HA</span>
+    <span class="pill">Self-hosted EE → On-prem / locked-down VPC</span>
+    <span class="pill">Enterprise → Very large steady workloads</span>
+    <span class="pill">AuraDB → Fast shipping, elastic, AI/GraphRAG</span>
+  </div>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Recommendation</div>
+    <p>Start on <strong>Neo4j AuraDB (Professional tier)</strong> for rapid results and minimal overhead. Migrate to self-managed Enterprise only if steady-state costs at scale justify the added DevOps investment.</p>
+  </div>
+</section>
+
+<!-- ============ MARKET ============ -->
+<section id="market">
+  <div class="section-head">
+    <h2>Knowledge graph<br>market &amp; players</h2>
+    <div class="section-num">SEC.03 / MARKET</div>
+  </div>
+  <p class="lede reveal">The knowledge/graph database market is growing fast — a MarketsandMarkets report projects it from ~₹165B in 2026 to ~₹861B by 2032 (~31.6% CAGR), driven by enterprise AI, Graph-Powered RAG, and the need to correlate complex datasets across silos.</p>
+
+  <div class="stat-strip reveal-stagger">
+    <div class="sbox"><div class="sv"><span class="accent">#1</span></div><div class="sl">Neo4j — DB-Engines rank (Aug 2026)</div></div>
+    <div class="sbox"><div class="sv">72–76<span class="accent">%</span></div><div class="sl">Top-5 vendor market share</div></div>
+    <div class="sbox"><div class="sv"><span class="accent">₹165B</span></div><div class="sl">Market size, 2026</div></div>
+    <div class="sbox"><div class="sv"><span class="accent">₹861B</span></div><div class="sl">Projected market size, 2032</div></div>
+  </div>
+
+  <div class="subhead"><span class="n">3.1</span>Vendor landscape</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Category</th><th>Vendors</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Top 5 (≈72–76% share)</td><td>Neo4j, Amazon Neptune, TigerGraph, Graphwise, RelationalAI</td><td>Market leaders across specialist + cloud graph DB segments</td></tr>
+      <tr><td>Cloud hyperscalers</td><td>AWS Neptune, Azure Cosmos DB (Gremlin), Google Spanner Graph</td><td>Bundled into broader cloud platforms</td></tr>
+      <tr><td>Enterprise incumbents</td><td>Oracle (Spatial &amp; Graph), IBM (Graph/JanusGraph)</td><td>Strong in existing enterprise accounts</td></tr>
+      <tr><td>Challengers</td><td>TigerGraph, Stardog, Dgraph, ArangoDB, RedisGraph</td><td>Analytics or semantic-RDF focused niches</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:24px;font-size:13.5px;color:var(--grey-400);font-style:italic;">In the DB-Engines popularity ranking (Aug 2026) for graph DBMS, Neo4j is #1 by far (score ~50), followed by multi-model systems like Azure Cosmos DB; Amazon Neptune (~2.67) and TigerGraph (~1.8) round out the top ranks.</p>
+</section>
+
+<!-- ============ USE CASES ============ -->
+<section id="usecases">
+  <div class="section-head">
+    <h2>Real-world<br>KG use cases</h2>
+    <div class="section-num">SEC.04 / USE CASES</div>
+  </div>
+
+  <div class="grid-3 reveal-stagger">
+    <div class="card">
+      <span class="tag">Automotive</span>
+      <h3>BMW &amp; Cox Automotive</h3>
+      <p>BMW built a ~10+ PB cloud data hub with an AWS Neptune-backed KG linking customers, usage, and parts data, using GraphRAG for insights. Cox Automotive built a cookie-free identity graph of car shoppers on Neptune for personalized marketing.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Streaming</span>
+      <h3>Netflix Entertainment KG</h3>
+      <p>Netflix runs a large RDF-based Entertainment Knowledge Graph interlinking movies, shows, actors, genres, ratings, and metadata — feeding embeddings into recommendation and personalization models.</p>
+    </div>
+    <div class="card">
+      <span class="tag">E-commerce</span>
+      <h3>Amazon's COSMO graph</h3>
+      <p>Amazon published work on COSMO, a "commonsense" product knowledge graph encoding relationships between products to improve recommendations. eBay has contributed to Wikidata and used RDF for product classification.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Big Tech</span>
+      <h3>Google Search Knowledge Graph</h3>
+      <p>Google created its Knowledge Graph in 2012, covering hundreds of millions of entities and billions of facts, powering semantic "info panels" in search results.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Pharma / Manufacturing</span>
+      <h3>Merck's CAKE &amp; Siemens</h3>
+      <p>Merck built a Neptune graph ("CAKE") for chemistry, supply-chain and regulatory data. Siemens Energy experimented with an RDF graph data model for equipment data.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Cybersecurity / SaaS</span>
+      <h3>JupiterOne &amp; Smartsheet</h3>
+      <p>JupiterOne uses Neptune to power an asset/security knowledge graph. Smartsheet uses Neptune as a backend for a KG powering generative AI in their platform.</p>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Insight</div>
+    <p>KGs are used wherever connecting entities across domains brings value. Common use cases: <strong>recommendations, search/enrichment, data integration for analytics, AI context (RAG), and complex event correlation.</strong></p>
+  </div>
+</section>
+
+<!-- ============ CASE STUDY CARDS ============ -->
+<section id="case-studies">
+  <div class="section-head">
+    <h2>Company<br>case studies</h2>
+    <div class="section-num">SEC.05 / CASE STUDIES</div>
+  </div>
+  <p class="lede reveal">Click any logo to open the full case study — deep-dive architecture, schema proposals, roadmap, ROI, and confidence-scored findings for each company.</p>
+
+  <div class="cs-grid reveal-stagger">
+    <div class="cs-card" data-modal="modal-tata">
+      <div class="cs-logo">TM</div>
+      <div class="cs-status">Proposed Architecture</div>
+      <h3>Tata Motors</h3>
+      <p>No public KG deployment exists today. Full proposed Neo4j-based "Product &amp; Service Graph" architecture, schema, roadmap, and ROI model for India's largest automotive OEM.</p>
+      <div class="cs-expand">Open full case study</div>
+    </div>
+    <div class="cs-card" data-modal="modal-google">
+      <div class="cs-logo">G</div>
+      <div class="cs-status">Confirmed Architecture</div>
+      <h3>Google Knowledge Graph</h3>
+      <p>The archetype for planet-scale semantic search — from "strings to things" in 2012, through the Knowledge Vault, to grounding Gemini via GraphRAG today.</p>
+      <div class="cs-expand">Open full case study</div>
+    </div>
+    <div class="cs-card" data-modal="modal-bmw">
+      <div class="cs-logo">BMW</div>
+      <div class="cs-status">Likely / Confirmed</div>
+      <h3>BMW Group</h3>
+      <p>A ~10+ PB cloud data hub with an AWS Neptune-backed knowledge graph linking customers, usage, and parts data — GraphRAG for generative-AI-driven insights.</p>
+      <div class="cs-expand">Open full case study</div>
+    </div>
+    <div class="cs-card" data-modal="modal-netflix">
+      <div class="cs-logo">N</div>
+      <div class="cs-status">Confirmed Architecture</div>
+      <h3>Netflix</h3>
+      <p>An RDF-based Entertainment Knowledge Graph interlinking movies, shows, actors, genres and ratings — the backbone of personalization and recommendation.</p>
+      <div class="cs-expand">Open full case study</div>
+    </div>
+    <div class="cs-card" data-modal="modal-amazon">
+      <div class="cs-logo">A</div>
+      <div class="cs-status">Confirmed Research</div>
+      <h3>Amazon</h3>
+      <p>COSMO — a "commonsense" product knowledge graph encoding relationships between products to improve recommendation quality at catalog scale.</p>
+      <div class="cs-expand">Open full case study</div>
+    </div>
+    <div class="cs-card" data-modal="modal-cox">
+      <div class="cs-logo">CA</div>
+      <div class="cs-status">Confirmed Architecture</div>
+      <h3>Cox Automotive</h3>
+      <p>A cookie-free identity graph of car shoppers, combining data from millions of consumers on Amazon Neptune — powering personalized marketing at scale.</p>
+      <div class="cs-expand">Open full case study</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TATA MOTORS ============ -->
+<section id="tata">
+  <div class="section-head">
+    <h2>Tata Motors<br>analysis &amp; roadmap</h2>
+    <div class="section-num">SEC.06 / TATA MOTORS</div>
+  </div>
+
+  <div class="split reveal">
+    <div>
+      <div class="subhead" style="margin-top:0;">Current state</div>
+      <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);">Tata Motors' public tech narrative is mostly about Industry 4.0, IoT sensors, and digital integration. Tata Elxsi's TETHER Auto platform boasts 2.3M+ vehicles connected and 600+TB of data ingested per month. However, there is no mention of a knowledge graph or graph database — the focus has been on data collection and backend systems (SAP S/4HANA, Azure cloud, IoT data lakes).</p>
+    </div>
+    <div>
+      <div class="subhead" style="margin-top:0;">Gap &amp; opportunity</div>
+      <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);">With so much connected data, a KG could unify information across silos — correlating sensor alerts with parts catalogs, support tickets, and supplier shipments. Competitors like BMW (KG in cloud analytics) and Cox Automotive (KG for customer 360) suggest clear models to follow.</p>
+    </div>
+  </div>
+
+  <div class="subhead"><span class="n">6.1</span>Why Tata could benefit</div>
+  <div class="grid-2 reveal-stagger">
+    <div class="card"><span class="tag">Supply Chain &amp; Quality</span><h3>Root-cause tracing</h3><p>Trace parts through suppliers, manufacturing, and quality checks to identify root causes — similar to Merck's supply-chain KG.</p></div>
+    <div class="card"><span class="tag">After-sales Service</span><h3>Maintenance intelligence</h3><p>Link vehicles, service records, and parts in a graph to improve maintenance recommendations.</p></div>
+    <div class="card"><span class="tag">Product Innovation</span><h3>Connected R&amp;D context</h3><p>Connect market feedback, R&amp;D knowledge, and component data for faster innovation cycles.</p></div>
+    <div class="card"><span class="tag">Customer 360</span><h3>CRM + telematics</h3><p>More relevant to commercial vehicles and finance arms, by integrating CRM and telematics data.</p></div>
+  </div>
+
+  <div class="subhead"><span class="n">6.2</span>Competitor benchmarking &amp; digital initiatives</div>
+  <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);">Many global OEMs and suppliers (GM, Ford, VW, Toyota) have research or demos on knowledge graphs/graph analytics; Boeing and Airbus use digital twins (graph-like models) for manufacturing. Tata Motors has Digital.AI Labs and has used partners (TCS, AWS) for AI projects, but these have focused on predictive maintenance, not an explicit KG. Building a prototype KG would likely involve linking SAP master data with sensor logs or vehicle telematics — a small MVP (e.g. Neo4j CE on a local development machine, using a data subset) could prove ROI before scaling.</p>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Takeaway</div>
+    <p>There is no reported KG project at Tata, unlike the explicit projects at BMW and Cox. Given Tata's data infrastructure, a <strong>phased KG roadmap</strong> — starting with data model design and pilot queries — is recommended.</p>
+  </div>
+
+  <div class="subhead"><span class="n">6.3</span>Business case: use cases &amp; ROI</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Function</th><th>KG use case</th><th>Value delivered</th></tr></thead>
+    <tbody>
+      <tr><td>R&amp;D / Engineering</td><td>Connect design specs, BOMs, failure reports, test results</td><td>Faster root-cause analysis across disciplines</td></tr>
+      <tr><td>Production / Supply Chain</td><td>Model factories, machines, vendors, parts</td><td>Bottleneck queries; early supply-risk warnings</td></tr>
+      <tr><td>IT / Data Platform</td><td>Semantic layer over SAP, Salesforce, IoT streams</td><td>Faster BI answers; reduced ETL complexity</td></tr>
+      <tr><td>Marketing / Sales</td><td>Link owners, purchase history, preferences</td><td>360° customer view; targeted campaigns</td></tr>
+      <tr><td>Service &amp; Support</td><td>Vehicle history, similar case fixes, threads</td><td>Faster complaint triage via related incidents</td></tr>
+      <tr><td>AI / R&amp;D</td><td>Feed ML models with structured context (Netflix-style)</td><td>Better assistant recommendations, richer RAG context</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:20px;font-size:13.5px;color:var(--grey-400);font-style:italic;">While Tata-specific financial numbers are not available, industry reports emphasize that knowledge graphs often pay back in 1–3 years for large organizations by enabling new analytics that were impractical before.</p>
+</section>
+
+<!-- ============ Product Portfolio Agent SIZING ============ -->
+<section id="gt2">
+  <div class="section-head">
+    <h2>Product Portfolio Agent applied<br>cost sizing (INR)</h2>
+    <div class="section-num">SEC.07 / Product Portfolio Agent SIZING</div>
+  </div>
+  <p class="lede reveal">For the Product Portfolio Agent platform (Knowledge Graph + GraphRAG + Product Intelligence), the revised estimate is <strong style="color:var(--ink);">200 OEMs, 50,000+ nodes, 200,000+ relationships</strong> — covering product specs, competitor graph, market segmentation, documents, GraphRAG, AI queries, analytics, and a recommendation engine. This is still considered a small graph in Neo4j terms; deployments with millions or billions of nodes are common. Product Portfolio Agent's graph will likely fit comfortably within 2–4GB RAM unless each node stores very large text blobs.</p>
+
+  <div class="stat-strip reveal-stagger">
+    <div class="sbox"><div class="sv"><span class="accent">200</span></div><div class="sl">OEMs modeled</div></div>
+    <div class="sbox"><div class="sv">50K<span class="accent">+</span></div><div class="sl">Nodes</div></div>
+    <div class="sbox"><div class="sv">200K<span class="accent">+</span></div><div class="sl">Relationships</div></div>
+    <div class="sbox"><div class="sv">2–4<span class="accent">GB</span></div><div class="sl">RAM footprint</div></div>
+  </div>
+
+  <div class="subhead"><span class="n">7.1</span>Cost comparison (INR)</div>
+  <p style="font-size:13px;color:var(--grey-400);font-style:italic;">USD converted at approximately ₹87/USD; actual billing varies with exchange rates.</p>
+  <table class="rtable compact reveal">
+    <thead><tr><th>Solution</th><th>License / Hosting</th><th>Monthly (INR)</th><th>Yearly</th><th>Recommended</th></tr></thead>
+    <tbody>
+      <tr><td>NetworkX</td><td>Free / Local</td><td>₹0</td><td>₹0</td><td>Research only</td></tr>
+      <tr><td>igraph</td><td>Free / Local</td><td>₹0</td><td>₹0</td><td>Algorithms only</td></tr>
+      <tr><td>graph-tool</td><td>Free / Local</td><td>₹0</td><td>₹0</td><td>Complex install</td></tr>
+      <tr><td>Neo4j Community (Local)</td><td>Free / Local</td><td>₹0</td><td>₹0</td><td>⭐⭐⭐⭐⭐ Best fit</td></tr>
+      <tr><td>Neo4j Community (Cloud VM)</td><td>Free / Cloud VM</td><td>₹600–2,500</td><td>₹7k–30k</td><td>⭐⭐⭐⭐⭐ Best fit</td></tr>
+      <tr><td>Memgraph OSS</td><td>Free / Local</td><td>₹0</td><td>₹0</td><td>⭐⭐⭐⭐ Strong alt</td></tr>
+      <tr><td>Memgraph Cloud</td><td>Paid / Cloud</td><td>₹1,500–6,000</td><td>₹18k–72k</td><td>⭐⭐⭐⭐ Strong alt</td></tr>
+      <tr><td>ArangoDB Community</td><td>Free / Local</td><td>₹0</td><td>₹0</td><td>⭐⭐⭐ Viable</td></tr>
+      <tr><td>Amazon Neptune</td><td>Managed / AWS</td><td>₹12k–40k+</td><td>₹1.5L+</td><td>Enterprise</td></tr>
+      <tr><td>Azure Cosmos DB (Gremlin)</td><td>Managed / Azure</td><td>₹6k–25k+</td><td>₹72k–3L</td><td>Enterprise</td></tr>
+      <tr><td>Neo4j Aura Professional</td><td>Managed / Neo4j</td><td>~₹5,700+ (1GB)</td><td>~₹68k+</td><td>⭐⭐⭐⭐⭐ Best fit</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:20px;font-size:13.5px;color:var(--grey-600);">Neo4j Aura Professional starts at approximately <strong>₹5,650/month</strong> for a 1GB instance, while Business Critical starts at approximately <strong>₹12,700/month</strong>.</p>
+
+  <div class="subhead"><span class="n">7.2</span>Local &amp; VPS hosting costs</div>
+  <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);"><strong style="color:var(--ink);">Option 1 — Your local development machine:</strong> Cost = ₹0. Completely free, fast development, no internet dependency — but only available while the machine is running, and not suitable for public demos. Best for development.</p>
+
+  <table class="rtable compact reveal">
+    <thead><tr><th>Provider</th><th>Config</th><th>INR / month</th></tr></thead>
+    <tbody>
+      <tr><td>Contabo ⭐ Recommended</td><td>4 vCPU</td><td>₹650–900</td></tr>
+      <tr><td>Contabo</td><td>6 vCPU</td><td>₹900–1,300</td></tr>
+      <tr><td>Contabo</td><td>8 vCPU</td><td>₹1,500</td></tr>
+      <tr><td>Hetzner</td><td>2 vCPU / 4GB</td><td>₹450–650</td></tr>
+      <tr><td>Hetzner</td><td>4 vCPU / 8GB</td><td>₹900–1,200</td></tr>
+      <tr><td>Hetzner</td><td>8 vCPU / 16GB</td><td>₹1,800–2,500</td></tr>
+      <tr><td>DigitalOcean</td><td>2GB Droplet</td><td>₹1,000</td></tr>
+      <tr><td>DigitalOcean</td><td>4GB Droplet</td><td>₹2,000</td></tr>
+      <tr><td>AWS EC2</td><td>t3.small</td><td>₹1,500–2,000</td></tr>
+      <tr><td>AWS EC2</td><td>t3.medium</td><td>₹2,800–3,500</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:20px;font-size:13.5px;color:var(--grey-400);font-style:italic;">Azure VM pricing is usually 10–20% more expensive than comparable AWS instances. Google Cloud pricing is roughly similar to AWS.</p>
+
+  <div class="subhead"><span class="n">7.3</span>Neo4j Aura &amp; 50K-node feasibility</div>
+  <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);">Neo4j Aura is Neo4j's own cloud service — they manage backups, updates, monitoring, scaling, and security; you only connect to it. Aura is not run on Neo4j's own physical data centers — it is deployed on AWS, Azure, and Google Cloud, with Neo4j managing everything on top.</p>
+  <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);"><strong style="color:var(--ink);">Can 50K nodes run on Community Edition? Absolutely.</strong> For ~50,000 nodes, 200,000 relationships, and 500,000+ properties, recommended resources are 2–4 CPU cores, 4–8GB RAM, and 20–40GB SSD — a modest deployment.</p>
+
+  <table class="rtable compact reveal" style="margin-top:28px;">
+    <thead><tr><th>Resource</th><th>Value</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Nodes</td><td>50,000</td><td>OEMs, products, competitors, market segments, documents</td></tr>
+      <tr><td>Relationships</td><td>200,000</td><td>~4 relationships per node on average</td></tr>
+      <tr><td>Properties</td><td>500,000+</td><td>~10 properties per node on average</td></tr>
+      <tr><td>Estimated on-disk size</td><td>0.5–1.5GB</td><td>Neo4j native storage is highly compact for this scale</td></tr>
+      <tr><td>Estimated heap + page cache</td><td>2–4GB</td><td>Comfortable margin for query workload and GraphRAG context building</td></tr>
+      <tr><td>Recommended CPU</td><td>2–4 cores</td><td>Sufficient for concurrent read-heavy GraphRAG traffic</td></tr>
+      <tr><td>Recommended RAM</td><td>4–8GB</td><td>2–4GB for Neo4j, remainder for OS/App/Vector DB</td></tr>
+      <tr><td>Recommended disk</td><td>20–40GB SSD</td><td>Headroom for growth to ~5–10× current scale</td></tr>
+    </tbody>
+  </table>
+
+  <div class="kpi-grid reveal-stagger" style="margin-top:36px;">
+    <div class="kpi-card"><div class="kv">1–10<span class="unit">ms</span></div><div class="kl">Simple lookup</div></div>
+    <div class="kpi-card"><div class="kv">10–50<span class="unit">ms</span></div><div class="kl">Relationship traversal</div></div>
+    <div class="kpi-card"><div class="kv">20–100<span class="unit">ms</span></div><div class="kl">Multi-hop traversal</div></div>
+    <div class="kpi-card"><div class="kv">50–200<span class="unit">ms</span></div><div class="kl">GraphRAG retrieval*</div></div>
+  </div>
+  <p style="margin-top:14px;font-size:12.5px;color:var(--grey-400);font-style:italic;">*Excludes LLM inference time. Measured on a modest VM (2–4 vCPU, 4–8GB RAM, SSD-backed).</p>
+
+  <p style="margin-top:28px;font-size:14.5px;line-height:1.7;color:var(--grey-600);">If the graph grows to 5,000 OEMs, 500,000 products, 2M nodes, and 10M relationships, Community Edition can still handle graphs of this size on sufficiently capable hardware. Enterprise is generally chosen for operational features — clustering, high availability, advanced security, and support — rather than for raw graph size.</p>
+
+  <div class="subhead"><span class="n">7.4</span>Total cost of ownership — Product Portfolio Agent scenarios</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Option</th><th>Stack</th><th>Monthly cost</th></tr></thead>
+    <tbody>
+      <tr><td>A — Student (Recommended)</td><td>Neo4j Community + Local Machine</td><td>₹0/month</td></tr>
+      <tr><td>B — Demo Server</td><td>Neo4j Community + Hetzner VPS</td><td>₹900/month</td></tr>
+      <tr><td>C — Public SaaS MVP</td><td>Neo4j Community + Contabo VPS</td><td>₹1,300/month</td></tr>
+      <tr><td>D — Fully Managed</td><td>Neo4j Aura Professional</td><td>≈₹5,700–6,000/month</td></tr>
+      <tr><td>E — Enterprise</td><td>Neo4j Aura Business Critical</td><td>₹12,000–15,000+/month</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:20px;font-size:13.5px;color:var(--grey-400);font-style:italic;">Option E is typically used by banks, telecoms, or large enterprises needing SLAs, high availability, and advanced security.</p>
+
+  <div class="subhead"><span class="n">7.5</span>Deployment tier comparison</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Feature</th><th>Community</th><th>Aura</th><th>Enterprise</th></tr></thead>
+    <tbody>
+      <tr><td>Cost</td><td>★★★★★</td><td>★★</td><td>★</td></tr>
+      <tr><td>Ease of setup</td><td>★★★</td><td>★★★★★</td><td>★★★★</td></tr>
+      <tr><td>Performance</td><td>★★★★★</td><td>★★★★★</td><td>★★★★★</td></tr>
+      <tr><td>Backups</td><td>Manual</td><td>Automatic</td><td>Automatic</td></tr>
+      <tr><td>Clustering</td><td>No</td><td>Limited by tier</td><td>Yes</td></tr>
+      <tr><td>Support</td><td>Community</td><td>Best effort</td><td>24×7</td></tr>
+      <tr><td>AI / GraphRAG</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead"><span class="n">7.6</span>Ranked recommendation for Product Portfolio Agent</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Rank</th><th>Solution</th><th>Monthly cost</th><th>Suitability</th></tr></thead>
+    <tbody>
+      <tr><td><span class="rank-badge">1</span></td><td>Neo4j Community + Local</td><td>₹0</td><td>10/10</td></tr>
+      <tr><td><span class="rank-badge">2</span></td><td>Neo4j Community + Hetzner/Contabo VPS</td><td>₹700–1,500</td><td>10/10</td></tr>
+      <tr><td><span class="rank-badge">3</span></td><td>Neo4j Aura Professional</td><td>~₹5,700+</td><td>9.5/10</td></tr>
+      <tr><td><span class="rank-badge">4</span></td><td>Memgraph OSS</td><td>₹0</td><td>8.5/10</td></tr>
+      <tr><td><span class="rank-badge">5</span></td><td>Amazon Neptune</td><td>₹15k–40k+</td><td>7/10 (overkill)</td></tr>
+      <tr><td><span class="rank-badge">6</span></td><td>Azure Cosmos DB (Gremlin)</td><td>₹6k–25k+</td><td>7/10 (good if Azure-invested)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Recommendation for Product Portfolio Agent</div>
+    <p>For the current scale, <strong>Neo4j Community Edition remains the most cost-effective and technically appropriate choice.</strong> The graph size described is well within its capabilities — defer spending on managed services until operational features like automatic backups, scaling, or enterprise-grade availability are actually needed.</p>
+  </div>
+</section>
+
+<!-- ============ LANGGRAPH VS NEO4J ============ -->
+<section id="langgraph">
+  <div class="section-head">
+    <h2>LangGraph vs. Neo4j<br>architecture clarity</h2>
+    <div class="section-num">SEC.08 / ARCHITECTURE</div>
+  </div>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Short answer</div>
+    <p><strong>No — LangGraph cannot replace Neo4j.</strong> LangGraph is an AI agent orchestration framework, while Neo4j is a graph database. They solve completely different problems.</p>
+  </div>
+
+  <div class="subhead"><span class="n">8.1</span>Division of responsibilities</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Component</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>LangGraph</td><td>Controls the workflow of AI agents</td></tr>
+      <tr><td>Neo4j</td><td>Stores relationships between entities</td></tr>
+      <tr><td>LangChain</td><td>Connects LLMs &amp; tools</td></tr>
+      <tr><td>FastAPI</td><td>API layer</td></tr>
+      <tr><td>SQLite / PostgreSQL</td><td>Structured metadata</td></tr>
+      <tr><td>FAISS / Qdrant</td><td>Vector search</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px;font-size:13.5px;color:var(--grey-400);font-style:italic;">LangGraph never stores millions of relationships. Neo4j does.</p>
+
+  <div class="subhead"><span class="n">8.2</span>Graph library / database alternatives</div>
+  <table class="rtable compact reveal">
+    <thead><tr><th>Option</th><th>Pros</th><th>Cons</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>NetworkX</td><td>Free, pure Python, easy, great for algorithms</td><td>Entire graph in RAM; slow past ~100K nodes; no Cypher; not production-ready</td><td>College projects, research</td></tr>
+      <tr><td>graph-tool</td><td>Extremely fast C++ backend</td><td>Very difficult installation</td><td>Performance-critical research</td></tr>
+      <tr><td>igraph</td><td>Fast, less RAM, great algorithms</td><td>No GraphRAG ecosystem; not a database</td><td>Algorithmic workloads</td></tr>
+      <tr><td>Memgraph</td><td>Cypher-compatible, faster writes, easy migration</td><td>Smaller ecosystem &amp; docs</td><td>Neo4j-compatible alternative</td></tr>
+      <tr><td>FalkorDB</td><td>Extremely fast (Redis-based)</td><td>Smaller ecosystem</td><td>High-throughput graph ops</td></tr>
+      <tr><td>ArangoDB</td><td>Multi-model, very flexible</td><td>Graph queries less polished</td><td>Mixed data-model needs</td></tr>
+      <tr><td>RDFLib</td><td>Python-native, semantic web standards</td><td>Not suited to product intelligence</td><td>Semantic Web work</td></tr>
+      <tr><td>Plain Python objects</td><td>Zero dependency, trivial at small scale</td><td>Painful beyond ~100 OEMs</td><td>Very small prototypes</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead"><span class="n">8.3</span>Recommendation for Product Portfolio Agent</div>
+  <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);">Given Product Portfolio Agent's scope — 200 OEMs, ~5,000–50,000 products, competitor links, recommendation engine, explainability, GraphRAG, PageRank, similarity, and community detection — the recommendation is to <strong style="color:var(--ink);">keep Neo4j</strong>. It is almost purpose-built for this type of workload.</p>
+
+  <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);"><strong style="color:var(--ink);">Is Neo4j Community enough? Yes.</strong> For Product Portfolio Agent's current scale — and even at 200 OEMs, 100K products, and millions of relationships — Community remains sufficient. Enterprise becomes useful for clustering, multi-database management, advanced security, backups, and high availability, rather than because of graph size alone.</p>
+
+  <div class="kpi-grid reveal-stagger" style="margin-top:8px;">
+    <div class="kpi-card"><div class="kv">&lt;5<span class="unit">%</span></div><div class="kl">CPU usage (current graph)</div></div>
+    <div class="kpi-card"><div class="kv">1–2<span class="unit">GB</span></div><div class="kl">RAM (200 OEMs, 4K products)</div></div>
+    <div class="kpi-card"><div class="kv">&lt;1<span class="unit">GB</span></div><div class="kl">Storage footprint</div></div>
+    <div class="kpi-card"><div class="kv">20<span class="unit">K</span></div><div class="kl">Relationships (current)</div></div>
+  </div>
+
+  <p style="margin-top:28px;font-size:14.5px;line-height:1.7;color:var(--grey-600);"><strong style="color:var(--ink);">Would Tata Motors need Enterprise?</strong> If building an enterprise-wide knowledge graph spanning engineering, suppliers, manufacturing, dealers, after-sales, warranty, IoT, procurement, and AI assistants, Enterprise features would generally be appropriate because availability, security, governance, and operational requirements dominate. If Tata only had a vehicle catalog, competitors, products, and specifications, Community Edition could technically run it — the decision depends on operational requirements, not simply the number of OEMs.</p>
+
+  <p style="font-size:14.5px;line-height:1.7;color:var(--grey-600);"><strong style="color:var(--ink);">Are OEMs actually using knowledge graphs?</strong> Most large automotive companies rarely publish exact architectures. The typical stack layers SAP, Oracle, SQL Server, Postgres, Snowflake, and a data lake, with a graph database and vector DB added for AI/LLM use cases — graph databases usually complement existing systems rather than replace them. Common graph use cases: supply chain, dealer networks, vehicle BOM, component dependency, recall analysis, warranty fraud, recommendation engines, knowledge assistants, and GraphRAG. Relational databases still handle ERP, transactions, finance, HR, and order processing.</p>
+
+  <div class="subhead"><span class="n">8.4</span>Cloud-hosted graph database options</div>
+  <div class="pill-row reveal-stagger">
+    <span class="pill">Neo4j Aura — best GraphRAG integration</span>
+    <span class="pill">AWS — EC2 / Docker / Kubernetes self-host</span>
+    <span class="pill">Azure — Marketplace or Azure VMs</span>
+    <span class="pill">GCP — Compute Engine / GKE / Docker</span>
+    <span class="pill">Amazon Neptune — massive scale, AWS-native</span>
+    <span class="pill">Cosmos DB (Gremlin) — Microsoft-centric</span>
+    <span class="pill">Memgraph Cloud — Cypher-compatible managed</span>
+  </div>
+
+  <div class="subhead"><span class="n">8.6</span>VM sizing for self-hosting (Product Portfolio Agent scale)</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Scale</th><th>CPU</th><th>RAM</th><th>Storage</th></tr></thead>
+    <tbody>
+      <tr><td>Development</td><td>2 vCPU</td><td>4GB</td><td>30GB SSD</td></tr>
+      <tr><td>Small Production</td><td>4 vCPU</td><td>8GB</td><td>100GB SSD</td></tr>
+      <tr><td>Medium</td><td>8 vCPU</td><td>16GB</td><td>250GB SSD</td></tr>
+      <tr><td>Enterprise</td><td>16–32 vCPU</td><td>64–256GB</td><td>NVMe SSD</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px;font-size:13.5px;color:var(--grey-400);font-style:italic;">Product Portfolio Agent comfortably fits the 2–4 vCPU, 4–8GB RAM range today.</p>
+
+  <div class="subhead"><span class="n">8.7</span>Recommended Product Portfolio Agent architecture</div>
+  <div class="flow-vert reveal">
+    <div class="fnode">React Frontend</div><div class="farrow">↓</div>
+    <div class="fnode">FastAPI</div><div class="farrow">↓</div>
+    <div class="fnode">LangGraph — Agent Orchestration</div><div class="farrow">↓</div>
+    <div class="fnode">Research Agents</div><div class="farrow">↓</div>
+    <div class="fnode">Neo4j Community</div><div class="farrow">↓</div>
+    <div class="fnode">SQLite / PostgreSQL</div><div class="farrow">↓</div>
+    <div class="fnode">FAISS / Qdrant</div><div class="farrow">↓</div>
+    <div class="fnode">Gemini / Groq / OpenAI</div>
+  </div>
+  <p style="margin-top:20px;font-size:13.5px;color:var(--grey-400);font-style:italic;">This keeps costs low while remaining scalable, and preserves a clear migration path to Neo4j Aura or Enterprise if the project later requires managed operations, clustering, or enterprise governance.</p>
+
+  <div class="subhead"><span class="n">8.8</span>Final recommendation matrix</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Question</th><th>Recommendation</th></tr></thead>
+    <tbody>
+      <tr><td>Replace Neo4j with LangGraph?</td><td>No</td></tr>
+      <tr><td>Cheapest Python alternative</td><td>NetworkX (small/research use only)</td></tr>
+      <tr><td>Best free production graph DB</td><td>Neo4j Community</td></tr>
+      <tr><td>Best Neo4j competitor</td><td>Memgraph</td></tr>
+      <tr><td>Best managed service</td><td>Neo4j Aura</td></tr>
+      <tr><td>Need Enterprise now?</td><td>No</td></tr>
+      <tr><td>Need Aura now?</td><td>No</td></tr>
+      <tr><td>Keep Community?</td><td>Yes</td></tr>
+      <tr><td>Can Product Portfolio Agent scale on Community?</td><td>Yes, easily</td></tr>
+    </tbody>
+  </table>
+
+  <p style="margin-top:28px;font-size:14.5px;line-height:1.7;color:var(--grey-600);">For the Tata Motors portion specifically: there is <strong style="color:var(--ink);">no public evidence</strong> that Tata Motors has disclosed using Neo4j or any particular graph database internally. It is reasonable to infer that an automotive manufacturer of Tata's size would benefit from knowledge graphs in areas such as BOM management, supplier relationships, dealer networks, service diagnostics, warranty analytics, and GraphRAG-based engineering assistants — but any claim that Tata Motors currently uses Neo4j or a specific graph platform would be <strong style="color:var(--ink);">speculative</strong>. Publicly available information is insufficient to confirm their internal database architecture.</p>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Practical enterprise recommendation — Tata Motors or similar OEMs</div>
+    <p>Continue using ERP/RDBMS platforms (SAP, Oracle, PostgreSQL) for transactional systems. Introduce a knowledge graph alongside them for connected data and AI use cases. Use GraphRAG for engineering documentation, product intelligence, and decision support. Adopt Neo4j Enterprise or Aura Business Critical only when requirements include high availability, strict security, disaster recovery, or multi-team production deployments.</p>
+  </div>
+</section>
+
+<!-- ============ SEARCH APIS ============ -->
+<section id="search-apis">
+  <div class="section-head">
+    <h2>Tavily alternatives<br>search APIs</h2>
+    <div class="section-num">SEC.09 / SEARCH APIS</div>
+  </div>
+
+  <div class="subhead" style="margin-top:0;"><span class="n">9.1</span>Free / freemium options</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Option</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>DuckDuckGo API</td><td>Free Instant Answer / search API; cached results (e.g. via SerpApi) are free. Good for simple queries or news.</td></tr>
+      <tr><td>SerpAPI free tier</td><td>Limited free tier/credits across Google, Bing, DuckDuckGo, etc. Good for prototyping.</td></tr>
+      <tr><td>FireCrawl OSS</td><td>Open-source search-and-scrape API (AGPL) emulating Tavily's /search endpoint. Self-hostable, no per-query cost, 150K+ GitHub stars.</td></tr>
+      <tr><td>Google Programmable Search</td><td>Google's JSON Search API is being deprecated; Programmable Search (CSE) or limited scraping can be free at low scale.</td></tr>
+      <tr><td>Open-source crawlers</td><td>Scrapy, BeautifulSoup, etc. — free but requires effort to maintain proxies and parsing.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead"><span class="n">9.2</span>Paid options</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Option</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>SerpAPI (paid)</td><td>Real-time search API (Google/Bing/others). ~₹870–2,175 per 1K queries. Legal indemnity, multiple engines.</td></tr>
+      <tr><td>Exa.ai</td><td>Launched 2026; focuses on speed (&lt;350ms P50) and structured output. Well-funded (Exa 2.0), competitive vs. Tavily.</td></tr>
+      <tr><td>Bing Search API (Azure)</td><td>Microsoft's official web search API. Older Bing Web Search API retired in 2025; newer Azure endpoints at fixed prices.</td></tr>
+      <tr><td>FireCrawl (Hosted/Cloud)</td><td>Hosted SaaS with proxy/rendering infra (Fire-engine). Paid plans for volume usage.</td></tr>
+      <tr><td>Perplexity Sonar API</td><td>Originally Q&amp;A style; added search-only mode for RAG (cost can be high for pure search loops).</td></tr>
+      <tr><td>Linkup</td><td>EU-focused, GDPR/SOC2 compliant. Pay-as-you-go (~€5–50 per 1K queries depending on tier).</td></tr>
+      <tr><td>Valyu (DeepSearch)</td><td>Commercial API combining web search with proprietary datasets (finance, science).</td></tr>
+      <tr><td>DataForSEO / Serper / BrightData</td><td>Specialized B2B search/SEO/SERP data APIs.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Recommendation</div>
+    <p>Start with free/freemium options (<strong>DuckDuckGo API, SerpAPI free tier, Firecrawl OSS</strong>) for budgeting. For production-grade performance or features (multi-engine, premium indexing), consider <strong>SerpAPI, Exa.ai, or FireCrawl's cloud offering</strong>.</p>
+  </div>
+</section>
+
+<!-- ============ RECOMMENDATIONS ============ -->
+<section id="recommendations">
+  <div class="section-head">
+    <h2>Recommendations<br>&amp; next steps</h2>
+    <div class="section-num">SEC.10 / ROADMAP</div>
+  </div>
+
+  <div class="timeline reveal-stagger">
+    <div class="tl-item"><div class="tl-id">STEP-01</div><h4>Choose Neo4j edition</h4><p>Start on Neo4j AuraDB (Professional tier) for rapid results and minimal overhead. Migrate to self-managed EE later if costs become too high.</p></div>
+    <div class="tl-item"><div class="tl-id">STEP-02</div><h4>Pilot a knowledge graph</h4><p>Begin with a specific use-case (e.g. integrate vehicle sensors + parts data). Load a subset into Neo4j CE/Aura and demonstrate value.</p></div>
+    <div class="tl-item"><div class="tl-id">STEP-03</div><h4>Build cost monitoring</h4><p>Implement the cost-tracking best practices (RAM-hour metering, budgeting) from day one, regardless of deployment.</p></div>
+    <div class="tl-item"><div class="tl-id">STEP-04</div><h4>Data integration</h4><p>Identify core data entities (vehicle, part, supplier, IoT reading, etc.) and design an ontology/schema. Consider Neo4j's neosemantics for RDF if semantic alignment is needed.</p></div>
+    <div class="tl-item"><div class="tl-id">STEP-05</div><h4>Phased rollout</h4><p>Expand graph coverage over time — start with one business line or dataset, then incorporate more.</p></div>
+    <div class="tl-item"><div class="tl-id">STEP-06</div><h4>Leverage graph AI</h4><p>Use Neo4j's GenAI integrations (LangChain/LlamaIndex plugin) to quickly add RAG/Q&amp;A features. Consider Aura + Amazon Bedrock (as BMW is trialing).</p></div>
+    <div class="tl-item"><div class="tl-id">STEP-07</div><h4>Monitor the market</h4><p>Keep an eye on competitors (TigerGraph, Azure Cosmos/Gremlin, Amazon Neptune) as the graph DB space evolves.</p></div>
+    <div class="tl-item"><div class="tl-id">STEP-08</div><h4>Skill-building</h4><p>Train developers on Cypher and graph modeling — the fastest adoption is with teams that know how to express queries as graph traversals.</p></div>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources">
+  <div class="section-head">
+    <h2>Sources &amp;<br>references</h2>
+    <div class="section-num">SEC.11 / SOURCES</div>
+  </div>
+  <p class="lede reveal">All sources referenced throughout this report, grouped by category, with direct links.</p>
+
+  <div class="subhead" style="margin-top:0;">Neo4j — Official Documentation &amp; Pricing</div>
+  <ul class="src-list reveal-stagger">
+    <li><a href="https://neo4j.com/docs/operations-manual/current/clustering/" target="_blank" rel="noopener">Neo4j Documentation — Editions &amp; Clustering</a></li>
+    <li><a href="https://neo4j.com/pricing/" target="_blank" rel="noopener">Neo4j Pricing — Cloud &amp; Self-Hosted Platform Pricing</a></li>
+    <li><a href="https://www.neo4j.com/docs/aura/" target="_blank" rel="noopener">Neo4j Aura Documentation</a></li>
+    <li><a href="https://neo4j.com/docs/cypher-manual/4.4/introduction/cypher-aura/" target="_blank" rel="noopener">Neo4j Cypher Manual — Cypher and Aura</a></li>
+    <li><a href="https://www.neo4j.com/docs/operations-manual/current/cloud-deployments/" target="_blank" rel="noopener">Neo4j Operations Manual — Cloud Deployments</a></li>
+    <li><a href="https://console.neo4j.io/pricing" target="_blank" rel="noopener">Neo4j Aura Console — Pricing</a></li>
+    <li><a href="https://neo4j.com/labs/neosemantics/" target="_blank" rel="noopener">Neo4j Labs — neosemantics (RDF Integration)</a></li>
+  </ul>
+
+  <div class="subhead">Cloud Marketplaces</div>
+  <ul class="src-list reveal-stagger">
+    <li><a href="https://marketplace.microsoft.com/en-us/product/neo4j.neo4j-aura" target="_blank" rel="noopener">Microsoft Marketplace — Neo4j Aura Listing</a></li>
+    <li><a href="https://aws.amazon.com/marketplace/pp/prodview-xd42uzj2v7dae" target="_blank" rel="noopener">AWS Marketplace — Neo4j Aura (Pay-as-you-go)</a></li>
+  </ul>
+
+  <div class="subhead">Market Analysis &amp; Rankings</div>
+  <ul class="src-list reveal-stagger">
+    <li><a href="https://www.marketsandmarkets.com/Market-Reports/graph-database-market-215794457.html" target="_blank" rel="noopener">MarketsandMarkets — Knowledge Graph Market Forecast</a></li>
+    <li><a href="https://db-engines.com/en/ranking/graph+dbms" target="_blank" rel="noopener">DB-Engines Rankings — Graph DBMS Popularity</a></li>
+    <li><a href="https://cambridge-intelligence.com/what-is-a-graph-database/" target="_blank" rel="noopener">Cambridge Intelligence — Graph Database Overview</a></li>
+    <li><a href="https://www.gartner.com/en/documents" target="_blank" rel="noopener">Gartner — Magic Quadrant for Cloud Database Management Systems</a></li>
+  </ul>
+
+  <div class="subhead">Company Case Studies</div>
+  <ul class="src-list reveal-stagger">
+    <li><a href="https://aws.amazon.com/neptune/customers/" target="_blank" rel="noopener">AWS Neptune Customer Stories (BMW, Cox Automotive, etc.)</a></li>
+    <li><a href="https://netflixtechblog.com/" target="_blank" rel="noopener">Netflix Tech Blog — Entertainment Knowledge Graph</a></li>
+    <li><a href="https://www.amazon.science/" target="_blank" rel="noopener">Amazon Science — COSMO Product Knowledge Graph</a></li>
+    <li><a href="https://blog.google/products/search/introducing-knowledge-graph-things-not/" target="_blank" rel="noopener">Google Blog — Introducing the Knowledge Graph (2012)</a></li>
+    <li><a href="https://blog.google/products/search/about-knowledge-graph-and-knowledge-panels/" target="_blank" rel="noopener">Google Blog — Knowledge Graph and Knowledge Panels</a></li>
+    <li><a href="https://research.google/pubs/industry-scale-knowledge-graphs-lessons-and-challenges/" target="_blank" rel="noopener">Google Research — Industry-Scale Knowledge Graphs: Lessons and Challenges</a></li>
+    <li><a href="https://cloud.google.com/vertex-ai/docs" target="_blank" rel="noopener">Google Cloud — Vertex AI Documentation</a></li>
+    <li><a href="https://patents.google.com/patent/US9390174B2" target="_blank" rel="noopener">Google Patents — US9390174B2, Knowledge Graph System</a></li>
+    <li><a href="https://www.tatamotors.com/investors/annual-reports/" target="_blank" rel="noopener">Tata Motors — Integrated Annual Report</a></li>
+    <li><a href="https://www.tatatechnologies.com/" target="_blank" rel="noopener">Tata Technologies — Engineering Blog</a></li>
+    <li><a href="https://www.sap.com/documents/2021/customer-stories.html" target="_blank" rel="noopener">SAP — Tata Motors S/4HANA Customer Success Story</a></li>
+  </ul>
+
+  <div class="subhead">Foundational KG &amp; AI Research</div>
+  <ul class="src-list reveal-stagger">
+    <li><a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">Lewis, P. et al. — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (ArXiv, 2020)</a></li>
+    <li><a href="https://dl.acm.org/doi/10.1145/2623330.2623623" target="_blank" rel="noopener">Dong, X. et al. — Knowledge Vault: A Web-Scale Approach to Probabilistic Knowledge Fusion (ACM SIGKDD, 2014)</a></li>
+    <li><a href="https://queue.acm.org/detail.cfm?id=3332266" target="_blank" rel="noopener">Noy, N. et al. — Industry-Scale Knowledge Graphs: Lessons and Challenges (ACM Queue, 2019)</a></li>
+    <li><a href="https://engineering.fb.com/2013/06/25/core-data/tao-the-power-of-the-graph/" target="_blank" rel="noopener">Meta Engineering Blog — TAO: The Power of the Graph</a></li>
+    <li><a href="https://ai.meta.com/tools/pytorch-biggraph/" target="_blank" rel="noopener">Lerer, A. et al. — PyTorch-BigGraph: A Large-Scale Graph Embedding System (MLSys, 2019)</a></li>
+  </ul>
+
+  <div class="subhead">Search API Alternatives</div>
+  <ul class="src-list reveal-stagger">
+    <li><a href="https://serpapi.com/duckduckgo-search-api" target="_blank" rel="noopener">SerpApi Documentation — DuckDuckGo API</a></li>
+    <li><a href="https://docs.firecrawl.dev/" target="_blank" rel="noopener">Firecrawl Documentation — Open-Source Search API</a></li>
+    <li><a href="https://exa.ai/" target="_blank" rel="noopener">Exa.ai — Search API for AI Applications</a></li>
+    <li><a href="https://www.tavily.com/" target="_blank" rel="noopener">Tavily — Search API for LLMs (baseline for comparison)</a></li>
+    <li><a href="https://www.linkup.so/" target="_blank" rel="noopener">Linkup — EU-Focused Search API</a></li>
+  </ul>
+
+  <p style="margin-top:32px;font-size:12.5px;color:var(--grey-400);font-style:italic;">Case-study confidence levels (Confirmed / Likely / Possible / Proposed / No public evidence) follow the methodology defined in each case study card. Proposed architectures and cost/ROI figures are the author's own estimates based on proven industry patterns, not official company statements.</p>
+</section>
+
+<!-- ============ CLOSE ============ -->
+<section class="close-section reveal" id="future">
+  <span class="eyebrow">Bottom line</span>
+  <h2>Start cheap on <span class="accent">Community</span>,<br>keep a clear path<br>to enterprise scale.</h2>
+  <p class="lede" style="margin-top:28px;">The Product Portfolio Agent platform fits comfortably on Neo4j Community Edition today. The right move is to build now at near-zero cost, track usage rigorously, and graduate to AuraDB or Enterprise only when operational requirements — not graph size — demand it.</p>
+  <div class="hero-actions" style="margin-top:40px;">
+    <a href="#hero-section" class="btn btn-primary">Back to top ↑</a>
+  </div>
+</section>
+
+<!-- ============ CASE STUDY MODAL OVERLAY ============ -->
+<div class="cs-overlay" id="csOverlay">
+  <div class="cs-modal" id="csModal"></div>
+</div>
+
+<!-- ============ MODAL CONTENT TEMPLATES (hidden) ============ -->
+<div style="display:none;">
+
+<template id="modal-tata">
+  <div class="cs-modal-head">
+    <div class="cs-logo">TM</div>
+    <div class="cmh-text"><h2>Tata Motors</h2><div class="cmh-sub">Proposed Enterprise Knowledge Graph Architecture</div></div>
+    <button class="cs-close" data-close>✕</button>
+  </div>
+  <div class="cs-modal-body">
+
+    <h4 class="cs-h">Executive Summary</h4>
+    <span class="cs-badge confirmed">Confirmed — business facts</span><span class="cs-badge proposed">Proposed — architecture</span>
+    <p style="margin-top:12px;">Tata Motors Limited is a ~₹3.7 lakh crore automotive OEM — India's largest and a global top-10 manufacturer, and the flagship automotive company of the ~₹13 lakh crore Tata Group. Its portfolio spans commercial vehicles (CV), passenger vehicles (PV), electric vehicles (EV), and luxury vehicles via Jaguar Land Rover (JLR).</p>
+    <ul class="cs-bullets">
+      <li><strong>Scale:</strong> Operations across 125+ countries, millions of vehicles sold annually through thousands of dealers and suppliers.</li>
+      <li><strong>Current data challenges:</strong> A highly fragmented data landscape spanning legacy systems, ERP, PLM, CRM, and dealer management. Siloed data prevents a unified 360° view of vehicle, customer, product, and supply chain lifecycle.</li>
+      <li><strong>Key finding:</strong> No public evidence exists that Tata Motors has deployed an enterprise-wide knowledge graph. Given its scale and complexity, it represents the most compelling "greenfield" KG opportunity in the automotive sector.</li>
+    </ul>
+
+    <h4 class="cs-h">Business Context</h4>
+    <ul class="cs-bullets">
+      <li><strong>Commercial Vehicles (CV):</strong> Trucks, buses, tippers, defense vehicles — highly configurable, long lifecycle, heavy service dependency.</li>
+      <li><strong>Passenger Vehicles (PV):</strong> Cars and SUVs with a rapidly growing EV sub-segment (Tigor EV, Nexon EV, Curvv EV).</li>
+      <li><strong>Jaguar Land Rover (JLR):</strong> A wholly-owned subsidiary operating with a degree of independence, focused on luxury vehicles.</li>
+      <li><strong>Aftermarket &amp; Service:</strong> Genuine parts, service networks, extended warranties, and the Fleet Edge platform for connected CVs.</li>
+    </ul>
+    <p><strong>Estimated data scale:</strong> Tens of millions of vehicles generating telemetry; a parts master catalog exceeding 500,000+ unique SKUs; a multi-tier supply chain of 2,000+ direct and 10,000+ indirect suppliers; 5,000+ dealer/service touchpoints; billions of interconnected relationship records.</p>
+
+    <h4 class="cs-h">Current Data Architecture (Inferred)</h4>
+    <ul class="cs-bullets">
+      <li><span class="cs-badge confirmed">Confirmed</span> Core ERP migrated to SAP S/4HANA.</li>
+      <li><span class="cs-badge likely">Likely</span> PLM on Siemens Teamcenter or PTC Windchill.</li>
+      <li><span class="cs-badge likely">Likely</span> CRM/DMS on a mix of Siebel/Oracle and Salesforce, integrated with a bespoke Dealer Management System.</li>
+      <li><span class="cs-badge likely">Likely</span> Plant-floor MES from vendors like Rockwell or Siemens, siloed at the plant level.</li>
+      <li><span class="cs-badge confirmed">Confirmed</span> Partnership with Microsoft Azure for connected-vehicle data (Fleet Edge) and digital transformation.</li>
+      <li><span class="cs-badge none">No public evidence</span> of any enterprise knowledge graph platform in use today.</li>
+    </ul>
+
+    <div class="cs-diagram">
+      <div class="cd-label">Inferred current architecture (without KG)</div>
+      <div class="cd-row">
+        <div class="cd-node">Supplier Portal</div>
+        <div class="cd-node">Dealer DMS</div>
+        <div class="cd-node">MyTataMotors App</div>
+      </div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">API Gateway (Azure Cloud)</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-row">
+        <div class="cd-node">CRM</div>
+        <div class="cd-node">SAP S/4HANA</div>
+        <div class="cd-node">Legacy Aftermarket DB</div>
+      </div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node">Azure Synapse Analytics</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-row">
+        <div class="cd-node">PowerBI Dashboards</div>
+        <div class="cd-node">Azure ML Models</div>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:var(--grey-400);font-style:italic;">Data is batch-processed, siloed by function, and lacks real-time relationship context — insights remain fragmented.</p>
+
+    <h4 class="cs-h">Why Traditional SQL/ERP Is Becoming Difficult</h4>
+    <h5 class="cs-h5">The parts proliferation problem (BOM)</h5>
+    <p>A single vehicle has a Bill of Materials spanning thousands of parts across 5–10 hierarchy levels. A question like <em>"show me all vehicles containing a specific titanium screw sourced from a Ukrainian supplier, including cold-climate service history"</em> is a multi-hop traversal nightmare in SQL.</p>
+    <table class="rtable compact">
+      <thead><tr><th>Operation</th><th>SQL approach</th><th>Graph approach</th></tr></thead>
+      <tbody>
+        <tr><td>Single-hop join</td><td>Simple JOIN — comparable complexity</td><td>Simple MATCH pattern — comparable complexity</td></tr>
+        <tr><td>5-level BOM traversal</td><td>5 recursive self-joins or a complex recursive CTE — index-dependent, slow</td><td>One variable-length path pattern — exponentially simpler and faster</td></tr>
+        <tr><td>Find parts failing together</td><td>Correlate billions of service rows across join tables — impractical</td><td>Native community-detection query — purpose-built for this</td></tr>
+      </tbody>
+    </table>
+    <h5 class="cs-h5">Aftermarket intelligence &amp; connected-vehicle context</h5>
+    <p>Parts have complex compatibilities, supersessions (Part A replaced by B, replaced by C), and alternative suppliers — representing this in SQL explodes into many join tables. A graph models these as simple, direct, labeled relationships. Similarly, understanding a cascading telemetry failure (one fault code triggering another, then a safety warning, tied to road geometry) requires reasoning over a chain of events — a graph of components and context, not a flat table.</p>
+
+    <h4 class="cs-h">Proposed Architecture — "Tata Motors Product &amp; Service Graph"</h4>
+    <p><strong>Core technology:</strong> Neo4j AuraDS (Enterprise) on Azure, connected to Azure OpenAI Service. <strong>Principles:</strong> Domain-Driven Design, real-time graph queries, GraphRAG for AI, unified Customer/Vehicle 360.</p>
+    <div class="cs-diagram">
+      <div class="cd-label">Proposed graph-centric architecture</div>
+      <div class="cd-row">
+        <div class="cd-node">SAP S/4HANA</div><div class="cd-node">PLM</div><div class="cd-node">DMS / CRM</div><div class="cd-node">MES</div><div class="cd-node">Fleet Edge IoT</div>
+      </div>
+      <div class="cd-arrow">↓ Azure Data Factory / Event Hubs ↓</div>
+      <div class="cd-row">
+        <div class="cd-node accent">Neo4j Batch Graph</div>
+        <div class="cd-node accent">Neo4j Real-Time Graph</div>
+      </div>
+      <div class="cd-arrow">↕ GraphRAG context ↕</div>
+      <div class="cd-node accent">Azure OpenAI Service</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-row">
+        <div class="cd-node">Dealer Intelligence App</div><div class="cd-node">MyTataMotors Pro</div><div class="cd-node">Service Diagnostics</div><div class="cd-node">Fleet Command Center</div>
+      </div>
+    </div>
+
+    <h5 class="cs-h5">Proposed graph schema (core entities)</h5>
+    <ul class="cs-bullets">
+      <li><strong>Vehicle</strong> —[HAS_PART]→ <strong>Part</strong> (recursive sub-assembly relationship for BOM)</li>
+      <li><strong>Part</strong> —[COMPATIBLE_WITH]→ <strong>Vehicle</strong>, <strong>Supplier</strong> —[SUPPLIES]→ <strong>Part</strong></li>
+      <li><strong>Customer</strong> —[OWNS]→ <strong>Vehicle</strong> —[CONDUCTED_ON]→ <strong>Service Event</strong></li>
+      <li><strong>Dealer</strong> —[PERFORMS]→ <strong>Service Event</strong> —[DIAGNOSED_IN]→ <strong>Fault Code</strong></li>
+      <li><strong>Fault Code</strong> —[SOLVED_BY]→ <strong>Part</strong>; <strong>Vehicle</strong> —[GENERATED_BY]→ <strong>Driving Event</strong> (telemetry/GPS/anomaly)</li>
+    </ul>
+
+    <h5 class="cs-h5">Example graph algorithms (proposed)</h5>
+    <ul class="cs-bullets">
+      <li><strong>PageRank on parts</strong> — identify the most critical parts in a platform BOM; highest-risk items for supply chain disruption.</li>
+      <li><strong>Community detection on service events</strong> — group co-occurring part failures to discover systemic quality issues.</li>
+      <li><strong>Node similarity</strong> — find "vehicles like this one" by shared parts, telemetry, and service history, powering service-coupon or EV-feature recommendations.</li>
+      <li><strong>Shortest path</strong> — trace root cause from a fault code back through the chain of driving events and components.</li>
+    </ul>
+
+    <h4 class="cs-h">GraphRAG: The AI Differentiator</h4>
+    <p><strong>Product Portfolio Agent (proposed):</strong> A dealer tool. Instead of complex searches, a salesperson asks: <em>"A customer wants a 7-seater SUV for highways but also bad rural roads, budget 18 lakhs, must have a sunroof."</em></p>
+    <div class="cs-quote">LLM alone might hallucinate a non-existent variant. GraphRAG instead translates the query to Cypher against Vehicle/Feature/Price nodes, retrieves a deterministic list of matching models, then the LLM re-ranks against soft criteria and presents a factual, citation-backed response.</div>
+    <p><strong>Service Diagnostics Agent:</strong> A technician describes a symptom; GraphRAG traverses (Symptom)→(Fault Code)→(Service Procedure), providing a structured diagnostic pathway validated by fleet-wide data — reducing repair time and parts wastage.</p>
+
+    <h4 class="cs-h">Implementation Roadmap &amp; ROI (Proposed)</h4>
+    <div class="cs-roadmap">
+      <div class="cs-phase">
+        <div class="cp-head"><span class="cp-title">Phase 1 — Foundation (Months 0–6)</span><span class="cp-cost">≈ ₹10.4 Cr</span></div>
+        <p>Unify Parts &amp; Vehicle master data. Ingest PLM/ERP into Neo4j AuraDS. Build core Part/Vehicle schema. Deploy a basic Part Finder for the aftermarket division. Team: 2 data engineers, 2 graph architects, 1 domain expert.</p>
+      </div>
+      <div class="cs-phase">
+        <div class="cp-head"><span class="cp-title">Phase 2 — Service &amp; Quality (Months 6–12)</span><span class="cp-cost">≈ ₹13.05 Cr</span></div>
+        <p>Ingest DMS data, build Service Event &amp; Fault Code subgraphs. Pilot Service Diagnostics for one CV model. Train first Graph ML models for predictive quality. Est. savings: 5–10% reduction in diagnostic time; early quality-issue detection could save ₹17 Cr+ in warranty costs.</p>
+      </div>
+      <div class="cs-phase">
+        <div class="cp-head"><span class="cp-title">Phase 3 — Customer 360 &amp; Supply Chain (Months 12–18)</span><span class="cp-cost">≈ ₹17.4 Cr</span></div>
+        <p>Integrate CRM (Customer/Owns) and multi-tier supply chain data (Supplier/Supplies). Deploy Product Portfolio Agent and a Supply Chain Risk Analyzer.</p>
+      </div>
+      <div class="cs-phase">
+        <div class="cp-head"><span class="cp-title">Phase 4 — Real-time &amp; AI Fabric (Months 18–24)</span><span class="cp-cost">≈ ₹20 Cr</span></div>
+        <p>Stream Fleet Edge telemetry into the real-time graph. Full GraphRAG integration across user-facing apps. Deploy a manufacturing digital twin. Est. ROI: 5% inventory reduction via better demand sensing; 10% customer-retention increase via hyper-personalized service; 1% manufacturing-yield improvement can translate to ₹87 Cr+ annually at this scale.</p>
+      </div>
+    </div>
+    <p><strong>Total estimated investment (24 months): ≈ ₹61 Cr. Estimated annual savings by Year 3: ≈ ₹130–174 Cr+.</strong></p>
+
+    <h4 class="cs-h">Challenges (Proposed)</h4>
+    <ul class="cs-bullets">
+      <li><strong>Data quality:</strong> Inconsistent part descriptions and dealer service-entry errors across thousands of touchpoints require significant data engineering and ontology alignment.</li>
+      <li><strong>Organizational silos:</strong> Graph power comes from interconnectedness, but data ownership crosses PV/CV/JLR/Aftermarket budgets — strong central governance with C-level sponsorship is mandatory.</li>
+      <li><strong>Skill gap:</strong> Significant upskilling needed to move from a SQL/BI culture to one including graph data modeling, Cypher, and graph algorithms.</li>
+    </ul>
+
+    <h4 class="cs-h">Conclusion</h4>
+    <p>Tata Motors has no public knowledge graph deployment today, but its data shape — deep BOM hierarchies, multi-tier supply chains, fragmented service records, and growing connected-vehicle telemetry — is close to a textbook argument for graph infrastructure. A phased, ROI-gated rollout starting with Parts &amp; Vehicle master data offers a low-risk path to a unified Product &amp; Service Graph.</p>
+  </div>
+</template>
+
+<template id="modal-google">
+  <div class="cs-modal-head">
+    <div class="cs-logo">G</div>
+    <div class="cmh-text"><h2>Google Knowledge Graph</h2><div class="cmh-sub">The Archetype for Planet-Scale Semantic Search</div></div>
+    <button class="cs-close" data-close>✕</button>
+  </div>
+  <div class="cs-modal-body">
+
+    <h4 class="cs-h">Executive Summary</h4>
+    <span class="cs-badge confirmed">Confirmed — extensive public research</span>
+    <p style="margin-top:12px;">Google is widely regarded as the company that brought Knowledge Graphs into mainstream enterprise AI. Graph databases existed earlier, but Google popularized the term "Knowledge Graph" when it launched Google Knowledge Graph in 2012. Today the graph is one of the core technologies behind Search, Assistant, Gemini, Maps, Shopping, Ads, and YouTube — hundreds of billions of facts about billions of entities. Unlike enterprises that buy an off-the-shelf graph database such as Neo4j or Amazon Neptune, Google built its own distributed Knowledge Graph infrastructure because of its scale. (<a href="https://blog.google/products/search/introducing-knowledge-graph-things-not/" target="_blank" rel="noopener">Google Blog, 2012</a>)</p>
+
+    <h4 class="cs-h">Company Overview</h4>
+    <table class="rtable compact">
+      <tbody>
+        <tr><td>Company</td><td>Alphabet Inc.</td></tr>
+        <tr><td>Founded</td><td>1998</td></tr>
+        <tr><td>Employees</td><td>180,000+</td></tr>
+        <tr><td>Key products</td><td>Search, Maps, YouTube, Gmail, Android, Gemini, Ads, Shopping</td></tr>
+        <tr><td>Graph type</td><td>Enterprise Knowledge Graph</td></tr>
+        <tr><td>Uses Neo4j internally?</td><td>No public evidence</td></tr>
+        <tr><td>Custom graph engine?</td><td>Yes</td></tr>
+        <tr><td>Scale</td><td>Billions of entities, hundreds of billions of facts</td></tr>
+      </tbody>
+    </table>
+
+    <h4 class="cs-h">Evolution Timeline</h4>
+    <div class="cs-diagram">
+      <div class="cd-label">1998 → today</div>
+      <div class="cd-node">Keyword Search (1998)</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node">PageRank</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node">Entity Recognition</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node">Freebase Acquisition (2010)</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">Google Knowledge Graph launch (2012)</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node">Knowledge Vault (2014)</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node">Neural Search → BERT → MUM</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">Gemini + AI Search + GraphRAG (Today)</div>
+    </div>
+    <p>Google acquired Freebase in 2010, which became one of the foundations of its Knowledge Graph. At launch in 2012 the graph held over <strong style="color:var(--ink);">500 million entities</strong> and <strong style="color:var(--ink);">3.5 billion facts</strong>. By 2020, Google stated the graph had grown to over <strong style="color:var(--ink);">5 billion entities</strong> and <strong style="color:var(--ink);">500 billion facts</strong>. (<a href="https://blog.google/products/search/introducing-knowledge-graph-things-not/" target="_blank" rel="noopener">Google Blog</a>)</p>
+
+    <h4 class="cs-h">Why Google Needed a Knowledge Graph</h4>
+    <p>Traditional search relied on matching keywords ("strings"), which often produced ambiguous results. Google shifted to understanding entities ("things") and their relationships. A query for <em>"Taj Mahal"</em> could refer to the monument, a musician, a casino, or a restaurant — a Knowledge Graph resolves this ambiguity by linking the query to the correct entity and its relationships. (<a href="https://blog.google/products/search/introducing-knowledge-graph-things-not/" target="_blank" rel="noopener">Google Blog</a>)</p>
+    <div class="cs-quote">"The Knowledge Graph enables you to search for things, people or places that Google knows about — landmarks, celebrities, cities, sports teams, buildings, geographical features, movies, celestial objects, works of art and more — and instantly get information that's relevant to your query."</div>
+
+    <h4 class="cs-h">Simplified Architecture</h4>
+    <div class="cs-diagram">
+      <div class="cd-label">Sources → extraction → serving</div>
+      <div class="cd-row">
+        <div class="cd-node">Web Pages</div><div class="cd-node">Wikipedia / Wikidata</div><div class="cd-node">Licensed Databases</div>
+      </div>
+      <div class="cd-row">
+        <div class="cd-node">Maps</div><div class="cd-node">YouTube</div><div class="cd-node">Books / News / Shopping</div>
+      </div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">Entity Extraction</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">Entity Resolution</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">Knowledge Graph — Persons, Places, Organizations, Products, Movies…</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-row">
+        <div class="cd-node">Search</div><div class="cd-node">Maps</div><div class="cd-node">Gemini</div><div class="cd-node">Assistant</div><div class="cd-node">Shopping / Ads / YouTube</div>
+      </div>
+    </div>
+
+    <h4 class="cs-h">Where the Knowledge Graph Is Used</h4>
+    <h5 class="cs-h5">1. Google Search</h5>
+    <p>Powers Knowledge Panels, related searches, entity disambiguation, instant answers, semantic search, and AI Overviews alongside LLMs. (<a href="https://blog.google/products/search/about-knowledge-graph-and-knowledge-panels/" target="_blank" rel="noopener">Google Blog — Knowledge Panels</a>)</p>
+    <h5 class="cs-h5">2. Google Maps</h5>
+    <p>Models relationships such as Restaurant —[Located In]→ City, alongside ratings, opening hours, nearby places, and transportation links.</p>
+    <h5 class="cs-h5">3. YouTube</h5>
+    <p>Connects videos, creators, topics, playlists, music, movies, and events — improving recommendations and search.</p>
+    <h5 class="cs-h5">4. Google Shopping</h5>
+    <p>Links products, brands, sellers, reviews, categories, and prices — enabling entity-based product search instead of keyword-only matching.</p>
+    <h5 class="cs-h5">5. Gemini</h5>
+    <p>Uses Google's structured knowledge together with LLM reasoning to reduce hallucinations and ground answers in verified entities. (<a href="https://cloud.google.com/blog/topics/partners/build-intelligent-apps-with-neo4j-and-google-generative-ai/" target="_blank" rel="noopener">Google Cloud Blog</a>)</p>
+
+    <h4 class="cs-h">Knowledge Vault (2014)</h4>
+    <p>In 2014 Google introduced Knowledge Vault, which automatically extracts facts from web pages, tables, page structures, and existing knowledge bases, assigning confidence scores to inferred facts. This lets the graph grow continuously rather than relying only on manual curation. (<a href="https://research.google/pubs/knowledge-vault-a-web-scale-approach-to-probabilistic-knowledge-fusion/" target="_blank" rel="noopener">Google Research — Knowledge Vault paper</a>)</p>
+    <table class="rtable compact">
+      <thead><tr><th>Feature</th><th>Traditional academic KG</th><th>Google Knowledge Vault</th></tr></thead>
+      <tbody>
+        <tr><td>Fact acquisition</td><td>Manual curation, OWL imports</td><td>Automated extraction from text, tables, markup</td></tr>
+        <tr><td>Data model</td><td>Deterministic (true/false)</td><td>Probabilistic (confidence score)</td></tr>
+        <tr><td>Scale</td><td>Millions of entities</td><td>Billions of entities, trillions of facts</td></tr>
+        <tr><td>Freshness</td><td>Low — depends on human editors</td><td>High — continuous web re-extraction</td></tr>
+        <tr><td>Recall</td><td>High precision, low recall</td><td>High recall, calibrated precision</td></tr>
+      </tbody>
+    </table>
+
+    <h4 class="cs-h">Why Google Did Not Use Neo4j</h4>
+    <p>There is <strong style="color:var(--ink);">no public evidence</strong> that Google uses Neo4j internally for its production Knowledge Graph. Likely reasons:</p>
+    <ul class="cs-bullets">
+      <li>Massive scale — billions of entities, hundreds of billions of facts.</li>
+      <li>Need for custom distributed storage built for Google's own infrastructure.</li>
+      <li>Tight integration with internal systems (Spanner, Borg/Kubernetes, Dataflow, BigQuery).</li>
+      <li>Extremely high throughput requirements across Search, Ads, and Maps simultaneously.</li>
+      <li>Proprietary optimizations specific to search ranking and AI grounding.</li>
+    </ul>
+    <p>Google therefore built its own graph infrastructure instead of adopting an off-the-shelf graph database. (<a href="https://research.google/pubs/industry-scale-knowledge-graphs-lessons-and-challenges/" target="_blank" rel="noopener">Google Research — Industry-Scale Knowledge Graphs</a>)</p>
+
+    <h5 class="cs-h5">Technologies around the Knowledge Graph</h5>
+    <div class="pill-row" style="margin-top:10px;">
+      <span class="pill">Freebase (historically)</span><span class="pill">Knowledge Vault</span><span class="pill">BigQuery</span>
+      <span class="pill">Spanner</span><span class="pill">Vertex AI</span><span class="pill">Gemini</span>
+      <span class="pill">TensorFlow</span><span class="pill">Dataflow</span><span class="pill">Borg / Kubernetes</span>
+      <span class="pill">Internal distributed graph storage</span>
+    </div>
+
+    <h4 class="cs-h">Business Benefits by Product Area</h4>
+    <table class="rtable compact">
+      <thead><tr><th>Area</th><th>Benefit</th></tr></thead>
+      <tbody>
+        <tr><td>Search</td><td>Better semantic understanding</td></tr>
+        <tr><td>AI (Gemini)</td><td>Reduced hallucinations, grounded responses</td></tr>
+        <tr><td>Ads</td><td>Improved targeting</td></tr>
+        <tr><td>Shopping</td><td>Entity-aware product search</td></tr>
+        <tr><td>Maps</td><td>Rich place relationships</td></tr>
+        <tr><td>YouTube</td><td>Better recommendations</td></tr>
+      </tbody>
+    </table>
+
+    <h4 class="cs-h">Enterprise Spin-Off: Vertex AI &amp; Neo4j</h4>
+    <p><span class="cs-badge confirmed">Confirmed</span> Google Cloud has productized its KG expertise through Vertex AI, and a confirmed partnership lets customers run Neo4j's native graph database on Google Cloud, integrated with Vertex AI for building enterprise GraphRAG applications — bringing the Google KG pattern to the rest of the industry. (<a href="https://cloud.google.com/blog/topics/partners/build-intelligent-apps-with-neo4j-and-google-generative-ai/" target="_blank" rel="noopener">Google Cloud Blog — Neo4j Partnership</a>)</p>
+
+    <h4 class="cs-h">Lessons for Tata Motors</h4>
+    <ul class="cs-bullets">
+      <li>Build a <strong>Product Knowledge Graph</strong> connecting vehicles, engines, variants, suppliers, competitors, regulations, and markets.</li>
+      <li>Replace complex multi-table SQL joins with graph traversals for faster relationship analysis.</li>
+      <li>Use GraphRAG so LLMs answer questions from verified product data instead of relying on model memory alone.</li>
+      <li>Connect dealer, service, manufacturing, and supplier systems into one unified enterprise knowledge layer.</li>
+      <li>Enable competitor benchmarking, product recommendations, spare-parts discovery, supplier risk analysis, and engineering impact analysis.</li>
+    </ul>
+    <p>Unlike Google, Tata Motors would not need to build a custom graph engine — an enterprise graph database such as Neo4j is a practical, proven choice at Tata's scale and requirements.</p>
+
+    <h4 class="cs-h">Key Takeaways</h4>
+    <ul class="cs-bullets">
+      <li>Google is one of the pioneers of enterprise-scale Knowledge Graphs.</li>
+      <li>The Knowledge Graph underpins Search, Maps, Shopping, YouTube, and Gemini.</li>
+      <li>Google operates a custom distributed Knowledge Graph, not Neo4j.</li>
+      <li>The graph grew from 500 million entities / 3.5 billion facts (2012) to over 5 billion entities / 500 billion facts (2020).</li>
+      <li>Google's success shows how Knowledge Graphs become strategic infrastructure for AI, semantic search, and intelligent applications at global scale.</li>
+    </ul>
+
+    <h4 class="cs-h">Sources</h4>
+    <ul class="cs-bullets">
+      <li><a href="https://blog.google/products/search/introducing-knowledge-graph-things-not/" target="_blank" rel="noopener">Google Blog — Introducing the Knowledge Graph: things, not strings (2012)</a></li>
+      <li><a href="https://blog.google/products/search/about-knowledge-graph-and-knowledge-panels/" target="_blank" rel="noopener">Google Blog — Google's Knowledge Graph and Knowledge Panels</a></li>
+      <li><a href="https://cloud.google.com/blog/topics/partners/build-intelligent-apps-with-neo4j-and-google-generative-ai/" target="_blank" rel="noopener">Google Cloud Blog — Build Intelligent Apps with Neo4j and Google Generative AI</a></li>
+      <li><a href="https://research.google/pubs/knowledge-vault-a-web-scale-approach-to-probabilistic-knowledge-fusion/" target="_blank" rel="noopener">Google Research — Knowledge Vault: A Web-Scale Approach to Probabilistic Knowledge Fusion</a></li>
+      <li><a href="https://research.google/pubs/industry-scale-knowledge-graphs-lessons-and-challenges/" target="_blank" rel="noopener">Google Research — Industry-Scale Knowledge Graphs: Lessons and Challenges</a></li>
+    </ul>
+  </div>
+</template>
+
+<template id="modal-bmw">
+  <div class="cs-modal-head">
+    <div class="cs-logo">BMW</div>
+    <div class="cmh-text"><h2>BMW Group</h2><div class="cmh-sub">Cloud Data Hub &amp; Neptune-Backed Knowledge Graph</div></div>
+    <button class="cs-close" data-close>✕</button>
+  </div>
+  <div class="cs-modal-body">
+    <h4 class="cs-h">Overview</h4>
+    <span class="cs-badge likely">Likely / Confirmed via AWS case study</span>
+    <p style="margin-top:12px;">BMW built a massive cloud data hub — reported at roughly 10+ petabytes — and prototyped an AWS Neptune-backed knowledge graph to link diverse data domains: customers, vehicle usage, and parts. The result was improved decision-making and the adoption of GraphRAG (LLMs layered on top of the graph) for generative-AI-driven insights.</p>
+
+    <h4 class="cs-h">Why a Graph</h4>
+    <ul class="cs-bullets">
+      <li>Vehicle, customer, and parts data at BMW's scale is inherently relationship-heavy — configuration options, supplier chains, and usage telemetry all connect across domains that relational schemas struggle to join efficiently.</li>
+      <li>A graph-native layer allows analysts and, increasingly, LLM-powered assistants to traverse these relationships directly rather than through brittle multi-table joins.</li>
+    </ul>
+
+    <div class="cs-diagram">
+      <div class="cd-label">Reported pattern</div>
+      <div class="cd-row"><div class="cd-node">Customer Data</div><div class="cd-node">Usage Data</div><div class="cd-node">Parts Data</div></div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">AWS Neptune Knowledge Graph</div>
+      <div class="cd-arrow">↓ GraphRAG ↓</div>
+      <div class="cd-node">Generative AI Insights</div>
+    </div>
+
+    <div class="cs-quote">As BMW has described it, their Neptune-backed knowledge graph "transformed how we think about leveraging our data in generative AI."</div>
+
+    <h4 class="cs-h">Conclusion</h4>
+    <p>BMW is one of the clearest automotive-sector data points for graph-plus-LLM architecture — a direct parallel and reference case for the proposed Tata Motors Product &amp; Service Graph.</p>
+  </div>
+</template>
+
+<template id="modal-netflix">
+  <div class="cs-modal-head">
+    <div class="cs-logo">N</div>
+    <div class="cmh-text"><h2>Netflix</h2><div class="cmh-sub">Entertainment Knowledge Graph</div></div>
+    <button class="cs-close" data-close>✕</button>
+  </div>
+  <div class="cs-modal-body">
+    <h4 class="cs-h">Overview</h4>
+    <span class="cs-badge confirmed">Confirmed via Netflix Tech Blog</span>
+    <p style="margin-top:12px;">Netflix runs a large RDF-based Entertainment Knowledge Graph that interlinks movies, shows, actors, genres, user ratings, and metadata. Graph-derived embeddings feed directly into recommendation and personalization models.</p>
+
+    <h4 class="cs-h">What It Enables</h4>
+    <ul class="cs-bullets">
+      <li>Complex queries such as "find movies like this one, with actors that often co-star" — a native graph traversal, not a brittle SQL join chain.</li>
+      <li>Enriched ML features for the recommendation engine — the graph acts as a structured, explainable layer beneath statistical personalization models.</li>
+      <li>Used explicitly, per Netflix's own tech blog, for search, demand prediction, and recommendations.</li>
+    </ul>
+
+    <div class="cs-diagram">
+      <div class="cd-label">Simplified pattern</div>
+      <div class="cd-row"><div class="cd-node">Movies</div><div class="cd-node">Actors</div><div class="cd-node">Genres</div><div class="cd-node">Ratings</div></div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">Entertainment Knowledge Graph (RDF)</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node">Recommendation &amp; Personalization Models</div>
+    </div>
+
+    <h4 class="cs-h">Conclusion</h4>
+    <p>Netflix is the clearest media/streaming proof point that a content graph, layered beneath ML recommendation systems, materially improves relevance — directly analogous to a future Product Portfolio Agent recommendation layer.</p>
+  </div>
+</template>
+
+<template id="modal-amazon">
+  <div class="cs-modal-head">
+    <div class="cs-logo">A</div>
+    <div class="cmh-text"><h2>Amazon</h2><div class="cmh-sub">COSMO — Commonsense Product Knowledge Graph</div></div>
+    <button class="cs-close" data-close>✕</button>
+  </div>
+  <div class="cs-modal-body">
+    <h4 class="cs-h">Overview</h4>
+    <span class="cs-badge confirmed">Confirmed via Amazon Science publication</span>
+    <p style="margin-top:12px;">Amazon published research on COSMO, a "commonsense" product knowledge graph that encodes relationships between products — for example, embedding shoe categories together with shared traits — to improve recommendation quality beyond simple co-purchase statistics.</p>
+
+    <h4 class="cs-h">Why It Matters</h4>
+    <ul class="cs-bullets">
+      <li>Traditional collaborative-filtering recommendations rely on purchase co-occurrence; a commonsense graph adds semantic relationships (material, use-case, style) that generalize better to new or sparse-data products.</li>
+      <li>Amazon likely extends this pattern internally within AWS for product taxonomy and device/product graphs, though full internal architecture is not public.</li>
+    </ul>
+
+    <div class="cs-diagram">
+      <div class="cd-label">Conceptual pattern</div>
+      <div class="cd-row"><div class="cd-node">Product Catalog</div><div class="cd-node">Category Taxonomy</div><div class="cd-node">Shared Traits</div></div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">COSMO Commonsense Graph</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node">Recommendation Engine</div>
+    </div>
+
+    <h4 class="cs-h">Conclusion</h4>
+    <p>COSMO demonstrates that graph-based product relationships outperform pure statistical co-occurrence for recommendations — directly relevant to a product-portfolio recommendation and competitor-benchmarking graph.</p>
+  </div>
+</template>
+
+<template id="modal-cox">
+  <div class="cs-modal-head">
+    <div class="cs-logo">CA</div>
+    <div class="cmh-text"><h2>Cox Automotive</h2><div class="cmh-sub">Identity Graph on Amazon Neptune</div></div>
+    <button class="cs-close" data-close>✕</button>
+  </div>
+  <div class="cs-modal-body">
+    <h4 class="cs-h">Overview</h4>
+    <span class="cs-badge confirmed">Confirmed via AWS Neptune customer story</span>
+    <p style="margin-top:12px;">Cox Automotive — parent of Kelley Blue Book and Autotrader — built an identity graph of car shoppers by combining data from millions of consumers, without relying on third-party cookies. The graph is built on Amazon Neptune and used for personalized marketing: recommendations, ad targeting, web personalization, and email.</p>
+
+    <h4 class="cs-h">Why a Graph, Not Cookies</h4>
+    <ul class="cs-bullets">
+      <li>Cookie-based identity resolution is fragmenting industry-wide; a first-party identity graph links signals (site visits, listings viewed, dealer interactions) directly as relationships rather than through third-party trackers.</li>
+      <li>This produces a durable, privacy-resilient way to personalize the car-shopping journey across Cox Automotive's family of brands.</li>
+    </ul>
+
+    <div class="cs-diagram">
+      <div class="cd-label">Simplified pattern</div>
+      <div class="cd-row"><div class="cd-node">Site Visits</div><div class="cd-node">Listings Viewed</div><div class="cd-node">Dealer Interactions</div></div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node accent">Identity Graph (Amazon Neptune)</div>
+      <div class="cd-arrow">↓</div>
+      <div class="cd-node">Personalized Marketing &amp; Recommendations</div>
+    </div>
+
+    <h4 class="cs-h">Conclusion</h4>
+    <p>Cox Automotive is the clearest automotive-adjacent proof point for a customer/dealer 360 graph — directly relevant to a proposed Tata Motors Customer 360 module built on CRM and telematics data.</p>
+  </div>
+</template>
+
+</div>
+
+<footer>
+  <div>© Knowledge Graph Deep Dive · Tata Motors Digital AI Labs</div>
+  <div>Author — Shounak Shelke</div>
+  <div>Sources: Neo4j Docs · MarketsandMarkets · AWS · DB-Engines</div>
+</footer>
+<script>
+// coord tracker
+document.addEventListener('mousemove', e=>{
+  document.getElementById('coord').textContent = `X: ${String(e.clientX).padStart(4,'0')} · Y: ${String(e.clientY).padStart(4,'0')}`;
+});
+
+// hero intro
+window.addEventListener('load', ()=>{ document.getElementById('hero-section').classList.add('in'); });
+
+// progress rail
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  document.getElementById('progressRail').style.width = pct+'%';
+});
+
+// reveal on scroll
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){ en.target.classList.add('in'); }
+  });
+},{threshold:0.15});
+document.querySelectorAll('.reveal,.reveal-stagger').forEach(el=>io.observe(el));
+
+// stagger delays
+document.querySelectorAll('.reveal-stagger').forEach(group=>{
+  Array.from(group.children).forEach((child,i)=>{ child.style.transitionDelay = (i*0.08)+'s'; });
+});
+
+// hierarchy bar animation
+const hierIO = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.querySelectorAll('.hier-bar').forEach(bar=>{
+        bar.style.width = bar.closest('.hier-row').dataset.w + '%';
+      });
+      hierIO.disconnect();
+    }
+  });
+},{threshold:0.3});
+const hierList = document.getElementById('hierList');
+if(hierList) hierIO.observe(hierList);
+
+// KPI counters (disabled — all KPI values in this report are text/range labels, not animated integers)
+
+// architecture detail click
+const archDetails = {
+  chat: {title:'Chat Interface', items:['Textarea input + submit button','Portfolio-Flash / Portfolio-Max mode toggle','Live progress tracker driven by WebSocket events']},
+  orchestrator: {title:'Orchestrator Agent', items:['Detect intent: comparison / lookup / procurement / portfolio','Decompose query into entities, product names, facets','Enforce token budget before every LLM call','Evaluate confidence: <80% research, ≥95% skip discovery']},
+  retrieval: {title:'Retrieval Engine', items:['Priority 1: in-memory cache (<1ms)','Priority 2: Neo4j knowledge graph (<300ms p95)','Priority 3: JSON secondary store (<50ms)','Returns facts plus a confidence score']},
+  discovery: {title:'Discovery Agent', items:['Freshness check — skip if cached data is <30 days old','Parallel search: Tavily → Google CSE → Bing','Summarizes results before LLM ingestion (~50% fewer tokens)','Syncs validated discoveries into Neo4j + JSON']},
+  analysis: {title:'Analysis Agent', items:['Competitive benchmarking across specs, price, range, payload','Procurement optimization for fleet size / budget / use case','Multi-hop deep reasoning across related graph entities']},
+  report: {title:'Report Agent', items:['Portfolio-Flash — concise, max 3 tables, <500 tokens','Portfolio-Max — detailed, max 10 tables, full citations','Markdown sanitization to prevent UI rendering issues','Downloadable DOCX export on demand']},
+};
+document.querySelectorAll('.arch-node').forEach(node=>{
+  node.addEventListener('click', ()=>{
+    const key = node.dataset.detail;
+    const data = archDetails[key];
+    if(!data) return;
+    document.querySelectorAll('.arch-node').forEach(n=>n.classList.remove('selected'));
+    node.classList.add('selected');
+    const detail = document.getElementById('archDetail');
+    const inner = document.getElementById('archDetailInner');
+    inner.innerHTML = `<div><h4>${data.title}</h4><ul>${data.items.map(i=>`<li>${i}</li>`).join('')}</ul></div><div style="display:flex;align-items:center;justify-content:center;"><div style="font-family:var(--mono);font-size:120px;color:var(--grey-100);font-weight:800;">${key.slice(0,2).toUpperCase()}</div></div>`;
+    detail.classList.add('open');
+  });
+});
+
+// folder tree
+document.querySelectorAll('.fold').forEach(f=>{
+  f.addEventListener('click', ()=>{
+    const target = document.getElementById(f.dataset.target);
+    target.classList.toggle('collapsed');
+    f.textContent = f.textContent.startsWith('▸') ? f.textContent.replace('▸','▾') : f.textContent.replace('▾','▸');
+  });
+});
+
+// case study modal
+(function(){
+  const overlay = document.getElementById('csOverlay');
+  const modal = document.getElementById('csModal');
+  if(!overlay || !modal) return;
+
+  function openModal(templateId){
+    const tpl = document.getElementById(templateId);
+    if(!tpl) return;
+    modal.innerHTML = '';
+    modal.appendChild(tpl.content.cloneNode(true));
+    overlay.classList.add('open');
+    document.body.classList.add('cs-lock');
+    modal.scrollTop = 0;
+    overlay.scrollTop = 0;
+    const closeBtn = modal.querySelector('[data-close]');
+    if(closeBtn) closeBtn.addEventListener('click', closeModal);
+  }
+  function closeModal(){
+    overlay.classList.remove('open');
+    document.body.classList.remove('cs-lock');
+    setTimeout(()=>{ modal.innerHTML=''; }, 300);
+  }
+  document.querySelectorAll('.cs-card').forEach(card=>{
+    card.addEventListener('click', ()=> openModal(card.dataset.modal));
+  });
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeModal(); });
+})();
+
+// nav active state + minimap
+const sections = [...document.querySelectorAll('section[id]')];
+const navA = document.querySelectorAll('.navlinks a');
+const minimap = document.getElementById('minimap');
+sections.forEach((s)=>{
+  const btn = document.createElement('button');
+  btn.dataset.target = s.id;
+  const label = document.createElement('span');
+  label.className='mm-label';
+  label.textContent = s.id;
+  btn.appendChild(label);
+  btn.addEventListener('click', ()=> s.scrollIntoView({behavior:'smooth'}));
+  minimap.appendChild(btn);
+});
+const mmButtons = minimap.querySelectorAll('button');
+const navIO = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const id = en.target.id;
+      navA.forEach(a=> a.classList.toggle('active', a.dataset.sec===id));
+      mmButtons.forEach(b=> b.classList.toggle('active', b.dataset.target===id));
+    }
+  });
+},{threshold:0.4});
+sections.forEach(s=>navIO.observe(s));
+
+// token chart (real benchmark averages)
+(function(){
+  const data = [
+    {label:'Product Portfolio Agent', value:1661, color:'#1c3fe0'},
+    {label:'GraphRAG', value:1985, color:'#7d94ff'},
+    {label:'Agentic RAG', value:2197, color:'#c7cfe8'},
+    {label:'Deep Research', value:2570, color:'#e4e4e7'},
+  ];
+  const svg = document.getElementById('tokenChart');
+  if(!svg) return;
+  const max = 2800, w=900, h=260, padL=210, padB=40, barH=36, gap=24;
+  let y = 20;
+  data.forEach(d=>{
+    const bw = (d.value/max)*(w-padL-60);
+    svg.innerHTML += `
+      <text x="0" y="${y+barH/2+4}" font-family="var(--mono)" font-size="12" fill="#1a1a1c">${d.label}</text>
+      <rect x="${padL}" y="${y}" width="0" height="${barH}" fill="${d.color}" rx="2">
+        <animate attributeName="width" from="0" to="${bw}" dur="1.1s" fill="freeze" begin="0.1s"/>
+      </rect>
+      <text x="${padL+bw+10}" y="${y+barH/2+4}" font-family="var(--mono)" font-size="12" fill="#6b6b70">${d.value.toLocaleString()} tok</text>
+    `;
+    y += barH+gap;
+  });
+})();
+</script>
+</body>
+</html>

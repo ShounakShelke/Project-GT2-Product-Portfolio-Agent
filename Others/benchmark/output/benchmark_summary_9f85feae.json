@@ -1,0 +1,127 @@
+{
+  "session_id": "9f85feae",
+  "test_suite": "GT2 Demo Benchmark",
+  "start_time": "2026-08-04T14:35:31.322655",
+  "end_time": "2026-08-04T14:35:35.629202",
+  "duration_seconds": 4.306547,
+  "total_queries": 40,
+  "architectures_tested": [
+    "Deep Research",
+    "Agentic RAG",
+    "GraphRAG",
+    "GT2 Product Portfolio Agent"
+  ],
+  "excel_report": "benchmark/output\\GT2_Benchmark.xlsx",
+  "charts": [
+    "benchmark\\output\\charts\\01_response_time.png",
+    "benchmark\\output\\charts\\02_token_usage.png",
+    "benchmark\\output\\charts\\03_cost_analysis.png",
+    "benchmark\\output\\charts\\04_graph_growth.png",
+    "benchmark\\output\\charts\\05_cache_hit.png",
+    "benchmark\\output\\charts\\06_knowledge_reuse.png",
+    "benchmark\\output\\charts\\07_hallucination_rate.png",
+    "benchmark\\output\\charts\\08_recommendation_accuracy.png",
+    "benchmark\\output\\charts\\09_competitor_coverage.png",
+    "benchmark\\output\\charts\\10_portfolio_completeness.png",
+    "benchmark\\output\\charts\\11_architecture_radar.png",
+    "benchmark\\output\\charts\\12_latency_distribution.png"
+  ],
+  "log_file": "benchmark\\output\\raw_logs\\benchmark_9aa31cd6_20260804_143531.jsonl",
+  "overall_stats": {
+    "latency": {
+      "mean": 0,
+      "median": 0.0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "min": 0,
+      "std": 0.0,
+      "count": 40
+    },
+    "tokens": {
+      "total_prompt_tokens": 0,
+      "total_completion_tokens": 0,
+      "total_tokens": 0,
+      "avg_prompt_tokens": 0,
+      "avg_completion_tokens": 0,
+      "avg_total_tokens": 0,
+      "max_prompt_tokens": 0,
+      "max_completion_tokens": 0,
+      "max_total_tokens": 0,
+      "min_prompt_tokens": 0,
+      "min_completion_tokens": 0,
+      "min_total_tokens": 0
+    },
+    "graph": {
+      "total_nodes": 0,
+      "total_relationships": 0,
+      "avg_nodes_per_query": 0,
+      "avg_relationships_per_query": 0,
+      "total_cypher_queries": 0,
+      "total_traversals": 0,
+      "avg_traversals_per_query": 0,
+      "avg_traversal_depth": 0.0,
+      "max_traversal_depth": 0.0,
+      "cache_hits": 0,
+      "cache_hit_rate": 0.0,
+      "knowledge_reused_count": 0,
+      "knowledge_reuse_rate": 0.0
+    },
+    "quality": {
+      "total_queries": 40,
+      "hallucination_count": 0,
+      "hallucination_rate": 0.0,
+      "avg_confidence": 0.0,
+      "min_confidence": 0.0,
+      "max_confidence": 0.0,
+      "avg_retrieval_accuracy": 0.0,
+      "avg_context_reuse_pct": 0.0,
+      "high_confidence_count": 0,
+      "high_confidence_rate": 0.0
+    },
+    "cost": {
+      "total_cost": 0,
+      "avg_cost_per_query": 0,
+      "cost_per_100_queries": 0,
+      "cost_per_1000_queries": 0,
+      "max_cost": 0,
+      "min_cost": 0,
+      "cost_by_model": {
+        "gpt-4-turbo": 0.0
+      },
+      "cost_by_architecture": {
+        "Deep Research": 0.0,
+        "Agentic RAG": 0.0,
+        "GraphRAG": 0.0,
+        "GT2 Product Portfolio Agent": 0.0
+      }
+    },
+    "portfolio": {
+      "total_products_retrieved": 0,
+      "avg_products_retrieved": 0,
+      "total_competitors_found": 0,
+      "avg_competitors_found": 0,
+      "total_recommendations": 0,
+      "avg_recommendations": 0,
+      "total_attributes_used": 0,
+      "avg_attributes_used": 0,
+      "total_comparison_depth": 0,
+      "avg_comparison_depth": 0,
+      "total_graph_relationships_traversed": 0,
+      "avg_graph_relationships_traversed": 0
+    },
+    "retrieval": {
+      "total_documents_retrieved": 0,
+      "avg_documents_retrieved": 0,
+      "max_documents_retrieved": 0,
+      "min_documents_retrieved": 0
+    },
+    "total_queries": 40
+  },
+  "by_architecture": {
+    "Deep Research": 10,
+    "Agentic RAG": 10,
+    "GraphRAG": 10,
+    "GT2 Product Portfolio Agent": 10
+  }
+}

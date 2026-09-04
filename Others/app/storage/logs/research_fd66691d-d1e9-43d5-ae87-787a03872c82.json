@@ -1,0 +1,200 @@
+{
+  "query": "Show all products offered by Scania",
+  "answer": "### Answer\nScania currently appears in DRAF's commercial-vehicle evidence set with 3 vehicles spanning freight, logistics, and electrification use cases. The portfolio is best understood by duty cycle rather than as a simple model list.\n\nFor city distribution and last-mile movement, Scania Battery Electric Truck are the most relevant entries. These vehicles matter for fleet operators that care about route density, loading frequency, and urban delivery economics.\n\nThe electrification signal is visible through Scania Battery Electric Truck, Scania 45R Electric, Scania Commercial Vehicle Portfolio. That positions the OEM for gradual fleet transition where depot charging, route predictability, and customer sustainability requirements are strong enough to support EV adoption.\n\nOverall, this portfolio should be treated as a commercial mobility map: shortlist vehicles by mission first, then validate payload, GVW, range, energy/fuel strategy, service coverage, and pricing before procurement.",
+  "executiveSummary": "### Answer\nScania currently appears in DRAF's commercial-vehicle evidence set with 3 vehicles spanning freight, logistics, and electrification use cases. The portfolio is best understood by duty cycle rather than as a simple model list.\n\nFor city distribution and last-mile movement, Scania Battery Electric Truck are the most relevant entries. These vehicles matter for fleet operators that care about route density, loading frequency, and urban delivery economics.\n\nThe electrification signal is visible through Scania Battery Electric Truck, Scania 45R Electric, Scania Commercial Vehicle Portfolio. That positions the OEM for gradual fleet transition where depot charging, route predictability, and customer sustainability requirements are strong enough to support EV adoption.\n\nOverall, this portfolio should be treated as a commercial mobility map: shortlist vehicles by mission first, then validate payload, GVW, range, energy/fuel strategy, service coverage, and pricing before procurement.",
+  "keyFindings": [
+    {
+      "label": "Scania Battery Electric Truck",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Scania 45R Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Scania Commercial Vehicle Portfolio",
+      "a": "Battery electric"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Battery electric",
+      "b": "Battery electric"
+    },
+    {
+      "label": "Power",
+      "a": "Continuous 210-450 kW depending on electric machine",
+      "b": "Up to 450 kW continuous with EM C3-6"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "240, 320, 400, 480 or 560 kWh usable capacity",
+      "b": "Up to 560 kWh usable capacity"
+    },
+    {
+      "label": "Range",
+      "a": "Up to 560 km at 29 t GTW, 515 km at 42 t GTW, 360 km at 64 t GTW",
+      "b": "Up to 360 km at 64 t GTW or higher at lower GTW"
+    },
+    {
+      "label": "Charging",
+      "a": "CCS2 375 kW/500 A DC, fully charged in 90 min at 375 kW for 560 kWh usable capacity",
+      "b": "CCS2 375 kW/500 A DC"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "Technical GTW max 74 t",
+      "b": "Technical GTW max 74 t"
+    },
+    {
+      "label": "Payload",
+      "a": "12",
+      "b": "74"
+    },
+    {
+      "label": "Cab Options",
+      "a": "L, P, G, R, S",
+      "b": "R cab available"
+    },
+    {
+      "label": "Wheel Configuration",
+      "a": "A/B 4x2, A/B 6x2, B 6x2*4, A/B 6x4, B 8x4*4",
+      "b": "REJECT"
+    },
+    {
+      "label": "GVW",
+      "a": "REJECT",
+      "b": "64"
+    },
+    {
+      "label": "Price",
+      "a": "3.1",
+      "b": "1.5"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Scania Battery Electric Truck",
+      "points": [
+        "Configurable battery capacity",
+        "Multiple cab choices",
+        "Fast CCS2 charging"
+      ]
+    },
+    {
+      "entity": "Scania 45R Electric",
+      "points": [
+        "R cab option",
+        "Fast charging",
+        "High usable battery capacity"
+      ]
+    },
+    {
+      "entity": "Scania Commercial Vehicle Portfolio",
+      "points": [
+        "Electric mobility signal"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Scania Battery Electric Truck",
+      "points": [
+        "N/A (not verified)"
+      ]
+    },
+    {
+      "entity": "Scania 45R Electric",
+      "points": [
+        "N/A (not verified)"
+      ]
+    },
+    {
+      "entity": "Scania Commercial Vehicle Portfolio",
+      "points": [
+        "Payload"
+      ]
+    }
+  ],
+  "recommendation": "Scania Battery Electric Truck is the best current fit for this query based on verified use-case match: Urban distribution, Regional distribution, Construction, Refuse, Tractor operations.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | Up to 560 km at 29 t GTW, 515 km at 42 t GTW, 360 km at 64 t GTW |\n| Charging Suitability | CCS2 375 kW/500 A DC, fully charged in 90 min at 375 kW for 560 kWh usable capacity |\n| Payload Suitability | 12 |\n| Infrastructure Fit | CCS2 375 kW/500 A DC, fully charged in 90 min at 375 kW for 560 kWh usable capacity |\n| Fleet Scalability | Multi-use-case fit: Urban distribution, Regional distribution, Construction |\n| Evidence Completeness | 10 of 10 fields found |\n\nCheck before procurement: range Up to 560 km at 29 t GTW, 515 km at 42 t GTW, 360 km at 64 t GTW, payload 12, charging CCS2 375 kW/500 A DC, fully charged in 90 min at 375 kW for 560 kWh usable capacity, GVW/GTW Technical GTW max 74 t.\n\nAlternative: Scania 45R Electric remains relevant for Regional haul, Heavy distribution, Configured fleet operations but wasn't preferred because Scania Battery Electric Truck matches the requested duty cycle better.",
+  "sources": [
+    {
+      "title": "Scania Group - Electric trucks",
+      "url": "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
+      "official": true,
+      "snippet": "Scania lists battery-electric truck technical specifications including power, batteries, charging, range and GTW.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 22
+    },
+    {
+      "title": "Web Search (Tavily)",
+      "url": "Web Search (Tavily)",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 8
+    },
+    {
+      "title": "Scania - Official Website",
+      "url": "https://scania.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "Scania",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Scania Battery Electric Truck",
+        "Scania 45R Electric",
+        "Scania Commercial Vehicle Portfolio"
+      ],
+      "sourcesFound": 3,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 17,
+    "exactResultsFound": 3,
+    "vectorResultsFound": 3,
+    "graphResultsFound": 0,
+    "sourceCount": 4,
+    "productCount": 3
+  },
+  "researchId": "fd66691d-d1e9-43d5-ae87-787a03872c82",
+  "researchInsights": [],
+  "competitiveBenchmark": [],
+  "procurementAnalysis": [],
+  "riskAnalysis": [],
+  "trustScore": 89,
+  "decisionSummary": [],
+  "conflictRecords": []
+}

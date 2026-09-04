@@ -1,4 +1,4 @@
-from app.agents.query_router import QueryRouter
+from app.agents.orchestrator import QueryRouter
 from app.schemas.enums import QueryType
 
 

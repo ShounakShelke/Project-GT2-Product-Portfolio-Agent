@@ -1,0 +1,233 @@
+{
+  "query": "Show the technical specifications of Tata Ace EV.",
+  "answer": "### Answer\nTata Ace EV | SCV | Tata Motors Commercial Vehicles\n\nEnergy/range envelope: battery capacity 21.3 kWh LFP battery, verified range 154 km certified range.\n\nCharging info: N/A (not verified).\n\nOperating-weight signal: GVW/GTW 1,840 kg gross vehicle weight (confirm payload vs route).",
+  "executiveSummary": "### Answer\nTata Ace EV | SCV | Tata Motors Commercial Vehicles\n\nEnergy/range envelope: battery capacity 21.3 kWh LFP battery, verified range 154 km certified range.\n\nCharging info: N/A (not verified).\n\nOperating-weight signal: GVW/GTW 1,840 kg gross vehicle weight (confirm payload vs route).",
+  "keyFindings": [
+    {
+      "label": "Tata Ace EV",
+      "a": "EVOGEN battery-electric powertrain"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "EVOGEN battery-electric powertrain"
+    },
+    {
+      "label": "Range",
+      "a": "154 km certified range"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "1,840 kg gross vehicle weight"
+    },
+    {
+      "label": "Payload",
+      "a": "600 kg payload"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "21.3 kWh LFP battery"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Last-mile delivery and urban e-cargo logistics"
+    },
+    {
+      "label": "Charging",
+      "a": "REJECT"
+    },
+    {
+      "label": "Power",
+      "a": "REJECT"
+    },
+    {
+      "label": "Torque",
+      "a": "REJECT"
+    },
+    {
+      "label": "Price",
+      "a": "10.51"
+    },
+    {
+      "label": "GVW",
+      "a": "2100"
+    },
+    {
+      "label": "Passengers",
+      "a": "1"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "EVOGEN powertrain",
+        "Certified 154 km range",
+        "600 kg payload"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "Charging",
+        "Power",
+        "Torque"
+      ]
+    }
+  ],
+  "recommendation": "Tata Ace EV is the best current fit for this query based on verified use-case match: Last-mile delivery, Urban logistics.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | 154 km certified range |\n| Charging Suitability | N/A (not verified) |\n| Payload Suitability | 600 kg payload |\n| Infrastructure Fit | N/A (not verified) |\n| Fleet Scalability | Multi-use-case fit: Last-mile delivery, Urban logistics |\n| Evidence Completeness | 9 of 12 fields found |\n\nCheck before procurement: range 154 km certified range, payload 600 kg payload, charging N/A (not verified), GVW/GTW 1,840 kg gross vehicle weight.\n\nAlternative: No stronger alternative found in the current evidence set.",
+  "sources": [
+    {
+      "title": "Tata Motors - Tata Ace EV product note",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "official": true,
+      "snippet": "Official Tata Ace EV product note lists certified range, GVW, payload and EVOGEN powertrain details.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "PDF",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Tata Motors - Tata Ace EV brochure",
+      "url": "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/ace_ev_brochure_hr_rgp_lowres.pdf?VersionId=LAT9H7Pg5V8JAUXFIo7na5ymc3bpMwbh",
+      "official": true,
+      "snippet": "Official Tata Ace EV brochure lists battery capacity as 21.3 kWh and payload as 600 kg.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "PDF",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Web Search (Tavily)",
+      "url": "Web Search (Tavily)",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 3
+    },
+    {
+      "title": "Tata Motors Commercial Vehicles - Official Website",
+      "url": "https://tatamotors.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "Tata Motors Commercial Vehicles",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Tata Ace EV"
+      ],
+      "sourcesFound": 3,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 6,
+    "exactResultsFound": 1,
+    "vectorResultsFound": 3,
+    "graphResultsFound": 13,
+    "sourceCount": 3,
+    "productCount": 1
+  },
+  "researchId": "5782d32c-a919-4489-a753-24f426842857",
+  "researchInsights": [],
+  "competitiveBenchmark": [
+    {
+      "product": "Tata Ace EV",
+      "competitors": [
+        "Mahindra Jeeto",
+        "Mahindra Supro",
+        "Piaggio Ape"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "Payload: 600 kg payload",
+        "GVW/GTW: 1,840 kg gross vehicle weight",
+        "Powertrain: EVOGEN battery-electric powertrain",
+        "Range: 154 km certified range"
+      ],
+      "disadvantages": [
+        "Charging data could not be verified from available sources",
+        "Power data could not be verified from available sources",
+        "Torque data could not be verified from available sources",
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+        "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/ace_ev_brochure_hr_rgp_lowres.pdf?VersionId=LAT9H7Pg5V8JAUXFIo7na5ymc3bpMwbh",
+        "Web Search (Tavily)"
+      ]
+    }
+  ],
+  "procurementAnalysis": [
+    {
+      "entity": "Tata Ace EV",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 80,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "riskAnalysis": [
+    {
+      "entity": "Tata Ace EV",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "trustScore": 84,
+  "decisionSummary": [
+    {
+      "entity": "Tata Ace EV",
+      "recommendation": "Tata Ace EV is the best current fit for this query based on verified use-case match: Last-mile delivery, Urban logistics.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | 154 km certified range |\n| Charging Suitability | N/A (not verified) |\n| Payload Suitability | 600 kg payload |\n| Infrastructure Fit | N/A (not verified) |\n| Fleet Scalability | Multi-use-case fit: Last-mile delivery, Urban logistics |\n| Evidence Completeness | 9 of 12 fields found |\n\nCheck before procurement: range 154 km certified range, payload 600 kg payload, charging N/A (not verified), GVW/GTW 1,840 kg gross vehicle weight.\n\nAlternative: No stronger alternative found in the current evidence set.",
+      "decisionScore": 49,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 80/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    }
+  ],
+  "conflictRecords": []
+}

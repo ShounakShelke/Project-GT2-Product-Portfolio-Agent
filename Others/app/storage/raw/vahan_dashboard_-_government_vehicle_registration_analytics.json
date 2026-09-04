@@ -1,0 +1,10 @@
+{
+  "source_url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+  "raw_text": "Vahan Dashboard is an official Government of India vehicle registration analytics source. DRAF uses it as a government reference point for vehicle registration and market-presence context alongside official OEM product evidence.",
+  "metadata": {
+    "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+    "raw_path": "app\\storage\\raw\\vahan_dashboard_-_government_vehicle_registration_analytics.txt",
+    "manufacturer": "Scania",
+    "source_type": "Web"
+  }
+}

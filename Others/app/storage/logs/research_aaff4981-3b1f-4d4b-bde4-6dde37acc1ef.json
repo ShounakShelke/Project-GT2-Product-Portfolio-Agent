@@ -1,0 +1,216 @@
+{
+  "query": "What is the battery capacity of Volvo FM Electric?",
+  "answer": "### Answer\nVolvo FM Electric | OTHER | Volvo Trucks\n\nEnergy/range envelope: battery capacity 360-540 kWh, 4-6 batteries, verified range Up to 470 km.\n\nCharging info: CCS 350 kW, 20-80% in around 65 min.\n\nOperating-weight signal: GVW/GTW Gross Combination Weight up to 65 tonnes (confirm payload vs route).",
+  "executiveSummary": "### Answer\nVolvo FM Electric | OTHER | Volvo Trucks\n\nEnergy/range envelope: battery capacity 360-540 kWh, 4-6 batteries, verified range Up to 470 km.\n\nCharging info: CCS 350 kW, 20-80% in around 65 min.\n\nOperating-weight signal: GVW/GTW Gross Combination Weight up to 65 tonnes (confirm payload vs route).",
+  "keyFindings": [
+    {
+      "label": "Volvo FM Electric",
+      "a": "Battery electric"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Power",
+      "a": "Up to 540 kW total output"
+    },
+    {
+      "label": "Transmission",
+      "a": "I-Shift transmission for electric trucks"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Grocery deliveries, container transport, crane services, urban and regional operations"
+    },
+    {
+      "label": "Range",
+      "a": "Up to 470 km"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "360-540 kWh, 4-6 batteries"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "Gross Combination Weight up to 65 tonnes"
+    },
+    {
+      "label": "Charging",
+      "a": "CCS 350 kW, 20-80% in around 65 min"
+    },
+    {
+      "label": "Usable Battery Energy",
+      "a": "Up to 460 kWh"
+    },
+    {
+      "label": "Price",
+      "a": "70.35"
+    },
+    {
+      "label": "Payload",
+      "a": "23.8"
+    },
+    {
+      "label": "GVW",
+      "a": "44"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "Electric driveline",
+        "I-Shift electric transmission",
+        "Dedicated electromobility services"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "N/A (not verified)"
+      ]
+    }
+  ],
+  "recommendation": "Volvo FM Electric is the best current fit for this query based on verified use-case match: Regional distribution, Urban high-capacity transport, Container transport, Crane services.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | Up to 470 km |\n| Charging Suitability | CCS 350 kW, 20-80% in around 65 min |\n| Payload Suitability | 23.8 |\n| Infrastructure Fit | CCS 350 kW, 20-80% in around 65 min |\n| Fleet Scalability | Multi-use-case fit: Regional distribution, Urban high-capacity transport, Container transport |\n| Evidence Completeness | 12 of 12 fields found |\n\nCheck before procurement: range Up to 470 km, payload 23.8, charging CCS 350 kW, 20-80% in around 65 min, GVW/GTW Gross Combination Weight up to 65 tonnes.\n\nAlternative: No stronger alternative found in the current evidence set.",
+  "sources": [
+    {
+      "title": "Volvo FM Electric Product Page",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "official": true,
+      "snippet": "Volvo FM Electric specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh, range up to 470 km, and CCS charging at 350 kW from 20-80% in around 65 minutes.",
+      "publishedAt": "11/10/24",
+      "lastUpdatedAt": "30/05/25",
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 10
+    },
+    {
+      "title": "Web Search (Tavily)",
+      "url": "Web Search (Tavily)",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 3
+    },
+    {
+      "title": "Volvo Trucks - Official Website",
+      "url": "https://volvotrucks.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "Volvo Trucks",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Volvo FM Electric"
+      ],
+      "sourcesFound": 3,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 9,
+    "exactResultsFound": 1,
+    "vectorResultsFound": 3,
+    "graphResultsFound": 10,
+    "sourceCount": 4,
+    "productCount": 1
+  },
+  "researchId": "aaff4981-3b1f-4d4b-bde4-6dde37acc1ef",
+  "researchInsights": [],
+  "competitiveBenchmark": [
+    {
+      "product": "Volvo FM Electric",
+      "competitors": [
+        "Scania R-Series",
+        "Mercedes Actros",
+        "MAN TGX"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "GVW/GTW: Gross Combination Weight up to 65 tonnes",
+        "Powertrain: Battery electric",
+        "Range: Up to 470 km",
+        "Charging: CCS 350 kW, 20-80% in around 65 min"
+      ],
+      "disadvantages": [
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+        "Web Search (Tavily)"
+      ]
+    }
+  ],
+  "procurementAnalysis": [
+    {
+      "entity": "Volvo FM Electric",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 100,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "riskAnalysis": [
+    {
+      "entity": "Volvo FM Electric",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "trustScore": 84,
+  "decisionSummary": [
+    {
+      "entity": "Volvo FM Electric",
+      "recommendation": "Volvo FM Electric is the best current fit for this query based on verified use-case match: Regional distribution, Urban high-capacity transport, Container transport, Crane services.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | Up to 470 km |\n| Charging Suitability | CCS 350 kW, 20-80% in around 65 min |\n| Payload Suitability | 23.8 |\n| Infrastructure Fit | CCS 350 kW, 20-80% in around 65 min |\n| Fleet Scalability | Multi-use-case fit: Regional distribution, Urban high-capacity transport, Container transport |\n| Evidence Completeness | 12 of 12 fields found |\n\nCheck before procurement: range Up to 470 km, payload 23.8, charging CCS 350 kW, 20-80% in around 65 min, GVW/GTW Gross Combination Weight up to 65 tonnes.\n\nAlternative: No stronger alternative found in the current evidence set.",
+      "decisionScore": 54,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 100/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    }
+  ],
+  "conflictRecords": []
+}

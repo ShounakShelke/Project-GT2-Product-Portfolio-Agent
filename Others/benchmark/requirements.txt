@@ -1,0 +1,20 @@
+# GT2 Benchmark Framework Requirements
+# Core dependencies
+pandas>=2.0.0
+openpyxl>=3.1.0
+xlsxwriter>=3.1.0
+numpy>=1.24.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+psutil>=5.9.0
+networkx>=3.1
+
+# Optional: for advanced features
+# scikit-learn>=1.3.0  # For clustering/query similarity
+# scipy>=1.10.0       # For statistical tests
+
+# Development dependencies
+# pytest>=7.4.0
+# pytest-cov>=4.1.0
+# black>=23.0.0
+# flake8>=6.0.0

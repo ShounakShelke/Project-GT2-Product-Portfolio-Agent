@@ -1,0 +1,705 @@
+{
+  "query": "Compare Tata electric trucks with Volvo electric trucks",
+  "answer": "### Answer\nTata Ace EV and Tata Motors Commercial Vehicles Commercial Vehicle Portfolio both address electric heavy-duty transport, but the decision is not simply a battery-versus-range comparison. Tata Ace EV reads as a defined OEM product package for regional and urban freight applications, while Tata Motors Commercial Vehicles Commercial Vehicle Portfolio reads as a configurable heavy-duty electric option where cab, battery, machine, and GTW choices shape final fleet fit.\n\n| Specification | Tata Ace EV | Tata Motors Commercial Vehicles Commercial Vehicle Portfolio |\n|---|---|---|\n| Powertrain | EVOGEN battery-electric powertrain | Battery electric |\n| Power | N/A (not verified) | N/A (not verified) |\n| Battery Capacity | 21.3 kWh LFP battery | N/A (not verified) |\n| Range | 154 km certified range | N/A (not verified) |\n| Charging | N/A (not verified) | N/A (not verified) |\n| GVW/GTW | 1,840 kg gross vehicle weight | ev, India's widest electric truck range, based on I-MOEV Architecture - Intelligent Modular Electric Vehicle Architecture, as part of a next-generation portfolio spanning 7 to 55 tonnes |\n| Payload | 600 kg payload | 11.5 |\n| Use Cases | Last-mile delivery, Urban logistics | Commercial mobility |\n| GVW | 2100 | 4 |\n| Passengers | 1 | N/A (not verified) |\n| Price | 10.51 | N/A (not verified) |\n| Strategy Signal | N/A (not verified) | Official source confirms commercial vehicle portfolio presence. |\n| Torque | N/A (not verified) | N/A (not verified) |\n\nOperationally, Tata Ace EV is easier to evaluate as a complete regional transport solution because range, charging, battery capacity, and GCW are tied clearly to the product. Tata Motors Commercial Vehicles Commercial Vehicle Portfolio has strong heavy-duty flexibility, especially where a fleet values high usable battery capacity and GTW capability, but the buyer must validate the selected configuration carefully before comparing it one-to-one with Volvo.\nStrengths and limitations: Tata Ace EV offers clearer procurement visibility for route planning, charging design, and regional freight deployment, while its final business case still depends on payload, charging access, and route regularity. Tata Motors Commercial Vehicles Commercial Vehicle Portfolio offers configuration breadth and heavy-duty potential, but its practical advantage depends on whether the chosen Scania setup matches the buyer's route weight, charger availability, and expansion plan. Recommendation: choose Tata Ace EV when the priority is a more directly documented regional electric truck package. Choose Tata Motors Commercial Vehicles Commercial Vehicle Portfolio when the operation needs more configuration flexibility and the fleet team can validate the exact Scania battery, cab, charging, and GTW setup before procurement.",
+  "executiveSummary": "### Answer\nTata Ace EV and Tata Motors Commercial Vehicles Commercial Vehicle Portfolio both address electric heavy-duty transport, but the decision is not simply a battery-versus-range comparison. Tata Ace EV reads as a defined OEM product package for regional and urban freight applications, while Tata Motors Commercial Vehicles Commercial Vehicle Portfolio reads as a configurable heavy-duty electric option where cab, battery, machine, and GTW choices shape final fleet fit.\n\n| Specification | Tata Ace EV | Tata Motors Commercial Vehicles Commercial Vehicle Portfolio |\n|---|---|---|\n| Powertrain | EVOGEN battery-electric powertrain | Battery electric |\n| Power | N/A (not verified) | N/A (not verified) |\n| Battery Capacity | 21.3 kWh LFP battery | N/A (not verified) |\n| Range | 154 km certified range | N/A (not verified) |\n| Charging | N/A (not verified) | N/A (not verified) |\n| GVW/GTW | 1,840 kg gross vehicle weight | ev, India's widest electric truck range, based on I-MOEV Architecture - Intelligent Modular Electric Vehicle Architecture, as part of a next-generation portfolio spanning 7 to 55 tonnes |\n| Payload | 600 kg payload | 11.5 |\n| Use Cases | Last-mile delivery, Urban logistics | Commercial mobility |\n| GVW | 2100 | 4 |\n| Passengers | 1 | N/A (not verified) |\n| Price | 10.51 | N/A (not verified) |\n| Strategy Signal | N/A (not verified) | Official source confirms commercial vehicle portfolio presence. |\n| Torque | N/A (not verified) | N/A (not verified) |\n\nOperationally, Tata Ace EV is easier to evaluate as a complete regional transport solution because range, charging, battery capacity, and GCW are tied clearly to the product. Tata Motors Commercial Vehicles Commercial Vehicle Portfolio has strong heavy-duty flexibility, especially where a fleet values high usable battery capacity and GTW capability, but the buyer must validate the selected configuration carefully before comparing it one-to-one with Volvo.\nStrengths and limitations: Tata Ace EV offers clearer procurement visibility for route planning, charging design, and regional freight deployment, while its final business case still depends on payload, charging access, and route regularity. Tata Motors Commercial Vehicles Commercial Vehicle Portfolio offers configuration breadth and heavy-duty potential, but its practical advantage depends on whether the chosen Scania setup matches the buyer's route weight, charger availability, and expansion plan. Recommendation: choose Tata Ace EV when the priority is a more directly documented regional electric truck package. Choose Tata Motors Commercial Vehicles Commercial Vehicle Portfolio when the operation needs more configuration flexibility and the fleet team can validate the exact Scania battery, cab, charging, and GTW setup before procurement.",
+  "keyFindings": [
+    {
+      "label": "Products",
+      "a": "Tata Ace EV",
+      "b": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "EVOGEN battery-electric powertrain",
+      "b": "Battery electric"
+    },
+    {
+      "label": "Power",
+      "a": "REJECT",
+      "b": "REJECT"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "21.3 kWh LFP battery",
+      "b": "REJECT"
+    },
+    {
+      "label": "Range",
+      "a": "154 km certified range",
+      "b": "REJECT"
+    },
+    {
+      "label": "Charging",
+      "a": "REJECT",
+      "b": "REJECT"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "1,840 kg gross vehicle weight",
+      "b": "ev, India's widest electric truck range, based on I-MOEV Architecture - Intelligent Modular Electric Vehicle Architecture, as part of a next-generation portfolio spanning 7 to 55 tonnes"
+    },
+    {
+      "label": "Payload",
+      "a": "600 kg payload",
+      "b": "11.5"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Last-mile delivery and urban e-cargo logistics",
+      "b": "Commercial mobility"
+    },
+    {
+      "label": "GVW",
+      "a": "2100",
+      "b": "4"
+    },
+    {
+      "label": "Passengers",
+      "a": "1",
+      "b": "REJECT"
+    },
+    {
+      "label": "Price",
+      "a": "10.51",
+      "b": "REJECT"
+    },
+    {
+      "label": "Strategy Signal",
+      "a": "REJECT",
+      "b": "Official source confirms commercial vehicle portfolio presence."
+    },
+    {
+      "label": "Torque",
+      "a": "REJECT",
+      "b": "REJECT"
+    }
+  ],
+  "comparisonHeaders": [
+    "Tata Ace EV",
+    "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio"
+  ],
+  "advantages": [
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "EVOGEN powertrain",
+        "Certified 154 km range",
+        "600 kg payload"
+      ]
+    },
+    {
+      "entity": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+      "points": [
+        "Electric mobility signal"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "Charging",
+        "Power",
+        "Torque"
+      ]
+    },
+    {
+      "entity": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+      "points": [
+        "N/A (not verified)"
+      ]
+    }
+  ],
+  "recommendation": "Best fit from available evidence: Tata Ace EV. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Tata | Verified evidence available | Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio | Can be evaluated |\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio | Can be evaluated |\n\nLead reason: use-cases Last-mile delivery, Urban logistics; range 154 km certified range; battery 21.3 kWh LFP battery; charging N/A (not verified).",
+  "sources": [
+    {
+      "title": "Tata Motors - Tata Ace EV product note",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "official": true,
+      "snippet": "Official Tata Ace EV product note lists certified range, GVW, payload and EVOGEN powertrain details.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "PDF",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Tata Motors - Tata Ace EV brochure",
+      "url": "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/ace_ev_brochure_hr_rgp_lowres.pdf?VersionId=LAT9H7Pg5V8JAUXFIo7na5ymc3bpMwbh",
+      "official": true,
+      "snippet": "Official Tata Ace EV brochure lists battery capacity as 21.3 kWh and payload as 600 kg.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "PDF",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Web Search (Tavily)",
+      "url": "Web Search (Tavily)",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 5
+    },
+    {
+      "title": "Tata Trucks - Next-generation trucks launch",
+      "url": "https://trucks.tatamotors.com/trucks-launch",
+      "official": true,
+      "snippet": "Tata launched Tata Trucks.ev, India's widest electric truck range based on I-MOEV architecture.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 5
+    },
+    {
+      "title": "Volvo FM Electric Product Page",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Tata Motors Commercial Vehicles - Official Website",
+      "url": "https://tatamotors.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Volvo Trucks - Official Website",
+      "url": "https://volvotrucks.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "Tata Motors Commercial Vehicles",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Tata Prima E.55S",
+        "Tata Ultra E.12",
+        "Tata Ace EV",
+        "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio"
+      ],
+      "sourcesFound": 4,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    },
+    {
+      "oem": "Volvo Trucks",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Volvo FM Electric",
+        "Volvo FH Electric",
+        "Volvo FL Electric",
+        "Volvo Trucks Commercial Vehicle Portfolio"
+      ],
+      "sourcesFound": 3,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 0,
+    "exactResultsFound": 0,
+    "vectorResultsFound": 7,
+    "graphResultsFound": 20,
+    "sourceCount": 7,
+    "productCount": 8
+  },
+  "researchId": "5395d14e-86df-4a9f-b3d8-32f0e7a9ad21",
+  "researchInsights": [],
+  "competitiveBenchmark": [
+    {
+      "product": "Tata Ace EV",
+      "competitors": [
+        "Mahindra Jeeto",
+        "Mahindra Supro",
+        "Piaggio Ape"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "Payload: 600 kg payload",
+        "GVW/GTW: 1,840 kg gross vehicle weight",
+        "Powertrain: EVOGEN battery-electric powertrain",
+        "Range: 154 km certified range"
+      ],
+      "disadvantages": [
+        "Charging data could not be verified from available sources",
+        "Power data could not be verified from available sources",
+        "Torque data could not be verified from available sources",
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+        "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/ace_ev_brochure_hr_rgp_lowres.pdf?VersionId=LAT9H7Pg5V8JAUXFIo7na5ymc3bpMwbh",
+        "Web Search (Tavily)"
+      ]
+    },
+    {
+      "product": "Volvo FM Electric",
+      "competitors": [
+        "Scania R-Series",
+        "Mercedes Actros",
+        "MAN TGX"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "GVW/GTW: Gross Combination Weight up to 65 tonnes",
+        "Powertrain: Battery electric",
+        "Range: Up to 470 km",
+        "Charging: CCS 350 kW, 20-80% in around 65 min"
+      ],
+      "disadvantages": [
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+        "Web Search (Tavily)"
+      ]
+    },
+    {
+      "product": "Tata Prima E.55S",
+      "competitors": [
+        "Volvo FMX",
+        "Scania R-Series",
+        "BharatBenz 4928T"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "Powertrain: Battery electric",
+        "Use Cases: Zero-emission freight transport"
+      ],
+      "disadvantages": [
+        "Payload data could not be verified from available sources",
+        "Payload not resolved \u2014 OEM confirmation required before shortlisting",
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://trucks.tatamotors.com/trucks-launch",
+        "Web Search (Tavily)"
+      ]
+    },
+    {
+      "product": "Volvo Trucks Commercial Vehicle Portfolio",
+      "competitors": [
+        "Volvo FH Electric",
+        "Tata Prima E.55S"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "Powertrain: Battery electric",
+        "Use Cases: Commercial mobility",
+        "Strategy Signal: Official source confirms commercial vehicle portfolio presence."
+      ],
+      "disadvantages": [
+        "GVW not resolved \u2014 OEM confirmation required before shortlisting",
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+        "Web Search (Tavily)"
+      ]
+    },
+    {
+      "product": "Volvo FH Electric",
+      "competitors": [
+        "Tata Prima E.55S",
+        "Volvo Trucks Commercial Vehicle Portfolio"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "Powertrain: Battery electric",
+        "Use Cases: Regional and long-haul transport"
+      ],
+      "disadvantages": [
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.volvotrucks.com/en-en/trucks/electric.html",
+        "Web Search (Tavily)"
+      ]
+    },
+    {
+      "product": "Volvo FL Electric",
+      "competitors": [
+        "Volvo FM Electric",
+        "Tata Ultra E.12"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "Powertrain: Battery electric"
+      ],
+      "disadvantages": [
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.volvotrucks.com/en-en/trucks/electric.html",
+        "Web Search (Tavily)"
+      ]
+    },
+    {
+      "product": "Tata Ultra E.12",
+      "competitors": [
+        "Volvo FM Electric",
+        "Volvo FL Electric"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "Powertrain: Battery electric"
+      ],
+      "disadvantages": [
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://trucks.tatamotors.com/trucks-launch",
+        "Web Search (Tavily)"
+      ]
+    },
+    {
+      "product": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+      "competitors": [],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "Powertrain: Battery electric",
+        "Use Cases: Commercial mobility",
+        "Strategy Signal: Official source confirms commercial vehicle portfolio presence."
+      ],
+      "disadvantages": [
+        "Price not resolved \u2014 OEM confirmation required before shortlisting",
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://trucks.tatamotors.com/trucks-launch",
+        "Web Search (Tavily)"
+      ]
+    }
+  ],
+  "procurementAnalysis": [
+    {
+      "entity": "Volvo FM Electric",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 100,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Volvo FH Electric",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 80,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Volvo FL Electric",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 80,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Tata Prima E.55S",
+      "operationalFitScore": 60,
+      "commercialFitScore": 60,
+      "scalabilityScore": 80,
+      "riskScore": 50,
+      "notes": [
+        "Medium risk: some procurement fields require OEM confirmation before this vehicle can be evaluated for final selection.",
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application, Payload.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Tata Ultra E.12",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 80,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Tata Ace EV",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 80,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Volvo Trucks Commercial Vehicle Portfolio",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 75,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+      "operationalFitScore": 70,
+      "commercialFitScore": 50,
+      "scalabilityScore": 60,
+      "riskScore": 50,
+      "notes": [
+        "Medium risk: some procurement fields require OEM confirmation before this vehicle can be evaluated for final selection.",
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application, Price.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "riskAnalysis": [
+    {
+      "entity": "Volvo FM Electric",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Volvo FH Electric",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Volvo FL Electric",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Tata Prima E.55S",
+      "overallRisk": "Medium",
+      "unresolvedFields": [
+        "Primary Application",
+        "Payload"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "Medium risk: some procurement fields require OEM confirmation before this vehicle can be evaluated for final selection.",
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application, Payload.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Tata Ultra E.12",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Tata Ace EV",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Volvo Trucks Commercial Vehicle Portfolio",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+      "overallRisk": "Medium",
+      "unresolvedFields": [
+        "Primary Application",
+        "Price"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "Medium risk: some procurement fields require OEM confirmation before this vehicle can be evaluated for final selection.",
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application, Price.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "trustScore": 78,
+  "decisionSummary": [
+    {
+      "entity": "Volvo FM Electric",
+      "recommendation": "Best fit from available evidence: Tata Ace EV. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Tata | Verified evidence available | Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio | Can be evaluated |\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio | Can be evaluated |\n\nLead reason: use-cases Last-mile delivery, Urban logistics; range 154 km certified range; battery 21.3 kWh LFP battery; charging N/A (not verified).",
+      "decisionScore": 54,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 100/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    },
+    {
+      "entity": "Volvo FH Electric",
+      "recommendation": "Best fit from available evidence: Tata Ace EV. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Tata | Verified evidence available | Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio | Can be evaluated |\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio | Can be evaluated |\n\nLead reason: use-cases Last-mile delivery, Urban logistics; range 154 km certified range; battery 21.3 kWh LFP battery; charging N/A (not verified).",
+      "decisionScore": 49,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 80/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    },
+    {
+      "entity": "Volvo FL Electric",
+      "recommendation": "Best fit from available evidence: Tata Ace EV. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Tata | Verified evidence available | Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio | Can be evaluated |\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio | Can be evaluated |\n\nLead reason: use-cases Last-mile delivery, Urban logistics; range 154 km certified range; battery 21.3 kWh LFP battery; charging N/A (not verified).",
+      "decisionScore": 49,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 80/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    },
+    {
+      "entity": "Tata Prima E.55S",
+      "recommendation": "Best fit from available evidence: Tata Ace EV. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Tata | Verified evidence available | Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio | Can be evaluated |\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio | Can be evaluated |\n\nLead reason: use-cases Last-mile delivery, Urban logistics; range 154 km certified range; battery 21.3 kWh LFP battery; charging N/A (not verified).",
+      "decisionScore": 39,
+      "trustScore": 63,
+      "rationale": "Operational fitness score of 60/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application, Payload. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Medium (risk score: 50/100). Scalability score: 80/100.",
+      "blockers": [
+        "Primary Application",
+        "Payload"
+      ]
+    },
+    {
+      "entity": "Tata Ultra E.12",
+      "recommendation": "Best fit from available evidence: Tata Ace EV. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Tata | Verified evidence available | Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio | Can be evaluated |\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio | Can be evaluated |\n\nLead reason: use-cases Last-mile delivery, Urban logistics; range 154 km certified range; battery 21.3 kWh LFP battery; charging N/A (not verified).",
+      "decisionScore": 49,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 80/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    },
+    {
+      "entity": "Tata Ace EV",
+      "recommendation": "Best fit from available evidence: Tata Ace EV. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Tata | Verified evidence available | Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio | Can be evaluated |\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio | Can be evaluated |\n\nLead reason: use-cases Last-mile delivery, Urban logistics; range 154 km certified range; battery 21.3 kWh LFP battery; charging N/A (not verified).",
+      "decisionScore": 49,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 80/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    },
+    {
+      "entity": "Volvo Trucks Commercial Vehicle Portfolio",
+      "recommendation": "Best fit from available evidence: Tata Ace EV. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Tata | Verified evidence available | Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio | Can be evaluated |\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio | Can be evaluated |\n\nLead reason: use-cases Last-mile delivery, Urban logistics; range 154 km certified range; battery 21.3 kWh LFP battery; charging N/A (not verified).",
+      "decisionScore": 48,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 75/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    },
+    {
+      "entity": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+      "recommendation": "Best fit from available evidence: Tata Ace EV. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Tata | Verified evidence available | Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio | Can be evaluated |\n| Volvo | Verified evidence available | Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio | Can be evaluated |\n\nLead reason: use-cases Last-mile delivery, Urban logistics; range 154 km certified range; battery 21.3 kWh LFP battery; charging N/A (not verified).",
+      "decisionScore": 34,
+      "trustScore": 63,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 50/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Medium (risk score: 50/100). Scalability score: 60/100.",
+      "blockers": [
+        "Primary Application",
+        "Price"
+      ]
+    }
+  ],
+  "conflictRecords": []
+}

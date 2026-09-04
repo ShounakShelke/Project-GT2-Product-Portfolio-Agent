@@ -138,7 +138,6 @@ class OrchestratorAgent:
         CASE 
             WHEN n[k] IS NULL THEN ''
             WHEN n[k] IN [''] THEN ''
-            WHEN apoc.meta.type(n[k]) = 'LIST' THEN apoc.convert.toJson(n[k])
             ELSE toString(n[k])
         END
         """
@@ -147,7 +146,7 @@ class OrchestratorAgent:
             return [
                 """
                 MATCH (n)
-                WHERE any(term IN $products WHERE any(value IN [n.name, n.model_name, n.product_name] WHERE value IS NOT NULL AND toLower(toString(value)) CONTAINS toLower(term)))
+                WHERE any(term IN $products WHERE any(k IN ['name', 'model_name', 'product_name'] WHERE k IN keys(n) AND n[k] IS NOT NULL AND toLower(toString(n[k])) CONTAINS toLower(term)))
                 RETURN n
                 LIMIT 25
                 """,
@@ -270,9 +269,9 @@ class OrchestratorAgent:
                 },
             }
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 0: Query Classification Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+        # -"--- Stage 0: Query Classification -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
         yield log(f"> {request.query}")
-        yield log("Analyzing query and classifying intentÃ¢â‚¬Â¦")
+        yield log("Analyzing query and classifying intent---")
         yield {"type": "step", "payload": {"activeStep": 0}}
         await pause()
 
@@ -283,8 +282,8 @@ class OrchestratorAgent:
             facets = ", ".join(plan.intent_facets) if plan.intent_facets else "general"
             yield log(f"Query classified as {plan.query_type.value} | facets: {facets}", "ok")
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 1: Neo4j Knowledge Graph Search (Primary) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Searching Neo4j Knowledge Graph for existing intelligenceÃ¢â‚¬Â¦")
+        # -"--- Stage 1: Neo4j Knowledge Graph Search (Primary) -"---"---"---"---"---"---"---"---
+        yield log("Searching Neo4j Knowledge Graph for existing intelligence---")
         yield {"type": "step", "payload": {"activeStep": 1}}
         await pause()
 
@@ -384,20 +383,20 @@ class OrchestratorAgent:
             yield log("Graph answer completed", "ok")
             yield {"type": "report", "payload": report.model_dump()}
             return
-        yield log("No relevant data found in Neo4j. Falling back to internet researchÃ¢â‚¬Â¦", "warn")
+        yield log("No relevant data found in Neo4j. Falling back to internet research---", "warn")
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 1b: Research Planning (Fallback) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Building structured research planÃ¢â‚¬Â¦")
+        # -"--- Stage 1b: Research Planning (Fallback) -"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Building structured research plan---")
         plan = self.planner.plan(plan)
         sections = ", ".join(plan.required_sections[:4]) if plan.required_sections else "standard"
         yield log(
             f"Research plan: {len(plan.workflow_steps)} stages | "
-            f"mode={plan.decision_mode} | sections: {sections}Ã¢â‚¬Â¦",
+            f"mode={plan.decision_mode} | sections: {sections}---",
             "ok",
         )
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 2: Source Discovery Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Discovering official OEM and authoritative sourcesÃ¢â‚¬Â¦")
+        # -"--- Stage 2: Source Discovery -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Discovering official OEM and authoritative sources---")
         yield {"type": "step", "payload": {"activeStep": 2}}
         await pause()
 
@@ -422,8 +421,8 @@ class OrchestratorAgent:
                 "ok",
             )
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 3Ã¢â‚¬â€œ4: Document Reading Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Reading source documentsÃ¢â‚¬Â¦")
+        # -"--- Stage 3---"4: Document Reading -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Reading source documents---")
         yield {"type": "step", "payload": {"activeStep": 3}}
         await pause()
 
@@ -432,10 +431,10 @@ class OrchestratorAgent:
         pdf_count = sum(1 for s in sources if s.source_type == SourceType.PDF)
 
         if web_count:
-            yield log(f"Reading {web_count} webpage(s)Ã¢â‚¬Â¦")
+            yield log(f"Reading {web_count} webpage(s)---")
         if pdf_count:
             yield {"type": "step", "payload": {"activeStep": 4}}
-            yield log(f"Reading {pdf_count} PDF/brochure(s)Ã¢â‚¬Â¦")
+            yield log(f"Reading {pdf_count} PDF/brochure(s)---")
             await pause()
 
         for source in sources:
@@ -445,7 +444,7 @@ class OrchestratorAgent:
                 documents.append(doc)
                 yield log(f"Read {source.source_type.value}: {source.title}", "ok")
             except Exception as exc:
-                yield log(f"Read failed: {source.title} Ã¢â‚¬â€ {exc!s:.80}", "warn")
+                yield log(f"Read failed: {source.title} - {exc!s:.80}", "warn")
 
         ingestion_records = self.ingestion.from_documents(documents)
         if ingestion_records:
@@ -459,8 +458,8 @@ class OrchestratorAgent:
             yield {"type": "step", "payload": {"activeStep": 4}}
             await pause()
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 5: Fact Extraction Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Extracting structured facts from documentsÃ¢â‚¬Â¦")
+        # -"--- Stage 5: Fact Extraction -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Extracting structured facts from documents---")
         yield {"type": "step", "payload": {"activeStep": 5}}
         await pause()
 
@@ -471,8 +470,8 @@ class OrchestratorAgent:
         yield log(f"Extracted {len(products)} product record(s) from documents", "ok")
         self.storage.store_extractions(products)
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 6: Field Recovery Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Running field recovery: Application, Payload, GVW/GCW/GTW, PriceÃ¢â‚¬Â¦")
+        # -"--- Stage 6: Field Recovery -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Running field recovery: Application, Payload, GVW/GCW/GTW, Price---")
         yield {"type": "step", "payload": {"activeStep": 6}}
         await pause()
 
@@ -493,20 +492,20 @@ class OrchestratorAgent:
             )
 
         yield log(
-            "Field recovery complete Ã¢â‚¬â€ piped through EnhancedRecoveryPipeline (6 tiers including web search)",
+            "Field recovery complete - piped through EnhancedRecoveryPipeline (6 tiers including web search)",
             "ok",
         )
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 7: Validation Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Cross-validating facts and source ownershipÃ¢â‚¬Â¦")
+        # -"--- Stage 7: Validation -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Cross-validating facts and source ownership---")
         yield {"type": "step", "payload": {"activeStep": 7}}
         await pause()
 
         products = self.validator.validate(products)
         yield log(f"Validated {len(products)} product record(s)", "ok")
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 8: Conflict Resolution Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Resolving conflicting field values with weighted evidenceÃ¢â‚¬Â¦")
+        # -"--- Stage 8: Conflict Resolution -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Resolving conflicting field values with weighted evidence---")
         yield {"type": "step", "payload": {"activeStep": 8}}
         await pause()
 
@@ -541,15 +540,15 @@ class OrchestratorAgent:
         else:
             yield log("Conflict resolution: no conflicting values detected", "ok")
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 9: Registry Persistence Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Persisting verified facts to product registryÃ¢â‚¬Â¦")
+        # -"--- Stage 9: Registry Persistence -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Persisting verified facts to product registry---")
         yield {"type": "step", "payload": {"activeStep": 9}}
         await pause()
 
         if self.repository and products:
             await self.repository.save_products(products, sources)
             yield log(
-                "Product registry updated Ã¢â‚¬â€ registry is now the shared source for "
+                "Product registry updated - registry is now the shared source for "
                 "chatbot and portfolio generation",
                 "ok",
             )
@@ -565,8 +564,8 @@ class OrchestratorAgent:
                 "warn" if uncovered else "ok",
             )
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 10: Knowledge Graph Update Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Updating vehicle-intelligence knowledge graphÃ¢â‚¬Â¦")
+        # -"--- Stage 10: Knowledge Graph Update -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Updating vehicle-intelligence knowledge graph---")
         yield {"type": "step", "payload": {"activeStep": 10}}
         await pause()
         entities, relationships = self.graph_builder.build(products)
@@ -576,7 +575,7 @@ class OrchestratorAgent:
             "ok",
         )
 
-        # ── Neo4j Write-Back: Persist web-crawled data via MERGE (idempotent) ──
+        # - Neo4j Write-Back: Persist web-crawled data via MERGE (idempotent) -
         # This ensures that the next identical query hits Neo4j directly (Tier 1).
         if products:
             merged_count = 0
@@ -588,7 +587,7 @@ class OrchestratorAgent:
                     payload = getattr(product, "payload_capacity", None) or ""
                     fuel = getattr(product, "fuel_type", None) or ""
                     price = str(getattr(product, "price", None) or "")
-                    # Use MERGE so it's idempotent — running twice won't create duplicates
+                    # Use MERGE so it's idempotent - running twice won't create duplicates
                     cypher = """
 MERGE (p:Product {name: $name, manufacturer: $manufacturer})
 ON CREATE SET
@@ -618,8 +617,8 @@ RETURN p.name AS merged
             except Exception as _neo_exc:
                 yield log(f"Neo4j write-back skipped: {_neo_exc!s:.80}", "warn")
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 11: Retrieval Assembly Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Assembling hybrid retrieval context (structured + graph + vector)Ã¢â‚¬Â¦")
+        # -"--- Stage 11: Retrieval Assembly -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Assembling hybrid retrieval context (structured + graph + vector)---")
         yield {"type": "step", "payload": {"activeStep": 11}}
         await pause()
 
@@ -640,14 +639,14 @@ RETURN p.name AS merged
             productCount=len(products),
         )
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 11.5: Response Style Classification Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Classifying dynamic response styleÃ¢â‚¬Â¦")
+        # -"--- Stage 11.5: Response Style Classification -"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Classifying dynamic response style---")
         response_style = self.style_agent.classify(plan, products)
         plan.response_style_type = response_style.style_type.value
         yield log(f"Response style: {response_style.style_type.value}", "ok")
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 12: Competitive Analysis Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Running competitive analysisÃ¢â‚¬Â¦")
+        # -"--- Stage 12: Competitive Analysis -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Running competitive analysis---")
         yield {"type": "step", "payload": {"activeStep": 12}}
         await pause()
 
@@ -665,8 +664,8 @@ RETURN p.name AS merged
         else:
             yield log("Competitive analysis: skipped for this query type", "info")
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 13: Procurement Analysis Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Running procurement and risk analysisÃ¢â‚¬Â¦")
+        # -"--- Stage 13: Procurement Analysis -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Running procurement and risk analysis---")
         yield {"type": "step", "payload": {"activeStep": 13}}
         await pause()
 
@@ -685,8 +684,8 @@ RETURN p.name AS merged
         else:
             yield log("Procurement analysis: skipped for this query type", "info")
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 14: Decision Synthesis Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Synthesizing procurement decision and trust scoresÃ¢â‚¬Â¦")
+        # -"--- Stage 14: Decision Synthesis -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Synthesizing procurement decision and trust scores---")
         yield {"type": "step", "payload": {"activeStep": 14}}
         await pause()
 
@@ -718,8 +717,8 @@ RETURN p.name AS merged
         else:
             yield log("Decision synthesis: skipped (no procurement assessments available)", "info")
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 15: Report Generation Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Generating structured sectioned reportÃ¢â‚¬Â¦")
+        # -"--- Stage 15: Report Generation -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Generating structured sectioned report---")
         yield {"type": "step", "payload": {"activeStep": 15}}
         await pause()
 
@@ -743,7 +742,7 @@ RETURN p.name AS merged
             
         report.trustScore = max(0, min(100, report.trustScore))
 
-        # Merge source references Ã¢â‚¬â€ Tier 1 and Tier 2 first
+        # Merge source references - Tier 1 and Tier 2 first
         known_source_urls = {s.url for s in report.sources}
         for source in sources:
             if source.source_url not in known_source_urls:
@@ -758,7 +757,7 @@ RETURN p.name AS merged
                 )
                 known_source_urls.add(source.source_url)
 
-        # Enforce 5-source minimum Ã¢â‚¬â€ emit diagnostics if shortfall
+        # Enforce 5-source minimum - emit diagnostics if shortfall
         source_count = len(report.sources)
         if source_count < 5:
             shortfall = 5 - source_count
@@ -779,8 +778,8 @@ RETURN p.name AS merged
                 "ok",
             )
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Stage 16: Final Answer Generation Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Generating final consultant-grade answerÃ¢â‚¬Â¦")
+        # -"--- Stage 16: Final Answer Generation -"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Generating final consultant-grade answer---")
         yield {"type": "step", "payload": {"activeStep": 16}}
         await pause()
 
@@ -805,8 +804,8 @@ RETURN p.name AS merged
         yield {"type": "step", "payload": {"activeStep": 17}}
         await pause()
 
-        # Ã¢â€â‚¬Ã¢â€â‚¬ Finalise Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-        yield log("Preparing source and diagnostic summaryÃ¢â‚¬Â¦")
+        # -"--- Finalise -"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---"---
+        yield log("Preparing source and diagnostic summary---")
         yield log(
             f"Research complete: {len(sources)} source(s), "
             f"{len(products)} product(s), "
@@ -1302,7 +1301,7 @@ class QueryRouter:
 
 
 """
-ResearchPlannerAgent â€“ upgraded planner for the DRAF CV-intelligence platform.
+ResearchPlannerAgent - upgraded planner for the DRAF CV-intelligence platform.
 
 Responsibilities
 ----------------
@@ -1342,7 +1341,7 @@ _BASE_STAGES: list[str] = [
 _SPECIALIST_INSERT_POS: int = 11
 
 # ---------------------------------------------------------------------------
-# Intent â†’ required_sections mapping
+# Intent -- required_sections mapping
 # ---------------------------------------------------------------------------
 _COMPARISON_SECTIONS: list[str] = [
     "Technical Analysis",
@@ -1420,7 +1419,7 @@ class PlannerAgent:
     The caller is expected to have set at minimum:
         * ``plan.query``
         * ``plan.query_type``
-        * ``plan.intent_facets``  (may be empty â€“ will be derived from query_type)
+        * ``plan.intent_facets``  (may be empty - will be derived from query_type)
 
     Everything else is computed here.
     """
@@ -1439,7 +1438,7 @@ class PlannerAgent:
         return plan
 
     # ------------------------------------------------------------------
-    # Step 1 â€“ intent facets
+    # Step 1 - intent facets
     # ------------------------------------------------------------------
 
     def _ensure_intent_facets(self, plan: QueryPlan) -> None:
@@ -1463,7 +1462,7 @@ class PlannerAgent:
         plan.intent_facets = [f.lower() for f in plan.intent_facets]
 
     # ------------------------------------------------------------------
-    # Step 2 â€“ required sections
+    # Step 2 - required sections
     # ------------------------------------------------------------------
 
     def _set_required_sections(self, plan: QueryPlan) -> None:
@@ -1483,7 +1482,7 @@ class PlannerAgent:
             plan.required_sections = list(_DEFAULT_SECTIONS)
 
     # ------------------------------------------------------------------
-    # Step 3 â€“ required fields
+    # Step 3 - required fields
     # ------------------------------------------------------------------
 
     def _set_required_fields(self, plan: QueryPlan) -> None:
@@ -1505,7 +1504,7 @@ class PlannerAgent:
         plan.required_fields = fields
 
     # ------------------------------------------------------------------
-    # Step 4 â€“ decision mode
+    # Step 4 - decision mode
     # ------------------------------------------------------------------
 
     def _set_decision_mode(self, plan: QueryPlan) -> None:
@@ -1520,7 +1519,7 @@ class PlannerAgent:
             plan.decision_mode = "advisory"
 
     # ------------------------------------------------------------------
-    # Step 5 â€“ execution stages
+    # Step 5 - execution stages
     # ------------------------------------------------------------------
 
     def _build_execution_stages(self, plan: QueryPlan) -> None:
@@ -1529,9 +1528,9 @@ class PlannerAgent:
         optionally inserting one specialist stage at position 11.
 
         Specialist stage insertion (first matching rule wins):
-          portfolio          â†’ 'Portfolio Intelligence'
-          market_intelligence â†’ 'Market Strategy Analysis'
-          oem (no comparison) â†’ 'OEM Positioning Analysis'
+          portfolio          -- 'Portfolio Intelligence'
+          market_intelligence -- 'Market Strategy Analysis'
+          oem (no comparison) -- 'OEM Positioning Analysis'
         """
         stages: list[str] = list(_BASE_STAGES)
         facets = set(plan.intent_facets)
@@ -1701,7 +1700,7 @@ from datetime import datetime
 from app.schemas.research import FactValue
 
 
-# Source class confidence weights â€” authoritative order per Phase-4/5 spec
+# Source class confidence weights -- authoritative order per Phase-4/5 spec
 SOURCE_CONFIDENCE: dict[str, int] = {
     "oem_pdf": 100,
     "oem_product_page": 95,
@@ -1834,9 +1833,9 @@ class ConflictResolutionAgent:
         class_score = self._source_class_score(fact.recovery_method)
         return class_score >= 65 and fact.confidence >= 70 and fact.value not in ("REJECT", "")
 
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ----------------------------------------------------------------------------------------------------------------------------------------------------
     # Internal scoring
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ----------------------------------------------------------------------------------------------------------------------------------------------------
 
     def _source_class_score(self, method: str) -> int:
         """Return the baseline source-class weight for a recovery method."""
@@ -1847,7 +1846,7 @@ class ConflictResolutionAgent:
         for key, weight in SOURCE_CONFIDENCE.items():
             if normalized.startswith(key) or key in normalized:
                 return weight
-        return 45  # Unknown â€” below dealer tier
+        return 45  # Unknown -- below dealer tier
 
     def _score(self, fact: FactValue) -> int:
         method_score = self._source_class_score(fact.recovery_method)

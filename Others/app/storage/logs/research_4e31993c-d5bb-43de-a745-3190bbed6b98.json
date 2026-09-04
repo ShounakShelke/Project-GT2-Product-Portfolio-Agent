@@ -1,0 +1,204 @@
+{
+  "query": "Give me a complete product profile of Scania 45R Electric.",
+  "answer": "### Answer\nScania 45R Electric | OTHER | Scania\nEnergy/range envelope: battery capacity Up to 560 kWh usable capacity, verified range Up to 360 km at 64 t GTW or higher at lower GTW.\nCharging info: CCS2 375 kW/500 A DC.\nOperating-weight signal: GVW/GTW Technical GTW max 74 t (confirm payload vs route).\n\n| Spec | Value |\n|---|---|\n| Powertrain | Battery electric |\n| Power | Up to 450 kW continuous with EM C3-6 |\n| Battery Capacity | Up to 560 kWh usable capacity |\n| Range | Up to 360 km at 64 t GTW or higher at lower GTW |\n| Charging | CCS2 375 kW/500 A DC |\n| GVW/GTW | Technical GTW max 74 t |\n| Payload | 74 |\n| Cab Options | R cab available |\n| GVW | 64 |\n| Price | 1.5 |",
+  "executiveSummary": "### Answer\nScania 45R Electric | OTHER | Scania\nEnergy/range envelope: battery capacity Up to 560 kWh usable capacity, verified range Up to 360 km at 64 t GTW or higher at lower GTW.\nCharging info: CCS2 375 kW/500 A DC.\nOperating-weight signal: GVW/GTW Technical GTW max 74 t (confirm payload vs route).\n\n| Spec | Value |\n|---|---|\n| Powertrain | Battery electric |\n| Power | Up to 450 kW continuous with EM C3-6 |\n| Battery Capacity | Up to 560 kWh usable capacity |\n| Range | Up to 360 km at 64 t GTW or higher at lower GTW |\n| Charging | CCS2 375 kW/500 A DC |\n| GVW/GTW | Technical GTW max 74 t |\n| Payload | 74 |\n| Cab Options | R cab available |\n| GVW | 64 |\n| Price | 1.5 |",
+  "keyFindings": [
+    {
+      "label": "Scania 45R Electric",
+      "a": "Battery electric"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Cab Options",
+      "a": "R cab available"
+    },
+    {
+      "label": "Power",
+      "a": "Up to 450 kW continuous with EM C3-6"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "Up to 560 kWh usable capacity"
+    },
+    {
+      "label": "Range",
+      "a": "Up to 360 km at 64 t GTW or higher at lower GTW"
+    },
+    {
+      "label": "Charging",
+      "a": "CCS2 375 kW/500 A DC"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "Technical GTW max 74 t"
+    },
+    {
+      "label": "Price",
+      "a": "1.5"
+    },
+    {
+      "label": "Payload",
+      "a": "74"
+    },
+    {
+      "label": "GVW",
+      "a": "64"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Scania 45R Electric",
+      "points": [
+        "R cab option",
+        "Fast charging",
+        "High usable battery capacity"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Scania 45R Electric",
+      "points": [
+        "N/A (not verified)"
+      ]
+    }
+  ],
+  "recommendation": "Scania 45R Electric is the best current fit for this query based on verified use-case match: Regional haul, Heavy distribution, Configured fleet operations.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | Up to 360 km at 64 t GTW or higher at lower GTW |\n| Charging Suitability | CCS2 375 kW/500 A DC |\n| Payload Suitability | 74 |\n| Infrastructure Fit | CCS2 375 kW/500 A DC |\n| Fleet Scalability | Multi-use-case fit: Regional haul, Heavy distribution, Configured fleet operations |\n| Evidence Completeness | 10 of 10 fields found |\n\nCheck before procurement: range Up to 360 km at 64 t GTW or higher at lower GTW, payload 74, charging CCS2 375 kW/500 A DC, GVW/GTW Technical GTW max 74 t.\n\nAlternative: No stronger alternative found in the current evidence set.",
+  "sources": [
+    {
+      "title": "Scania Group - Electric trucks",
+      "url": "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
+      "official": true,
+      "snippet": "Scania lists battery-electric truck technical specifications including power, batteries, charging, range and GTW.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 8
+    },
+    {
+      "title": "Web Search (Tavily)",
+      "url": "Web Search (Tavily)",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 3
+    },
+    {
+      "title": "Scania - Official Website",
+      "url": "https://scania.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "Scania",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Scania 45R Electric"
+      ],
+      "sourcesFound": 3,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 7,
+    "exactResultsFound": 1,
+    "vectorResultsFound": 3,
+    "graphResultsFound": 12,
+    "sourceCount": 4,
+    "productCount": 1
+  },
+  "researchId": "4e31993c-d5bb-43de-a745-3190bbed6b98",
+  "researchInsights": [],
+  "competitiveBenchmark": [
+    {
+      "product": "Scania 45R Electric",
+      "competitors": [],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "GVW/GTW: Technical GTW max 74 t",
+        "Powertrain: Battery electric",
+        "Range: Up to 360 km at 64 t GTW or higher at lower GTW",
+        "Charging: CCS2 375 kW/500 A DC"
+      ],
+      "disadvantages": [
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
+        "Web Search (Tavily)"
+      ]
+    }
+  ],
+  "procurementAnalysis": [
+    {
+      "entity": "Scania 45R Electric",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 100,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "riskAnalysis": [
+    {
+      "entity": "Scania 45R Electric",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "trustScore": 84,
+  "decisionSummary": [
+    {
+      "entity": "Scania 45R Electric",
+      "recommendation": "Scania 45R Electric is the best current fit for this query based on verified use-case match: Regional haul, Heavy distribution, Configured fleet operations.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | Up to 360 km at 64 t GTW or higher at lower GTW |\n| Charging Suitability | CCS2 375 kW/500 A DC |\n| Payload Suitability | 74 |\n| Infrastructure Fit | CCS2 375 kW/500 A DC |\n| Fleet Scalability | Multi-use-case fit: Regional haul, Heavy distribution, Configured fleet operations |\n| Evidence Completeness | 10 of 10 fields found |\n\nCheck before procurement: range Up to 360 km at 64 t GTW or higher at lower GTW, payload 74, charging CCS2 375 kW/500 A DC, GVW/GTW Technical GTW max 74 t.\n\nAlternative: No stronger alternative found in the current evidence set.",
+      "decisionScore": 54,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 100/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    }
+  ],
+  "conflictRecords": []
+}

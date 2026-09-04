@@ -1,0 +1,231 @@
+{
+  "query": "Show all electric trucks offered by Volvo",
+  "answer": "### Answer\nVolvo Trucks currently appears in DRAF's commercial-vehicle evidence set with 4 vehicles spanning freight, logistics, and electrification use cases. The portfolio is best understood by duty cycle rather than as a simple model list.\n\nFor city distribution and last-mile movement, Volvo FM Electric, Volvo FL Electric are the most relevant entries. These vehicles matter for fleet operators that care about route density, loading frequency, and urban delivery economics.\n\nThe electrification signal is visible through Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio. That positions the OEM for gradual fleet transition where depot charging, route predictability, and customer sustainability requirements are strong enough to support EV adoption.\n\nOverall, this portfolio should be treated as a commercial mobility map: shortlist vehicles by mission first, then validate payload, GVW, range, energy/fuel strategy, service coverage, and pricing before procurement.",
+  "executiveSummary": "### Answer\nVolvo Trucks currently appears in DRAF's commercial-vehicle evidence set with 4 vehicles spanning freight, logistics, and electrification use cases. The portfolio is best understood by duty cycle rather than as a simple model list.\n\nFor city distribution and last-mile movement, Volvo FM Electric, Volvo FL Electric are the most relevant entries. These vehicles matter for fleet operators that care about route density, loading frequency, and urban delivery economics.\n\nThe electrification signal is visible through Volvo FM Electric, Volvo FH Electric, Volvo FL Electric, Volvo Trucks Commercial Vehicle Portfolio. That positions the OEM for gradual fleet transition where depot charging, route predictability, and customer sustainability requirements are strong enough to support EV adoption.\n\nOverall, this portfolio should be treated as a commercial mobility map: shortlist vehicles by mission first, then validate payload, GVW, range, energy/fuel strategy, service coverage, and pricing before procurement.",
+  "keyFindings": [
+    {
+      "label": "Volvo FM Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Volvo FH Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Volvo FL Electric",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Volvo Trucks Commercial Vehicle Portfolio",
+      "a": "Battery electric"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Battery electric",
+      "b": "Battery electric"
+    },
+    {
+      "label": "Power",
+      "a": "Up to 540 kW total output",
+      "b": "REJECT"
+    },
+    {
+      "label": "Transmission",
+      "a": "I-Shift transmission for electric trucks",
+      "b": "REJECT"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "360-540 kWh, 4-6 batteries",
+      "b": "REJECT"
+    },
+    {
+      "label": "Usable Battery Energy",
+      "a": "Up to 460 kWh",
+      "b": "REJECT"
+    },
+    {
+      "label": "Range",
+      "a": "Up to 470 km",
+      "b": "300"
+    },
+    {
+      "label": "Charging",
+      "a": "CCS 350 kW, 20-80% in around 65 min",
+      "b": "REJECT"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "Gross Combination Weight up to 65 tonnes",
+      "b": "REJECT"
+    },
+    {
+      "label": "Payload",
+      "a": "23.8",
+      "b": "65"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Grocery deliveries, container transport, crane services, urban and regional operations",
+      "b": "Regional and long-haul transport"
+    },
+    {
+      "label": "GVW",
+      "a": "44",
+      "b": "44"
+    },
+    {
+      "label": "Price",
+      "a": "70.35",
+      "b": "73.20"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "Electric driveline",
+        "I-Shift electric transmission",
+        "Dedicated electromobility services"
+      ]
+    },
+    {
+      "entity": "Volvo FH Electric",
+      "points": [
+        "Electric heavy-duty platform"
+      ]
+    },
+    {
+      "entity": "Volvo FL Electric",
+      "points": [
+        "Low-noise zero-tailpipe-emission operations"
+      ]
+    },
+    {
+      "entity": "Volvo Trucks Commercial Vehicle Portfolio",
+      "points": [
+        "Electric mobility signal"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "N/A (not verified)"
+      ]
+    },
+    {
+      "entity": "Volvo FH Electric",
+      "points": [
+        "N/A (not verified)"
+      ]
+    },
+    {
+      "entity": "Volvo FL Electric",
+      "points": [
+        "N/A (not verified)"
+      ]
+    },
+    {
+      "entity": "Volvo Trucks Commercial Vehicle Portfolio",
+      "points": [
+        "N/A (not verified)"
+      ]
+    }
+  ],
+  "recommendation": "Volvo FM Electric is the best current fit for this query based on verified use-case match: Regional distribution, Urban high-capacity transport, Container transport, Crane services.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | Up to 470 km |\n| Charging Suitability | CCS 350 kW, 20-80% in around 65 min |\n| Payload Suitability | 23.8 |\n| Infrastructure Fit | CCS 350 kW, 20-80% in around 65 min |\n| Fleet Scalability | Multi-use-case fit: Regional distribution, Urban high-capacity transport, Container transport |\n| Evidence Completeness | 12 of 12 fields found |\n\nCheck before procurement: range Up to 470 km, payload 23.8, charging CCS 350 kW, 20-80% in around 65 min, GVW/GTW Gross Combination Weight up to 65 tonnes.\n\nAlternative: Volvo Trucks Commercial Vehicle Portfolio remains relevant for Commercial mobility but wasn't preferred because Volvo FM Electric matches the requested duty cycle better.",
+  "sources": [
+    {
+      "title": "Volvo FM Electric Product Page",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "official": true,
+      "snippet": "Volvo FM Electric specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh, range up to 470 km, and CCS charging at 350 kW from 20-80% in around 65 minutes.",
+      "publishedAt": "11/10/24",
+      "lastUpdatedAt": "30/05/25",
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 15
+    },
+    {
+      "title": "Web Search (Tavily)",
+      "url": "Web Search (Tavily)",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 14
+    },
+    {
+      "title": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Volvo Trucks - Official Website",
+      "url": "https://volvotrucks.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "Volvo Trucks",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Volvo FM Electric",
+        "Volvo FH Electric",
+        "Volvo FL Electric",
+        "Volvo Trucks Commercial Vehicle Portfolio"
+      ],
+      "sourcesFound": 4,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 0,
+    "exactResultsFound": 0,
+    "vectorResultsFound": 4,
+    "graphResultsFound": 20,
+    "sourceCount": 4,
+    "productCount": 4
+  },
+  "researchId": "426493e9-b109-47a9-a7ee-57282b618ce9",
+  "researchInsights": [],
+  "competitiveBenchmark": [],
+  "procurementAnalysis": [],
+  "riskAnalysis": [],
+  "trustScore": 87,
+  "decisionSummary": [],
+  "conflictRecords": []
+}

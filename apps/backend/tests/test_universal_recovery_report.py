@@ -73,9 +73,7 @@ class UniversalRecoveryAuditor:
         """
         logger.info(f"Auditing {company['name']}...")
 
-        # Import here to avoid circular imports
-        from app.agents.query_router import QueryRouter
-        from app.agents.research_agent import ResearchAgent
+        from app.agents.orchestrator import OrchestratorAgent as ResearchAgent, QueryRouter
         from app.schemas.research import QueryRequest
 
         query = f"Analyze {company['name']} commercial vehicle portfolio. Hint: {company['hint']}"

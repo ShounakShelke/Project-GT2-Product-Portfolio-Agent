@@ -1,9 +1,8 @@
 import asyncio
 
-from app.agents.extraction import ExtractionAgent
-from app.agents.query_router import QueryRouter
-from app.agents.report_agent import ReportAgent
-from app.agents.validation import FactValidator
+from app.agents.discovery import ExtractionAgent
+from app.agents.orchestrator import FactValidator, QueryRouter
+from app.agents.report import ReportAgent
 from app.schemas.research import RawDocument, RetrievalDiagnostics
 from app.services.catalog import VOLVO_FM_URL
 

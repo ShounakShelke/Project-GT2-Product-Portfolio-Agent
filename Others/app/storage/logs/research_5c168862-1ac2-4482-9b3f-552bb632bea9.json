@@ -1,0 +1,229 @@
+{
+  "query": "Tell me everything about Tata Signa 5530.S",
+  "answer": "### Answer\nTata Signa 5530.S | HCV | Tata Motors Commercial Vehicles\nOperating-weight signal: GVW/GTW 55,000 kg GCW/GVW class.\n\n| Spec | Value |\n|---|---|\n| Powertrain | Diesel |\n| Battery Capacity | N/A (not verified) |\n| Range | 25 |\n| Charging | N/A (not verified) |\n| GVW/GTW | 55,000 kg GCW/GVW class |\n| Payload | N/A (not verified) |\n| Configuration | 4x2 tractor-trailer |\n| Use Cases | High-tonnage freight, Long-haul logistics, Tractor-trailer movement |\n| GVW | 365 |\n| Price | 39.03 |",
+  "executiveSummary": "### Answer\nTata Signa 5530.S | HCV | Tata Motors Commercial Vehicles\nOperating-weight signal: GVW/GTW 55,000 kg GCW/GVW class.\n\n| Spec | Value |\n|---|---|\n| Powertrain | Diesel |\n| Battery Capacity | N/A (not verified) |\n| Range | 25 |\n| Charging | N/A (not verified) |\n| GVW/GTW | 55,000 kg GCW/GVW class |\n| Payload | N/A (not verified) |\n| Configuration | 4x2 tractor-trailer |\n| Use Cases | High-tonnage freight, Long-haul logistics, Tractor-trailer movement |\n| GVW | 365 |\n| Price | 39.03 |",
+  "keyFindings": [
+    {
+      "label": "Tata Signa 5530.S",
+      "a": "Diesel"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Diesel"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "55,000 kg GCW/GVW class"
+    },
+    {
+      "label": "Configuration",
+      "a": "4x2 tractor-trailer"
+    },
+    {
+      "label": "Use Cases",
+      "a": "High-tonnage long-haul tractor-trailer applications"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "REJECT"
+    },
+    {
+      "label": "Charging",
+      "a": "REJECT"
+    },
+    {
+      "label": "Price",
+      "a": "39.03"
+    },
+    {
+      "label": "Payload",
+      "a": "REJECT"
+    },
+    {
+      "label": "GVW",
+      "a": "365"
+    },
+    {
+      "label": "Range",
+      "a": "25"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Tata Signa 5530.S",
+      "points": [
+        "Signa cabin",
+        "Heavy GCW class",
+        "Tata CV service ecosystem"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Tata Signa 5530.S",
+      "points": [
+        "Battery Capacity",
+        "Charging",
+        "Payload"
+      ]
+    }
+  ],
+  "recommendation": "Tata Signa 5530.S is the best current fit for this query based on verified use-case match: High-tonnage freight, Long-haul logistics, Tractor-trailer movement.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | 25 |\n| Charging Suitability | N/A (not verified) |\n| Payload Suitability | N/A (not verified) |\n| Infrastructure Fit | N/A (not verified) |\n| Fleet Scalability | Multi-use-case fit: High-tonnage freight, Long-haul logistics, Tractor-trailer movement |\n| Evidence Completeness | 7 of 10 fields found |\n\nCheck before procurement: range 25, payload N/A (not verified), charging N/A (not verified), GVW/GTW 55,000 kg GCW/GVW class.\n\nAlternative: No stronger alternative found in the current evidence set.",
+  "sources": [
+    {
+      "title": "Tata Motors - Signa 5530.S leaflet",
+      "url": "https://trucks.tatamotors.com/assets/trucks/files/brochures/2023-10/signa-leaflet.pdf",
+      "official": true,
+      "snippet": "Tata Signa leaflet lists model Signa 5530.S and gross vehicle weight of 55,000 kg.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "PDF",
+      "evidenceCount": 2
+    },
+    {
+      "title": "Tata Trucks - Tata Signa 5530.S",
+      "url": "https://trucks.tatamotors.com/tata-trucks/tractor-trailers/tata-signa-5530s-4x2/overview.aspx",
+      "official": true,
+      "snippet": "Official Tata Trucks product page for Tata Signa 5530.S tractor-trailer.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 3
+    },
+    {
+      "title": "Web Search (Tavily)",
+      "url": "Web Search (Tavily)",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 3
+    },
+    {
+      "title": "Tata Motors Commercial Vehicles - Official Website",
+      "url": "https://tatamotors.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "Tata Motors Commercial Vehicles",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Tata Signa 5530.S"
+      ],
+      "sourcesFound": 3,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 4,
+    "exactResultsFound": 1,
+    "vectorResultsFound": 2,
+    "graphResultsFound": 15,
+    "sourceCount": 2,
+    "productCount": 1
+  },
+  "researchId": "5c168862-1ac2-4482-9b3f-552bb632bea9",
+  "researchInsights": [],
+  "competitiveBenchmark": [
+    {
+      "product": "Tata Signa 5530.S",
+      "competitors": [
+        "BharatBenz 5532T",
+        "Ashok Leyland 5532",
+        "Eicher Pro 6055"
+      ],
+      "marketPosition": "Heavy-duty tractor unit for long-haul and tractor-trailer operations",
+      "advantages": [
+        "GVW/GTW: 55,000 kg GCW/GVW class",
+        "Powertrain: Diesel",
+        "Configuration: 4x2 tractor-trailer",
+        "Use Cases: High-tonnage long-haul tractor-trailer applications"
+      ],
+      "disadvantages": [
+        "Battery Capacity data could not be verified from available sources",
+        "Charging data could not be verified from available sources",
+        "Payload data could not be verified from available sources",
+        "Payload not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://trucks.tatamotors.com/assets/trucks/files/brochures/2023-10/signa-leaflet.pdf",
+        "https://trucks.tatamotors.com/tata-trucks/tractor-trailers/tata-signa-5530s-4x2/overview.aspx",
+        "Web Search (Tavily)"
+      ]
+    }
+  ],
+  "procurementAnalysis": [
+    {
+      "entity": "Tata Signa 5530.S",
+      "operationalFitScore": 60,
+      "commercialFitScore": 60,
+      "scalabilityScore": 70,
+      "riskScore": 50,
+      "notes": [
+        "Medium risk: some procurement fields require OEM confirmation before this vehicle can be evaluated for final selection.",
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application, Payload.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "riskAnalysis": [
+    {
+      "entity": "Tata Signa 5530.S",
+      "overallRisk": "Medium",
+      "unresolvedFields": [
+        "Primary Application",
+        "Payload"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "Medium risk: some procurement fields require OEM confirmation before this vehicle can be evaluated for final selection.",
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application, Payload.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "trustScore": 63,
+  "decisionSummary": [
+    {
+      "entity": "Tata Signa 5530.S",
+      "recommendation": "Tata Signa 5530.S is the best current fit for this query based on verified use-case match: High-tonnage freight, Long-haul logistics, Tractor-trailer movement.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | 25 |\n| Charging Suitability | N/A (not verified) |\n| Payload Suitability | N/A (not verified) |\n| Infrastructure Fit | N/A (not verified) |\n| Fleet Scalability | Multi-use-case fit: High-tonnage freight, Long-haul logistics, Tractor-trailer movement |\n| Evidence Completeness | 7 of 10 fields found |\n\nCheck before procurement: range 25, payload N/A (not verified), charging N/A (not verified), GVW/GTW 55,000 kg GCW/GVW class.\n\nAlternative: No stronger alternative found in the current evidence set.",
+      "decisionScore": 37,
+      "trustScore": 63,
+      "rationale": "Operational fitness score of 60/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application, Payload. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Medium (risk score: 50/100). Scalability score: 70/100.",
+      "blockers": [
+        "Primary Application",
+        "Payload"
+      ]
+    }
+  ],
+  "conflictRecords": []
+}

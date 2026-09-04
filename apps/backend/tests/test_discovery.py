@@ -1,7 +1,5 @@
-from app.agents.discovery import SourceDiscoveryService
-from app.agents.extraction import ExtractionAgent
-from app.agents.query_router import QueryRouter
-from app.agents.reader import PDFReader, WebReader
+from app.agents.discovery import ExtractionAgent, PDFReader, SourceDiscoveryService, WebReader
+from app.agents.orchestrator import QueryRouter
 from app.schemas.enums import SourceType
 import asyncio
 

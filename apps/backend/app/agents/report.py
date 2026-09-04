@@ -1179,7 +1179,95 @@ class ResponseStyleAgent:
             ),
         )
 
-    # Add other methods as needed...
+    # ── Missing Query Styles ──────────────────────────
+    def _comparison_query_style(self) -> ResponseStyle:
+        return ResponseStyle(
+            style_type=ResponseStyleType.COMPARISON_QUERY,
+            sections=["Comparison Overview", "Side-by-Side Specs", "Key Differences", "Conclusion"],
+            tone="analytical",
+            use_tables=True,
+            use_narrative=True,
+            avoid_sections=[],
+            system_instruction=_GFM_RULES + "\nProvide a clear comparative analysis of the products."
+        )
+
+    def _procurement_query_style(self) -> ResponseStyle:
+        return ResponseStyle(
+            style_type=ResponseStyleType.PROCUREMENT_QUERY,
+            sections=["Procurement Summary", "Cost Analysis", "Recommendations"],
+            tone="professional",
+            use_tables=True,
+            use_narrative=True,
+            avoid_sections=[],
+            system_instruction=_GFM_RULES + "\nFocus on procurement, cost, and strategic value."
+        )
+
+    def _fleet_planning_query_style(self) -> ResponseStyle:
+        return ResponseStyle(
+            style_type=ResponseStyleType.FLEET_PLANNING_QUERY,
+            sections=["Fleet Overview", "Deployment Strategy", "TCO Analysis", "Recommendations"],
+            tone="strategic",
+            use_tables=True,
+            use_narrative=True,
+            avoid_sections=[],
+            system_instruction=_GFM_RULES + "\nFocus on fleet deployment, scalability, and TCO."
+        )
+
+    def _oem_strategy_query_style(self) -> ResponseStyle:
+        return ResponseStyle(
+            style_type=ResponseStyleType.OEM_STRATEGY_QUERY,
+            sections=["OEM Overview", "Market Position", "Strategic Focus"],
+            tone="strategic",
+            use_tables=False,
+            use_narrative=True,
+            avoid_sections=[],
+            system_instruction=_GFM_RULES + "\nAnalyze the OEM's strategy and market positioning."
+        )
+
+    def _market_research_query_style(self) -> ResponseStyle:
+        return ResponseStyle(
+            style_type=ResponseStyleType.MARKET_RESEARCH_QUERY,
+            sections=["Market Overview", "Trends", "Key Players", "Insights"],
+            tone="analytical",
+            use_tables=False,
+            use_narrative=True,
+            avoid_sections=[],
+            system_instruction=_GFM_RULES + "\nProvide comprehensive market research."
+        )
+
+    def _portfolio_query_style(self) -> ResponseStyle:
+        return ResponseStyle(
+            style_type=ResponseStyleType.PORTFOLIO_QUERY,
+            sections=["Portfolio Overview", "Key Categories", "Highlights"],
+            tone="informative",
+            use_tables=True,
+            use_narrative=True,
+            avoid_sections=[],
+            system_instruction=_GFM_RULES + "\nSummarize the product portfolio effectively."
+        )
+
+    def _technical_deep_dive_style(self) -> ResponseStyle:
+        return ResponseStyle(
+            style_type=ResponseStyleType.TECHNICAL_DEEP_DIVE,
+            sections=["Technical Overview", "Architecture", "Component Details", "Performance"],
+            tone="technical",
+            use_tables=True,
+            use_narrative=True,
+            avoid_sections=[],
+            system_instruction=_GFM_RULES + "\nProvide detailed technical explanations."
+        )
+
+    def _general_qa_style(self) -> ResponseStyle:
+        return ResponseStyle(
+            style_type=ResponseStyleType.GENERAL_QA,
+            sections=["Answer"],
+            tone="helpful",
+            use_tables=False,
+            use_narrative=True,
+            avoid_sections=[],
+            system_instruction=_GFM_RULES + "\nProvide a clear and concise answer."
+        )
+
 
 """
 Response Sanitizer — strips raw retrieval artifacts before they reach the LLM formatter.

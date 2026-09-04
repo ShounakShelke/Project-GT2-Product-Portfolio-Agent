@@ -1,0 +1,51 @@
+{
+  "manufacturer": "Volvo Trucks",
+  "product_name": "Volvo FH Electric",
+  "category": "Heavy-duty truck",
+  "original_category": "",
+  "normalized_category": "",
+  "parent_category": "",
+  "category_code": "",
+  "vehicle_type": "Electric long-haul / regional truck",
+  "attributes": {
+    "Powertrain": {
+      "value": "Battery electric",
+      "source": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "evidence_weight": 85,
+      "evidence_text": "Volvo includes FH Electric in its electric trucks range.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Use Cases": {
+      "value": "Regional and long-haul transport",
+      "source": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+      "evidence_weight": 80,
+      "evidence_text": "Volvo positions FH Electric for heavier transport missions.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    }
+  },
+  "use_cases": [
+    "Regional transport",
+    "Long-haul transport"
+  ],
+  "features": [
+    "Electric heavy-duty platform"
+  ],
+  "source_url": "https://www.volvotrucks.com/en-en/trucks/electric.html",
+  "extraction_timestamp": "2026-07-19T20:45:11.579868Z",
+  "extraction_evidence_weight": 85,
+  "classification_confidence": 0
+}

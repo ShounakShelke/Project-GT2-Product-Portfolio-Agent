@@ -335,7 +335,7 @@ class PortfolioIntelligenceService:
                     )
 
         # 2. Run enhanced recovery pipeline (Tier 5.5 web search)
-        products = await EnhancedRecoveryPipeline.recover_missing_fields(
+        products = await EnhancedRecoveryPipeline().recover_missing_fields(
             products,
             fields_to_recover=[
                 "Price",

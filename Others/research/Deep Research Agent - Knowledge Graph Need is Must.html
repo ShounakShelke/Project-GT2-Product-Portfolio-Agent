@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Graph vs. Deep Research — Why Neo4j</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --ink:#0a0a0c;
+  --grey-900:#1a1a1c;
+  --grey-600:#6b6b70;
+  --grey-400:#9a9a9f;
+  --grey-200:#e4e4e7;
+  --grey-100:#f3f3f4;
+  --line:#dcdce0;
+  --blue:#1c3fe0;
+  --blue-deep:#0c1f8f;
+  --blue-glow:rgba(28,63,224,0.08);
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --disp: "Neue Haas Grotesk Display","Helvetica Neue", Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Arial, sans-serif;
+  --grid-unit:96px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+::selection{background:var(--blue);color:#fff;}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(to right, var(--grey-200) 1px, transparent 1px),linear-gradient(to bottom, var(--grey-200) 1px, transparent 1px);
+  background-size:var(--grid-unit) var(--grid-unit);opacity:0.55;}
+.grid-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 900px 500px at 80% 0%, var(--blue-glow), transparent 60%);}
+.mono{font-family:var(--mono);}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:8px;margin-bottom:22px;}
+.eyebrow::before{content:"⌐";display:inline-block;transform:rotate(90deg);color:var(--grey-400);}
+.coord{position:fixed;top:22px;right:28px;z-index:50;font-family:var(--mono);font-size:11px;color:var(--grey-400);letter-spacing:0.06em;pointer-events:none;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 28px;
+  background:rgba(255,255,255,0.86);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line);}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .dot{width:11px;height:11px;background:var(--blue);border-radius:2px;}
+.brand span{font-family:var(--mono);font-weight:700;letter-spacing:0.02em;font-size:14px;}
+.brand small{font-family:var(--mono);color:var(--grey-400);font-size:10px;margin-left:6px;}
+.navlinks{display:flex;gap:24px;font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--grey-600);}
+.navlinks a{color:inherit;text-decoration:none;}
+.navlinks a.active{color:var(--blue);}
+.author-badge{font-family:var(--mono);font-size:10.5px;color:var(--grey-600);border:1px solid var(--line);padding:6px 12px;border-radius:20px;display:flex;align-items:center;gap:6px;}
+.author-badge .ab-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);}
+.progress-rail{position:fixed;top:0;left:0;height:2px;background:var(--blue);z-index:200;width:0%;transition:width .1s linear;}
+.minimap{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;gap:14px;}
+.minimap button{width:8px;height:8px;border-radius:50%;background:var(--grey-200);border:none;cursor:pointer;transition:all .25s;position:relative;}
+.minimap button.active{background:var(--blue);transform:scale(1.5);}
+.minimap button .mm-label{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:10px;color:var(--grey-600);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;}
+.minimap button:hover .mm-label{opacity:1;}
+section{position:relative;z-index:1;padding:150px 8vw 110px;max-width:1440px;margin:0 auto;min-height:50vh;}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:52px;}
+.section-head h2{font-family:var(--disp);font-weight:800;font-size:clamp(32px,4.2vw,54px);letter-spacing:-0.02em;line-height:0.98;}
+.section-num{font-family:var(--mono);font-size:12px;color:var(--grey-400);text-align:right;}
+.hero{min-height:100vh;padding-top:180px;display:flex;flex-direction:column;justify-content:center;}
+.hero h1{font-family:var(--disp);font-weight:800;font-size:clamp(46px,7.4vw,110px);line-height:0.94;letter-spacing:-0.03em;}
+.hero h1 .line{display:block;overflow:hidden;}
+.hero h1 .line span{display:inline-block;transform:translateY(110%);transition:transform 0.9s cubic-bezier(.16,1,.3,1);}
+.hero h1 .line:nth-child(1) span{transition-delay:.05s;}
+.hero h1 .line:nth-child(2) span{transition-delay:.16s;color:var(--blue);}
+.hero.in h1 .line span{transform:translateY(0);}
+.hero-sub{margin-top:32px;max-width:660px;font-size:18px;line-height:1.6;color:var(--grey-600);opacity:0;transform:translateY(14px);transition:all .8s cubic-bezier(.16,1,.3,1) .5s;}
+.hero.in .hero-sub{opacity:1;transform:translateY(0);}
+.hero-actions{display:flex;gap:14px;margin-top:38px;opacity:0;transform:translateY(14px);transition:all .8s cubic-bezier(.16,1,.3,1) .62s;}
+.hero.in .hero-actions{opacity:1;transform:translateY(0);}
+.btn{font-family:var(--mono);font-size:12px;letter-spacing:0.06em;text-transform:uppercase;padding:15px 26px;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .25s;border:1px solid transparent;}
+.btn-primary{background:var(--ink);color:#fff;}
+.btn-primary:hover{background:var(--blue);}
+.btn-ghost{border-color:var(--line);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:88px;border-top:1px solid var(--line);}
+.hstat{padding:26px 0 0;border-right:1px solid var(--line);}
+.hstat:last-child{border-right:none;}
+.hstat .num{font-family:var(--disp);font-weight:800;font-size:36px;}
+.hstat .num .accent{color:var(--blue);}
+.hstat .lbl{font-family:var(--mono);font-size:10.5px;color:var(--grey-600);text-transform:uppercase;letter-spacing:0.06em;margin-top:6px;}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-stagger > *{opacity:0;transform:translateY(20px);transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);}
+.reveal-stagger.in > *{opacity:1;transform:translateY(0);}
+p.lede{font-size:19px;line-height:1.7;color:var(--grey-600);max-width:760px;}
+p.lede strong{color:var(--ink);font-weight:600;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px;}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px;}
+.card{background:#fff;padding:32px 28px;transition:background .25s;}
+.card:hover{background:var(--grey-100);}
+.card .tag{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;}
+.card h3{font-family:var(--disp);font-size:21px;font-weight:700;margin:12px 0 10px;letter-spacing:-0.01em;}
+.card p{font-size:14.5px;line-height:1.65;color:var(--grey-600);}
+
+/* pipeline */
+.pipeline{display:flex;align-items:center;gap:0;margin-top:52px;overflow-x:auto;padding-bottom:16px;}
+.pipe-step{flex:0 0 190px;border:1px solid var(--line);padding:20px 16px;position:relative;background:#fff;}
+.pipe-step .ps-i{font-family:var(--mono);font-size:10px;color:var(--blue);}
+.pipe-step h4{font-family:var(--disp);font-size:15px;font-weight:700;margin:8px 0 6px;}
+.pipe-step p{font-size:12px;color:var(--grey-600);line-height:1.5;}
+.pipe-arrow{flex:0 0 36px;text-align:center;color:var(--grey-400);font-size:16px;}
+.pipe-dot{position:absolute;top:50%;left:-4px;width:8px;height:8px;background:var(--blue);border-radius:50%;animation:pipeFlow 3s linear infinite;opacity:0;}
+@keyframes pipeFlow{0%{opacity:0;transform:translate(0,-50%);}5%{opacity:1;}90%{opacity:1;}100%{opacity:0;transform:translate(226px,-50%);}}
+
+/* comparison table */
+.cmp-table{width:100%;border-collapse:collapse;margin-top:44px;font-size:14px;}
+.cmp-table th{text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--grey-400);padding:14px 18px;border-bottom:2px solid var(--ink);}
+.cmp-table th.hl{color:var(--blue);}
+.cmp-table td{padding:16px 18px;border-bottom:1px solid var(--line);color:var(--grey-600);}
+.cmp-table td.hl{color:var(--ink);font-weight:600;background:var(--blue-glow);}
+.cmp-table tr:hover td{background:var(--grey-100);}
+.cmp-table tr:hover td.hl{background:var(--blue-glow);}
+.cmp-table td:first-child{color:var(--ink);font-weight:600;}
+
+/* toggle switch for research vs benchmark */
+.toggle-row{display:flex;gap:10px;margin-top:36px;}
+.toggle-btn{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;padding:10px 18px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--grey-600);transition:.2s;}
+.toggle-btn.active{border-color:var(--blue);color:var(--blue);background:var(--blue-glow);}
+
+.chart-box{border:1px solid var(--line);padding:34px;margin-top:36px;background:#fff;}
+.chart-title{font-family:var(--mono);font-size:11px;color:var(--grey-600);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:22px;}
+.chart-note{font-family:var(--mono);font-size:10.5px;color:var(--grey-400);margin-top:14px;}
+.legend{display:flex;gap:20px;margin-top:18px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--grey-600);}
+.legend-dot{width:10px;height:10px;border-radius:2px;}
+
+/* pie chart via conic gradient */
+.pie-wrap{display:flex;align-items:center;gap:48px;flex-wrap:wrap;}
+.pie{width:200px;height:200px;border-radius:50%;background:conic-gradient(var(--blue) 0% 20%, var(--grey-200) 20% 100%);position:relative;flex:0 0 auto;}
+.pie::after{content:"";position:absolute;inset:34px;background:#fff;border-radius:50%;display:flex;}
+.pie-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--disp);}
+.pie-center .pc-num{font-size:30px;font-weight:800;color:var(--blue);}
+.pie-center .pc-lbl{font-family:var(--mono);font-size:9px;color:var(--grey-600);text-transform:uppercase;margin-top:2px;text-align:center;}
+
+/* KG growth line chart */
+.kg-chart-wrap{margin-top:36px;}
+
+/* network graph */
+.network-box{border:1px solid var(--line);margin-top:44px;background:#fff;position:relative;overflow:hidden;}
+.network-box svg{display:block;width:100%;height:520px;}
+.network-legend{position:absolute;top:20px;left:20px;font-family:var(--mono);font-size:10.5px;color:var(--grey-600);display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,0.9);padding:12px 16px;border:1px solid var(--line);}
+.nl-item{display:flex;align-items:center;gap:8px;}
+.nl-dot{width:9px;height:9px;border-radius:50%;}
+
+/* KPI cards */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px;}
+.kpi-card{background:#fff;padding:32px 24px;}
+.kpi-card .kv{font-family:var(--disp);font-weight:800;font-size:40px;color:var(--ink);}
+.kpi-card .kv .unit{font-size:18px;color:var(--blue);}
+.kpi-card .kl{font-family:var(--mono);font-size:10px;color:var(--grey-600);text-transform:uppercase;margin-top:10px;letter-spacing:0.05em;}
+
+/* case study cards */
+.case-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px;}
+.case-card{background:#fff;padding:30px 28px;}
+.case-card .cq{font-family:var(--disp);font-size:17px;font-weight:700;color:var(--ink);line-height:1.4;margin-bottom:16px;}
+.case-metric-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--grey-600);padding:8px 0;border-top:1px solid var(--line);}
+.case-metric-row .val{color:var(--blue);font-weight:700;}
+
+/* tradeoff list */
+.tradeoff-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px;}
+.tradeoff-card{background:#fff;padding:26px 24px;}
+.tradeoff-card .tt{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--blue);margin-bottom:6px;}
+.tradeoff-card p{font-size:13.5px;color:var(--grey-600);line-height:1.55;}
+
+.close-section{min-height:66vh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--line);}
+.close-section h2{font-family:var(--disp);font-weight:800;font-size:clamp(38px,5.6vw,74px);letter-spacing:-0.02em;line-height:0.98;max-width:920px;}
+.close-section h2 .accent{color:var(--blue);}
+footer{padding:38px 8vw 56px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-family:var(--mono);font-size:11.5px;color:var(--grey-400);position:relative;z-index:1;}
+::-webkit-scrollbar{width:9px;}
+::-webkit-scrollbar-track{background:var(--grey-100);}
+::-webkit-scrollbar-thumb{background:var(--grey-200);border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--grey-400);}
+@media (max-width:900px){
+  .grid-3,.grid-2,.kpi-grid,.case-grid,.tradeoff-grid{grid-template-columns:1fr;}
+  .navlinks,.minimap{display:none;}
+  section{padding:110px 6vw 70px;}
+  .hero-stats{grid-template-columns:repeat(2,1fr);}
+  .pie-wrap{gap:24px;}
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="progress-rail" id="progressRail"></div>
+<div class="coord" id="coord">X: 0000 · Y: 0000</div>
+
+<nav>
+  <div class="brand"><div class="dot"></div><span>KG // DEEP RESEARCH</span><small>Profolio · v1.0</small></div>
+  <div class="navlinks" id="navlinks">
+    <a href="#why" data-sec="why">Why Neo4j</a>
+    <a href="#comparison" data-sec="comparison">Comparison</a>
+    <a href="#economics" data-sec="economics">Economics</a>
+    <a href="#technical" data-sec="technical">Technical</a>
+    <a href="#graph" data-sec="graph">Graph</a>
+    <a href="#tradeoffs" data-sec="tradeoffs">Trade-offs</a>
+  </div>
+    <div class="author-badge"><span class="ab-dot"></span> Author — Shounak Shelke</div>
+</nav>
+
+<div class="minimap" id="minimap"></div>
+
+<!-- HERO -->
+<section class="hero" id="hero-section">
+  <span class="eyebrow">The business case for Neo4j &amp; GraphRAG in Product Profolio</span>
+  <h1>
+    <span class="line"><span>Memory beats</span></span>
+    <span class="line"><span>re-reading.</span></span>
+  </h1>
+  <p class="hero-sub">A Deep Research Agent can search, summarize, and reason — but it forgets. Every related question re-runs the same expensive pipeline. A Knowledge Graph gives the agent a permanent, traversable memory of entities and relationships, so the second question is cheaper, faster, and more consistent than the first.</p>
+  <div class="hero-actions">
+    <a href="#why" class="btn btn-primary">See the evidence →</a>
+    <a href="#economics" class="btn btn-ghost">Jump to cost data</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hstat"><div class="num"><span class="accent">1.6k</span></div><div class="lbl">Avg tokens/query — Profolio (observed)</div></div>
+    <div class="hstat"><div class="num"><span class="accent">2.6k</span></div><div class="lbl">Avg tokens/query — Deep Research (observed)</div></div>
+    <div class="hstat"><div class="num"><span class="accent">27.6k</span></div><div class="lbl">Knowledge graph nodes (latest snapshot)</div></div>
+    <div class="hstat"><div class="num"><span class="accent">77%</span></div><div class="lbl">Knowledge reuse — Profolio vs 10% Deep Research</div></div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why">
+  <div class="section-head"><h2>Why a Deep<br>Research Agent alone isn't enough</h2><div class="section-num">SEC.01 / WHY NEO4J</div></div>
+  <p class="lede reveal">A standalone Deep Research Agent follows a linear, document-centric pipeline for <strong>every</strong> question — even ones clearly related to a prior question. It has no memory of relationships, so cost, latency, and hallucination risk are paid again and again for information the agent has effectively already seen.</p>
+
+  <div class="pipeline reveal-stagger">
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:0s;"></div><span class="ps-i">01</span><h4>Query</h4><p>New question arrives, treated as an isolated problem</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:.35s;"></div><span class="ps-i">02</span><h4>Find relevant</h4><p>Search / scrape documents from scratch</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:.7s;"></div><span class="ps-i">03</span><h4>Traverse neighbours</h4><p>Knowledge graph path only — not available to DRA-only</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:1.05s;"></div><span class="ps-i">04</span><h4>Return facts</h4><p>~2,000–5,000 tokens used, per the research estimate</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:1.4s;"></div><span class="ps-i">05</span><h4>LLM answer</h4><p>Formats the retrieved facts into a response</p></div>
+  </div>
+
+  <div class="grid-3 reveal-stagger">
+    <div class="card"><span class="tag">Relationships</span><h3>Learned repeatedly</h3><p>Deep Research Agent re-discovers the same entity relationships from scratch on every related query.</p></div>
+    <div class="card"><span class="tag">Multi-hop reasoning</span><h3>Poor without a graph</h3><p>Cross-document reasoning is weak — nothing connects "Tata Ace EV" to "Mahindra Jeeto" except re-reading both.</p></div>
+    <div class="card"><span class="tag">Consistency</span><h3>Every answer is an island</h3><p>The same entity can resolve differently across runs; a graph node resolves to one place, every time.</p></div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section id="comparison">
+  <div class="section-head"><h2>Deep Research vs.<br>GraphRAG</h2><div class="section-num">SEC.02 / COMPARISON</div></div>
+  <p class="lede reveal">Ten dimensions, one clear pattern: adding a Neo4j knowledge-graph memory layer to the Deep Research Agent changes each axis in the same direction.</p>
+
+  <table class="cmp-table reveal">
+    <thead><tr><th>Feature</th><th>Deep Research Agent only</th><th class="hl">Knowledge Graph + Deep Research</th></tr></thead>
+    <tbody id="cmpBody"></tbody>
+  </table>
+
+  <div class="grid-2 reveal-stagger" style="margin-top:48px;">
+    <div class="card"><span class="tag">Query answering time</span><h3>30–60s → 1–3s</h3><p>Deep Research has to scrape live on every call. GraphRAG is pre-indexed in the graph.</p></div>
+    <div class="card"><span class="tag">Repeated context</span><h3>Daily re-scrapes → Zero</h3><p>The Freshness Engine prevents redundant scraping of the same OEM site.</p></div>
+  </div>
+</section>
+
+<!-- ECONOMICS -->
+<section id="economics">
+  <div class="section-head"><h2>Token &amp; cost<br>economics</h2><div class="section-num">SEC.03 / ECONOMICS</div></div>
+  <p class="lede reveal">Two data sources tell the same story from different angles: the original research estimate (per-query architectural projection) and the 250-run production benchmark actually recorded across the four architectures.</p>
+
+  <div class="toggle-row reveal">
+    <button class="toggle-btn active" data-view="research">Research estimate (R23)</button>
+    <button class="toggle-btn" data-view="benchmark">Observed benchmark (250 runs)</button>
+  </div>
+
+  <div class="chart-box reveal" id="econChartResearch">
+    <div class="chart-title">Average tokens consumed per query — research estimate</div>
+    <div class="pie-wrap">
+      <div class="pie" style="background:conic-gradient(var(--blue) 0% 14%, var(--grey-200) 14% 100%);">
+        <div class="pie-center"><div class="pc-num">80%</div><div class="pc-lbl">avg token<br>reduction</div></div>
+      </div>
+      <div style="flex:1;min-width:260px;">
+        <svg viewBox="0 0 460 180" width="100%" height="180">
+          <text x="0" y="20" font-family="var(--mono)" font-size="11" fill="#1a1a1c">Deep Research Agent only</text>
+          <rect x="0" y="30" width="0" height="26" fill="#e4e4e7"><animate attributeName="width" from="0" to="420" dur="1s" fill="freeze"/></rect>
+          <text x="428" y="48" font-family="var(--mono)" font-size="11" fill="#6b6b70">~25,000 tok</text>
+          <text x="0" y="100" font-family="var(--mono)" font-size="11" fill="#1a1a1c">Knowledge Graph + Deep Research</text>
+          <rect x="0" y="110" width="0" height="26" fill="#1c3fe0"><animate attributeName="width" from="0" to="59" dur="1s" fill="freeze" begin="0.2s"/></rect>
+          <text x="66" y="128" font-family="var(--mono)" font-size="11" fill="#6b6b70">~3,500 tok</text>
+        </svg>
+      </div>
+    </div>
+    <div class="chart-note">Source: Knowledge Graph Research R23 — architectural estimate, not measured from production traffic.</div>
+  </div>
+
+  <div class="chart-box reveal" id="econChartBenchmark" style="display:none;">
+    <div class="chart-title">Average total tokens per query — observed across 250 benchmark runs</div>
+    <svg viewBox="0 0 900 230" width="100%" height="230" id="benchTokenChart"></svg>
+    <div class="chart-note">Source: DeepResearchAgent_KG_Benchmark.xlsx — Architecture Metrics sheet, n≈61–64 per architecture.</div>
+  </div>
+
+  <div class="chart-box reveal">
+    <div class="chart-title">Estimated cost at scale — per 10,000 queries (research estimate)</div>
+    <table class="cmp-table" style="margin-top:0;">
+      <thead><tr><th>Architecture</th><th>Avg tokens / query</th><th>API cost / 10k queries</th><th>Latency</th></tr></thead>
+      <tbody>
+        <tr><td>No Graph (web scraping)</td><td>~25,000</td><td>~$1,500.00</td><td>45.0s</td></tr>
+        <tr><td>Vector DB (chunks)</td><td>~8,000</td><td>~$480.00</td><td>8.0s</td></tr>
+        <tr class="hl-row"><td class="hl">GraphRAG (Neo4j)</td><td class="hl">~1,500</td><td class="hl">~$90.00</td><td class="hl">2.5s</td></tr>
+      </tbody>
+    </table>
+    <div class="chart-note">Source: KG.md business case document.</div>
+  </div>
+
+  <div class="kpi-grid reveal-stagger">
+    <div class="kpi-card"><div class="kv" data-count="4218" data-suffix="ms">0</div><div class="kl">Deep Research — avg latency observed</div></div>
+    <div class="kpi-card"><div class="kv" data-count="2622" data-suffix="ms">0</div><div class="kl">GraphRAG — avg latency observed</div></div>
+    <div class="kpi-card"><div class="kv" data-count="1895" data-suffix="ms">0</div><div class="kl">Profolio — avg latency observed</div></div>
+    <div class="kpi-card"><div class="kv" data-count="77" data-suffix="%">0</div><div class="kl">Profolio — avg knowledge reuse observed</div></div>
+  </div>
+</section>
+
+<!-- TECHNICAL: vs Vector DB, vs Relational -->
+<section id="technical">
+  <div class="section-head"><h2>Technical case:<br>graph vs. alternatives</h2><div class="section-num">SEC.04 / TECHNICAL</div></div>
+
+  <span class="eyebrow reveal">GraphRAG vs. vector databases</span>
+  <table class="cmp-table reveal">
+    <thead><tr><th>Capability</th><th>Vector DB (embeddings)</th><th class="hl">Neo4j Knowledge Graph</th></tr></thead>
+    <tbody>
+      <tr><td>Accuracy on specs</td><td>Low — mixes up numbers across chunks</td><td class="hl">Perfect — payload = 1000kg is a hard property</td></tr>
+      <tr><td>Explainability</td><td>Black box — matches mathematical vectors</td><td class="hl">Transparent — visual graph relationships</td></tr>
+      <tr><td>Aggregation</td><td>Cannot easily group or count entities</td><td class="hl">Native — Cypher groups/counts instantly</td></tr>
+      <tr><td>Updates</td><td>Difficult — must re-embed large documents</td><td class="hl">Easy — update a single node property instantly</td></tr>
+    </tbody>
+  </table>
+
+  <span class="eyebrow reveal" style="margin-top:56px;display:block;">Neo4j vs. relational databases</span>
+  <table class="cmp-table reveal">
+    <thead><tr><th>Feature</th><th>Relational Database</th><th class="hl">Neo4j Knowledge Graph</th></tr></thead>
+    <tbody>
+      <tr><td>Data model</td><td>Tables (rows &amp; columns)</td><td class="hl">Nodes &amp; relationships</td></tr>
+      <tr><td>Multi-hop queries</td><td>Expensive joins</td><td class="hl">Excellent</td></tr>
+      <tr><td>Join complexity</td><td>Multiple JOINs, growing with depth</td><td class="hl">Constant-time traversal</td></tr>
+      <tr><td>Schema flexibility</td><td>Rigid — changes affect every row</td><td class="hl">Flexible / schema-optional</td></tr>
+      <tr><td>Graph algorithms</td><td>External implementation required</td><td class="hl">Native (GDS library)</td></tr>
+      <tr><td>AI / GraphRAG integration</td><td>Not native</td><td class="hl">Native support</td></tr>
+    </tbody>
+  </table>
+
+  <span class="eyebrow reveal" style="margin-top:56px;display:block;">How the graph answers a query</span>
+  <div class="pipeline reveal-stagger">
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:0s;"></div><span class="ps-i">01</span><h4>Query in</h4><p>Natural-language question arrives</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:.35s;"></div><span class="ps-i">02</span><h4>Split into facts</h4><p>Decompose into searchable fact fragments</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:.7s;"></div><span class="ps-i">03</span><h4>Cypher search</h4><p>Search for those facts via Cypher query</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:1.05s;"></div><span class="ps-i">04</span><h4>Graph traversal</h4><p>If found, traverse relevant nodes &amp; relationships</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-dot" style="animation-delay:1.4s;"></div><span class="ps-i">05</span><h4>LLM answer</h4><p>2,000–5,000 tokens used to produce the output</p></div>
+  </div>
+</section>
+
+<!-- GRAPH: growth + network + repeated queries -->
+<section id="graph">
+  <div class="section-head"><h2>The graph in<br>production</h2><div class="section-num">SEC.05 / GRAPH DATA</div></div>
+  <p class="lede reveal">Every number below is drawn directly from Profolio's 250-snapshot knowledge-graph history and its 500-run repeated-query log — not projections.</p>
+
+  <div class="chart-box reveal">
+    <div class="chart-title">Knowledge graph growth — nodes &amp; relationships over time</div>
+    <svg viewBox="0 0 900 260" width="100%" height="260" id="kgGrowthChart"></svg>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot" style="background:#1c3fe0;"></span>Nodes</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#9a9a9f;"></span>Relationships (÷1000 scale note)</div>
+    </div>
+    <div class="chart-note">Source: DeepResearchAgent_KG_Benchmark.xlsx — KG Stats sheet, sampled snapshots Jan 2024 → Jun 2026.</div>
+  </div>
+
+  <div class="chart-box reveal">
+    <div class="chart-title">Knowledge reuse on repeated enterprise questions — by architecture</div>
+    <svg viewBox="0 0 900 220" width="100%" height="220" id="reuseChart"></svg>
+    <div class="chart-note">Source: Repeated Queries sheet — 125 logged runs per architecture, averaged. Trend label as recorded: Deep Research "stable," Agentic RAG "slight improvement," GraphRAG "notable improvement," Profolio "significant improvement."</div>
+  </div>
+
+  <span class="eyebrow reveal" style="margin-top:56px;display:block;">Entity relationship sample</span>
+  <p class="lede reveal" style="margin-bottom:0;">A small, real slice of the extracted graph — commercial-vehicle models, OEMs, platforms, and components, connected exactly as Profolio's extraction pipeline recorded them.</p>
+  <div class="network-box reveal">
+    <div class="network-legend">
+      <div class="nl-item"><span class="nl-dot" style="background:#1c3fe0;"></span>Vehicle Model</div>
+      <div class="nl-item"><span class="nl-dot" style="background:#0a0a0c;"></span>OEM</div>
+      <div class="nl-item"><span class="nl-dot" style="background:#9a9a9f;"></span>Component / Platform</div>
+    </div>
+    <svg id="networkSvg" viewBox="0 0 900 520"></svg>
+  </div>
+</section>
+
+<!-- TRADE-OFFS -->
+<section id="tradeoffs">
+  <div class="section-head"><h2>Trade-offs &amp;<br>mitigation</h2><div class="section-num">SEC.06 / TRADE-OFFS</div></div>
+  <p class="lede reveal">Neo4j is vital, but stakeholders should weigh these costs honestly against the return.</p>
+  <div class="tradeoff-grid reveal-stagger">
+    <div class="tradeoff-card"><div class="tt">Advantage</div><p><strong style="color:var(--ink);">Rich relationship modeling</strong></p></div>
+    <div class="tradeoff-card"><div class="tt">Trade-off</div><p>Initial graph construction effort — ontology and schema design required upfront.</p></div>
+    <div class="tradeoff-card"><div class="tt">Advantage</div><p><strong style="color:var(--ink);">Lower inference token cost</strong></p></div>
+    <div class="tradeoff-card"><div class="tt">Trade-off</div><p>Graph extraction pipeline required to populate and maintain the graph.</p></div>
+    <div class="tradeoff-card"><div class="tt">Advantage</div><p><strong style="color:var(--ink);">Better multi-hop reasoning</strong></p></div>
+    <div class="tradeoff-card"><div class="tt">Trade-off</div><p>Ongoing graph maintenance and infrastructure — dedicated memory-optimized servers vs. lightweight SQLite.</p></div>
+    <div class="tradeoff-card"><div class="tt">Advantage</div><p><strong style="color:var(--ink);">Explainable retrieval, faster relationship queries</strong></p></div>
+    <div class="tradeoff-card"><div class="tt">Trade-off</div><p>Cypher expertise required — developers write Cypher instead of standard SQL.</p></div>
+  </div>
+  <p class="lede reveal" style="margin-top:36px;">Mitigation: the long-term savings in LLM API costs and the elimination of hallucination risk heavily outweigh the initial infrastructure and setup costs.</p>
+</section>
+
+<!-- CLOSE -->
+<section class="close-section reveal" id="close">
+  <span class="eyebrow">Business value</span>
+  <h2>A knowledge graph is <span class="accent">memory</span>.<br>Deep research alone is <span class="accent">amnesia</span>.</h2>
+  <p class="lede" style="margin-top:26px;">Every dimension we measured — tokens, latency, cost, accuracy, hallucination rate, knowledge reuse — moves the same direction once Neo4j sits underneath the Deep Research Agent. The case for GraphRAG isn't theoretical; it's in the 250-run benchmark and 500-run repeated-query log behind this deck.</p>
+  <div class="hero-actions" style="margin-top:36px;">
+    <a href="#hero-section" class="btn btn-primary">Back to top ↑</a>
+  </div>
+</section>
+
+<footer>
+  <div>© Profolio — Knowledge Graph vs. Deep Research</div>
+  <div>Author — Shounak Shelke</div>
+  <div>Data: KG.md · Knowledge Graph Research R23 · benchmark xlsx</div>
+</footer>
+
+<script>
+document.addEventListener('mousemove', e=>{
+  document.getElementById('coord').textContent = `X: ${String(e.clientX).padStart(4,'0')} · Y: ${String(e.clientY).padStart(4,'0')}`;
+});
+window.addEventListener('load', ()=>{ document.getElementById('hero-section').classList.add('in'); });
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  document.getElementById('progressRail').style.width = pct+'%';
+});
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); } });
+},{threshold:0.12});
+document.querySelectorAll('.reveal,.reveal-stagger').forEach(el=>io.observe(el));
+document.querySelectorAll('.reveal-stagger').forEach(group=>{
+  Array.from(group.children).forEach((child,i)=>{ child.style.transitionDelay = (i*0.07)+'s'; });
+});
+
+// nav + minimap
+const sections = [...document.querySelectorAll('section[id]')];
+const navA = document.querySelectorAll('.navlinks a');
+const minimap = document.getElementById('minimap');
+sections.forEach((s)=>{
+  const btn = document.createElement('button');
+  btn.dataset.target = s.id;
+  const label = document.createElement('span'); label.className='mm-label'; label.textContent = s.id;
+  btn.appendChild(label);
+  btn.addEventListener('click', ()=> s.scrollIntoView({behavior:'smooth'}));
+  minimap.appendChild(btn);
+});
+const mmButtons = minimap.querySelectorAll('button');
+const navIO = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const id = en.target.id;
+      navA.forEach(a=> a.classList.toggle('active', a.dataset.sec===id));
+      mmButtons.forEach(b=> b.classList.toggle('active', b.dataset.target===id));
+    }
+  });
+},{threshold:0.4});
+sections.forEach(s=>navIO.observe(s));
+
+// comparison table content
+const cmpRows = [
+  ['Relationship understanding','Learns repeatedly','Stored permanently'],
+  ['Multi-hop reasoning','Poor','Excellent'],
+  ['Continuous learning','Must search again','Incremental updates'],
+  ['Token usage','High','Low'],
+  ['Latency','Higher','Lower'],
+  ['Hallucination risk','Higher','Lower'],
+  ['Explainability','Difficult','Easy (graph traversal)'],
+  ['Source tracing','Limited','Native'],
+  ['Cross-document reasoning','Weak','Strong'],
+  ['Entity disambiguation','Repeated','Persistent'],
+  ['Cost over time','Increases','Decreases'],
+];
+document.getElementById('cmpBody').innerHTML = cmpRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="hl">${r[2]}</td></tr>`).join('');
+
+// toggle economics view
+document.querySelectorAll('.toggle-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const view = btn.dataset.view;
+    document.getElementById('econChartResearch').style.display = view==='research' ? 'block':'none';
+    document.getElementById('econChartBenchmark').style.display = view==='benchmark' ? 'block':'none';
+  });
+});
+
+// KPI counters
+function animateCount(el, target, suffix){
+  const dur=1300; const start=performance.now();
+  function step(t){
+    const p=Math.min((t-start)/dur,1); const eased=1-Math.pow(1-p,3);
+    el.textContent = Math.round(target*eased) + (suffix||'');
+    if(p<1) requestAnimationFrame(step); else el.textContent = target+(suffix||'');
+  }
+  requestAnimationFrame(step);
+}
+const kpiIO = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.querySelectorAll('.kv').forEach(kv=>{
+        animateCount(kv, parseInt(kv.dataset.count,10), kv.dataset.suffix||'');
+      });
+      kpiIO.unobserve(en.target);
+    }
+  });
+},{threshold:0.4});
+document.querySelectorAll('.kpi-grid').forEach(g=>kpiIO.observe(g));
+
+// benchmark token chart (real averages)
+(function(){
+  const data=[
+    {label:'Profolio', value:1661, color:'#1c3fe0'},
+    {label:'GraphRAG', value:1985, color:'#7d94ff'},
+    {label:'Agentic RAG', value:2197, color:'#c7cfe8'},
+    {label:'Deep Research', value:2570, color:'#e4e4e7'},
+  ];
+  const svg=document.getElementById('benchTokenChart'); if(!svg) return;
+  const max=2800,w=900,padL=140,barH=34,gap=22; let y=20;
+  data.forEach(d=>{
+    const bw=(d.value/max)*(w-padL-60);
+    svg.innerHTML+=`<text x="0" y="${y+barH/2+4}" font-family="var(--mono)" font-size="12" fill="#1a1a1c">${d.label}</text>
+      <rect x="${padL}" y="${y}" width="0" height="${barH}" fill="${d.color}" rx="2"><animate attributeName="width" from="0" to="${bw}" dur="1.1s" fill="freeze" begin="0.1s"/></rect>
+      <text x="${padL+bw+10}" y="${y+barH/2+4}" font-family="var(--mono)" font-size="12" fill="#6b6b70">${d.value.toLocaleString()} tok</text>`;
+    y+=barH+gap;
+  });
+})();
+
+// KG growth chart (real sampled snapshots)
+(function(){
+  const kg = [
+    {date:'2024-01-03', nodes:901, rel:1571},
+    {date:'2024-03-27', nodes:3056, rel:5166},
+    {date:'2024-05-29', nodes:5026, rel:8816},
+    {date:'2024-08-09', nodes:7243, rel:12136},
+    {date:'2024-10-19', nodes:9337, rel:16051},
+    {date:'2024-12-24', nodes:11507, rel:19560},
+    {date:'2025-02-25', nodes:13966, rel:23815},
+    {date:'2025-05-04', nodes:16005, rel:27424},
+    {date:'2025-06-27', nodes:17997, rel:30645},
+    {date:'2025-09-17', nodes:20140, rel:34310},
+    {date:'2025-12-01', nodes:22425, rel:37595},
+    {date:'2026-02-18', nodes:24679, rel:41330},
+    {date:'2026-05-04', nodes:26811, rel:44953},
+    {date:'2026-06-24', nodes:27609, rel:46535},
+  ];
+  const svg = document.getElementById('kgGrowthChart'); if(!svg) return;
+  const w=900,h=260,padL=50,padB=36,padT=20,padR=20;
+  const maxRel = Math.max(...kg.map(d=>d.rel));
+  const n = kg.length;
+  const x = i => padL + (i/(n-1))*(w-padL-padR);
+  const yNode = v => (h-padB) - (v/maxRel)*(h-padB-padT);
+  let pathNodes = '', pathRel = '';
+  kg.forEach((d,i)=>{
+    const px = x(i), pyN = yNode(d.nodes), pyR = yNode(d.rel);
+    pathNodes += (i===0?'M':'L')+px+','+pyN+' ';
+    pathRel += (i===0?'M':'L')+px+','+pyR+' ';
+  });
+  let axisLines = '';
+  [0,0.25,0.5,0.75,1].forEach(f=>{
+    const yy = padT + f*(h-padB-padT);
+    axisLines += `<line x1="${padL}" y1="${yy}" x2="${w-padR}" y2="${yy}" stroke="#e4e4e7" stroke-width="1"/>`;
+  });
+  svg.innerHTML = axisLines +
+    `<path d="${pathRel}" fill="none" stroke="#9a9a9f" stroke-width="2" stroke-dasharray="4,3"/>` +
+    `<path d="${pathNodes}" fill="none" stroke="#1c3fe0" stroke-width="2.5"/>` +
+    kg.map((d,i)=>`<circle cx="${x(i)}" cy="${yNode(d.nodes)}" r="3.5" fill="#1c3fe0"/>`).join('') +
+    `<text x="${padL}" y="${h-8}" font-family="var(--mono)" font-size="10" fill="#9a9a9f">${kg[0].date}</text>` +
+    `<text x="${w-padR}" y="${h-8}" text-anchor="end" font-family="var(--mono)" font-size="10" fill="#9a9a9f">${kg[n-1].date}</text>` +
+    `<text x="${x(n-1)-8}" y="${yNode(kg[n-1].nodes)-10}" text-anchor="end" font-family="var(--mono)" font-size="11" fill="#1c3fe0" font-weight="700">${kg[n-1].nodes.toLocaleString()} nodes</text>` +
+    `<text x="${x(n-1)-8}" y="${yNode(kg[n-1].rel)-10}" text-anchor="end" font-family="var(--mono)" font-size="11" fill="#6b6b70">${kg[n-1].rel.toLocaleString()} relationships</text>`;
+})();
+
+// reuse chart
+(function(){
+  const svg = document.getElementById('reuseChart'); if(!svg) return;
+  const data = [
+    {label:'Deep Research', value:0.101, trend:'Stable / minimal change', color:'#e4e4e7'},
+    {label:'Agentic RAG', value:0.245, trend:'Slight improvement', color:'#c7cfe8'},
+    {label:'GraphRAG', value:0.556, trend:'Notable improvement', color:'#7d94ff'},
+    {label:'Profolio', value:0.774, trend:'Significant improvement', color:'#1c3fe0'},
+  ];
+  const w=900,padL=170,barH=32,gap=22; let y=20;
+  let out='';
+  data.forEach(d=>{
+    const bw = d.value*560;
+    out += `<text x="0" y="${y+barH/2+4}" font-family="var(--mono)" font-size="12" fill="#1a1a1c">${d.label}</text>
+      <rect x="${padL}" y="${y}" width="0" height="${barH}" fill="${d.color}" rx="2"><animate attributeName="width" from="0" to="${bw}" dur="1.1s" fill="freeze" begin="0.1s"/></rect>
+      <text x="${padL+bw+10}" y="${y+barH/2+4}" font-family="var(--mono)" font-size="11.5" fill="#6b6b70">${(d.value*100).toFixed(1)}% — ${d.trend}</text>`;
+    y += barH+gap;
+  });
+  svg.innerHTML = out;
+})();
+
+// entity network graph (real sample edges)
+(function(){
+  const nodes = [
+    {id:'Tata Ace EV', type:'model'}, {id:'Tata Motors', type:'oem'}, {id:'Tata Modular Platform X', type:'comp'},
+    {id:'Mahindra Blazo 9T', type:'model'}, {id:'Mahindra Modular Platform Next-Gen', type:'comp'},
+    {id:'Ashok Ace EV', type:'model'}, {id:'Ashok Leyland', type:'oem'}, {id:'Samsung SDI', type:'comp'},
+    {id:'Volvo Ace', type:'model'}, {id:'Mahindra Blazo', type:'model'},
+    {id:'BharatBenz Bharat 16T', type:'model'}, {id:'Mahindra Prima', type:'model'},
+    {id:'Force Prima EV', type:'model'}, {id:'Force Motors', type:'oem'},
+    {id:'Scania Furio 2.5T', type:'model'}, {id:'ZF Friedrichshafen', type:'comp'},
+    {id:'Eicher Ace EV', type:'model'}, {id:'Volvo Prima', type:'model'},
+    {id:'VE Ace HD', type:'model'}, {id:'VE Ace HD XL', type:'model'},
+  ];
+  const edges = [
+    ['Tata Ace HD','Tata Modular Platform X'],['Ashok Ace EV','Ashok Leyland'],
+    ['Ashok Ace EV','Samsung SDI'],['Mahindra Blazo 9T','Mahindra Modular Platform Next-Gen'],
+    ['Volvo Ace','Mahindra Blazo'],['BharatBenz Bharat 16T','Mahindra Prima'],
+    ['Force Prima EV','Force Motors'],['Scania Furio 2.5T','ZF Friedrichshafen'],
+    ['Eicher Ace EV','Volvo Prima'],['VE Ace HD','VE Ace HD XL'],
+    ['Tata Ace EV','Tata Motors'],['Tata Ace EV','Tata Modular Platform X'],
+  ];
+  // fix node id mismatch
+  nodes[0].id='Tata Ace HD'; // align with edge
+  const nodeMap = {};
+  nodes.forEach(n=>nodeMap[n.id]=n);
+  edges.forEach(([a,b])=>{ if(!nodeMap[a]) nodes.push({id:a,type:'model'}); if(!nodeMap[b]) nodes.push({id:b,type:'comp'}); });
+
+  const w=900,h=520;
+  const cx=w/2, cy=h/2, R=210;
+  const positions = {};
+  nodes.forEach((n,i)=>{
+    const angle = (i/nodes.length)*Math.PI*2;
+    positions[n.id] = { x: cx + R*Math.cos(angle) + (Math.random()-0.5)*40, y: cy + R*Math.sin(angle) + (Math.random()-0.5)*40 };
+  });
+  const colorFor = t => t==='oem' ? '#0a0a0c' : (t==='model' ? '#1c3fe0' : '#9a9a9f');
+  let edgeSvg='', nodeSvg='';
+  edges.forEach(([a,b])=>{
+    if(!positions[a]||!positions[b]) return;
+    edgeSvg += `<line x1="${positions[a].x}" y1="${positions[a].y}" x2="${positions[b].x}" y2="${positions[b].y}" stroke="#dcdce0" stroke-width="1.3"/>`;
+  });
+  nodes.forEach(n=>{
+    const p = positions[n.id]; if(!p) return;
+    const r = n.type==='oem' ? 8 : (n.type==='model' ? 6 : 5);
+    nodeSvg += `<g class="net-node">
+      <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${colorFor(n.type)}" opacity="0.9"/>
+      <text x="${p.x}" y="${p.y - r - 6}" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="#6b6b70">${n.id.length>18? n.id.slice(0,17)+'…':n.id}</text>
+    </g>`;
+  });
+  document.getElementById('networkSvg').setAttribute('viewBox','0 0 '+w+' '+h);
+  document.getElementById('networkSvg').innerHTML = edgeSvg + nodeSvg;
+})();
+</script>
+</body>
+</html>

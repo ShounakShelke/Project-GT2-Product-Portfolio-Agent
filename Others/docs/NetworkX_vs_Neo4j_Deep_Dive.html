@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetworkX vs Neo4j — Graph Analytics &amp; GraphRAG Architecture Deep Dive</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --ink:#0a0a0c;
+  --grey-900:#1a1a1c;
+  --grey-600:#6b6b70;
+  --grey-400:#9a9a9f;
+  --grey-200:#e4e4e7;
+  --grey-100:#f3f3f4;
+  --line:#dcdce0;
+  --blue:#0a0a0c;
+  --blue-deep:#000000;
+  --blue-glow:rgba(10,10,12,0.06);
+  --blue-glow-strong:rgba(10,10,12,0.14);
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --disp: "Neue Haas Grotesk Display","Helvetica Neue", Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Arial, sans-serif;
+  --grid-unit: 96px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--body);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--blue);color:#fff;}
+
+.grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(to right, var(--grey-200) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grey-200) 1px, transparent 1px);
+  background-size: var(--grid-unit) var(--grid-unit);
+  opacity:0.55;
+}
+.grid-bg::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 900px 500px at 80% 0%, var(--blue-glow), transparent 60%);
+}
+
+.mono{font-family:var(--mono);}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--blue);
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:22px;
+}
+.eyebrow::before{content:"⌐";display:inline-block;transform:rotate(90deg);color:var(--grey-400);}
+.coord{
+  position:fixed;top:22px;right:28px;z-index:50;
+  font-family:var(--mono);font-size:11px;color:var(--grey-400);letter-spacing:0.06em;
+  pointer-events:none;
+}
+
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 28px;
+  background:rgba(255,255,255,0.86);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .dot{width:11px;height:11px;background:var(--blue);border-radius:2px;}
+.brand span{font-family:var(--mono);font-weight:700;letter-spacing:0.01em;font-size:12.5px;white-space:nowrap;}
+.brand small{font-family:var(--mono);color:var(--grey-400);font-size:10px;margin-left:6px;}
+.navlinks{display:flex;gap:24px;font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--grey-600);}
+.navlinks a{color:inherit;text-decoration:none;position:relative;padding-bottom:3px;transition:color .2s;}
+.navlinks a:hover{color:var(--ink);}
+.navlinks a.active{color:var(--blue);}
+.author-badge{
+  font-family:var(--body);font-size:12px;color:var(--grey-600);
+  border:1px solid var(--line);padding:6px 12px;border-radius:20px;
+  display:flex;align-items:center;gap:6px;
+}
+.author-badge .ab-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);}
+
+.progress-rail{position:fixed;top:0;left:0;height:2px;background:var(--blue);z-index:200;width:0%;transition:width .1s linear;}
+
+.minimap{
+  position:fixed;right:20px;top:50%;transform:translateY(-50%);
+  z-index:90;display:flex;flex-direction:column;gap:14px;
+}
+.minimap button{
+  width:8px;height:8px;border-radius:50%;background:var(--grey-200);border:none;cursor:pointer;
+  transition:all .25s;position:relative;
+}
+.minimap button.active{background:var(--blue);transform:scale(1.5);}
+.minimap button .mm-label{
+  position:absolute;right:20px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:10px;color:var(--grey-600);white-space:nowrap;
+  opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.minimap button:hover .mm-label{opacity:1;}
+
+section{
+  position:relative;z-index:1;
+  padding:160px 8vw 120px;
+  max-width:1440px;margin:0 auto;
+  min-height:60vh;
+}
+.section-head{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  border-bottom:1px solid var(--line);
+  padding-bottom:18px;margin-bottom:56px;
+}
+.section-head h2{
+  font-family:var(--disp);
+  font-weight:800;
+  font-size:clamp(34px,4.4vw,58px);
+  letter-spacing:-0.02em;
+  line-height:0.98;
+}
+.section-num{font-family:var(--mono);font-size:12px;color:var(--grey-400);text-align:right;}
+
+.hero{min-height:100vh;padding-top:180px;display:flex;flex-direction:column;justify-content:center;}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.hero h1{
+  font-family:var(--disp);
+  font-weight:800;
+  font-size:clamp(46px,7.6vw,116px);
+  line-height:0.94;
+  letter-spacing:-0.03em;
+}
+.hero h1 .line{display:block;overflow:hidden;}
+.hero h1 .line span{display:inline-block;transform:translateY(110%);transition:transform 0.9s cubic-bezier(.16,1,.3,1);}
+.hero h1 .line:nth-child(1) span{transition-delay:.05s;}
+.hero h1 .line:nth-child(2) span{transition-delay:.16s;color:var(--blue);}
+.hero h1 .line:nth-child(3) span{transition-delay:.27s;}
+.hero.in h1 .line span{transform:translateY(0);}
+.hero-sub{
+  margin-top:34px;max-width:660px;font-size:18px;line-height:1.6;color:var(--grey-600);
+  opacity:0;transform:translateY(14px);transition:all .8s cubic-bezier(.16,1,.3,1) .5s;
+}
+.hero.in .hero-sub{opacity:1;transform:translateY(0);}
+.hero-actions{display:flex;gap:14px;margin-top:40px;opacity:0;transform:translateY(14px);transition:all .8s cubic-bezier(.16,1,.3,1) .62s;}
+.hero.in .hero-actions{opacity:1;transform:translateY(0);}
+.btn{
+  font-family:var(--mono);font-size:12px;letter-spacing:0.06em;text-transform:uppercase;
+  padding:15px 26px;border-radius:2px;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;transition:all .25s;border:1px solid transparent;
+}
+.btn-primary{background:var(--ink);color:#fff;}
+.btn-primary:hover{background:var(--blue);}
+.btn-ghost{border-color:var(--line);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+
+.hero-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  margin-top:96px;border-top:1px solid var(--line);
+}
+.hstat{padding:26px 0 0;border-right:1px solid var(--line);}
+.hstat:last-child{border-right:none;}
+.hstat .num{font-family:var(--disp);font-weight:800;font-size:38px;color:var(--ink);}
+.hstat .num .accent{color:var(--blue);}
+.hstat .lbl{font-family:var(--mono);font-size:10.5px;color:var(--grey-600);text-transform:uppercase;letter-spacing:0.06em;margin-top:6px;}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-stagger > *{opacity:0;transform:translateY(20px);transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);}
+.reveal-stagger.in > *{opacity:1;transform:translateY(0);}
+
+p.lede{font-size:19px;line-height:1.7;color:var(--grey-600);max-width:760px;}
+p.lede strong{color:var(--ink);font-weight:600;}
+
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px;}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px;}
+.card{background:#fff;padding:34px 30px;transition:background .25s;}
+.card:hover{background:var(--grey-100);}
+.card .tag{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;}
+.card h3{font-family:var(--disp);font-size:22px;font-weight:700;margin:12px 0 10px;letter-spacing:-0.01em;}
+.card p{font-size:14.5px;line-height:1.65;color:var(--grey-600);}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;}
+.problem-line{
+  display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline;
+}
+.problem-line .idx{font-family:var(--mono);font-size:12px;color:var(--grey-400);}
+.problem-line .txt{font-size:15.5px;color:var(--grey-600);line-height:1.55;}
+.problem-line .txt strong{color:var(--ink);}
+
+.subhead{font-family:var(--disp);font-size:22px;font-weight:700;margin:44px 0 6px;letter-spacing:-0.01em;}
+.subhead .n{font-family:var(--mono);font-size:13px;color:var(--grey-400);margin-right:10px;}
+
+.rtable{width:100%;border-collapse:collapse;margin-top:36px;font-size:13.5px;}
+.rtable th{
+  text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.05em;
+  color:#fff;background:var(--ink);padding:14px 16px;
+}
+.rtable td{padding:14px 16px;border-bottom:1px solid var(--line);color:var(--grey-600);vertical-align:top;}
+.rtable td:first-child{color:var(--ink);font-weight:600;}
+.rtable tr:nth-child(even) td{background:var(--grey-100);}
+.rtable tr:hover td{background:var(--blue-glow);}
+.rtable.compact td, .rtable.compact th{padding:10px 14px;font-size:12.5px;}
+
+.callout{
+  border:1.5px solid var(--blue);border-left:5px solid var(--blue);
+  background:var(--blue-glow);padding:26px 30px;margin-top:36px;
+}
+.callout .cal-tag{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;}
+.callout p{font-size:14.5px;line-height:1.65;color:var(--ink);}
+.callout p strong{color:var(--blue-deep);}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;}
+.pill{font-family:var(--mono);font-size:11px;color:var(--blue);border:1px solid var(--line);padding:7px 14px;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;background:#fff;}
+
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px;}
+.stat-strip .sbox{background:#fff;padding:26px 22px;}
+.stat-strip .sv{font-family:var(--disp);font-weight:800;font-size:32px;color:var(--ink);}
+.stat-strip .sv .accent{color:var(--blue);}
+.stat-strip .sl{font-family:var(--mono);font-size:10px;color:var(--grey-600);text-transform:uppercase;margin-top:8px;letter-spacing:0.04em;}
+
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:36px;}
+.twocol .tc-card{border:1px solid var(--line);padding:26px 24px;background:#fff;}
+.twocol .tc-card h4{font-family:var(--disp);font-size:16px;font-weight:700;margin-bottom:10px;color:var(--blue);}
+.twocol .tc-card ul{list-style:none;font-size:13px;color:var(--grey-600);line-height:1.9;}
+.twocol .tc-card ul li::before{content:"→ ";color:var(--blue);}
+
+.flow-vert{margin-top:40px;border:1px solid var(--line);background:var(--grey-100);padding:36px;display:flex;flex-direction:column;align-items:center;gap:0;}
+.flow-vert .fnode{font-family:var(--disp);font-weight:700;font-size:14.5px;color:var(--ink);background:#fff;border:1.5px solid var(--ink);padding:12px 26px;border-radius:2px;text-align:center;}
+.flow-vert .fnode.accent{border-color:var(--blue);color:#fff;background:var(--blue);}
+.flow-vert .farrow{font-family:var(--mono);color:var(--blue);font-size:14px;padding:4px 0;}
+.flow-vert .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:2px 0;}
+.flow-vert .flabel{font-family:var(--mono);font-size:9.5px;color:var(--grey-400);text-transform:uppercase;letter-spacing:0.05em;margin:6px 0;text-align:center;}
+
+.src-list{margin-top:20px;columns:2;column-gap:48px;}
+.src-list li{font-size:13px;color:var(--grey-600);line-height:2;break-inside:avoid;list-style:none;padding-left:18px;position:relative;}
+.src-list li::before{content:"—";position:absolute;left:0;color:var(--grey-400);}
+.src-list li a{color:var(--grey-600);text-decoration:none;border-bottom:1px solid var(--line);transition:.2s;}
+.src-list li a:hover{color:var(--blue);border-bottom-color:var(--blue);}
+
+.rank-badge{
+  display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:50%;
+}
+
+/* option cards (A/B/C architecture choices) */
+.opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px;}
+.opt-card{background:#fff;padding:30px 26px;display:flex;flex-direction:column;}
+.opt-card .opt-rank{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.08em;}
+.opt-card h3{font-family:var(--disp);font-size:19px;font-weight:700;margin:10px 0 12px;}
+.opt-card .opt-flow{font-family:var(--mono);font-size:12px;color:var(--grey-600);background:var(--grey-100);padding:12px 14px;border-radius:2px;margin-bottom:14px;line-height:1.8;}
+.opt-card ul{list-style:none;font-size:13px;color:var(--grey-600);line-height:1.8;}
+.opt-card ul li::before{content:"→ ";color:var(--blue);}
+.opt-card.preferred{background:var(--ink);color:#fff;}
+.opt-card.preferred .opt-rank{color:#fff;}
+.opt-card.preferred h3{color:#fff;}
+.opt-card.preferred .opt-flow{background:rgba(255,255,255,0.1);color:#e4e4e7;}
+.opt-card.preferred ul{color:#c4c4c8;}
+.opt-card.preferred ul li::before{color:#fff;}
+
+/* layer stack table */
+.tech-stack{margin-top:52px;display:flex;flex-direction:column;align-items:stretch;max-width:900px;}
+.tech-layer{border:1.5px solid var(--ink);background:#fff;padding:22px 26px;display:flex;gap:18px;align-items:flex-start;transition:all .25s;}
+.tech-layer:hover{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow);}
+.tl-badge{font-family:var(--mono);font-weight:800;font-size:22px;color:var(--grey-200);flex:0 0 auto;line-height:1;}
+.tl-body h4{font-family:var(--disp);font-size:17px;font-weight:700;margin-bottom:6px;}
+.tl-tech{font-family:var(--mono);font-size:10.5px;color:var(--blue);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;}
+.tl-body p{font-size:13.5px;line-height:1.6;color:var(--grey-600);}
+.mono-inline{font-family:var(--mono);font-size:0.92em;color:var(--ink);background:var(--grey-100);padding:1px 5px;border-radius:2px;}
+.tl-connector{width:1.5px;height:30px;background:linear-gradient(var(--blue),var(--line));margin:0 0 0 26px;position:relative;}
+.tl-connector::after{content:"▾";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);color:var(--blue);font-size:13px;}
+
+/* pipeline steps */
+.pipeline{display:flex;align-items:stretch;gap:0;margin-top:56px;overflow-x:auto;padding-bottom:20px;}
+.pipe-step{flex:0 0 200px;border:1px solid var(--line);padding:22px 18px;position:relative;background:#fff;}
+.pipe-step .ps-i{font-family:var(--mono);font-size:10px;color:var(--blue);}
+.pipe-step h4{font-family:var(--disp);font-size:16px;font-weight:700;margin:10px 0 6px;}
+.pipe-step p{font-size:12.5px;color:var(--grey-600);line-height:1.5;}
+.pipe-arrow{flex:0 0 40px;display:flex;align-items:center;justify-content:center;color:var(--grey-400);font-size:18px;}
+
+/* KPI counters */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px;}
+.kpi-card{background:#fff;padding:34px 26px;}
+.kpi-card .kv{font-family:var(--disp);font-weight:800;font-size:40px;color:var(--ink);}
+.kpi-card .kv .unit{font-size:18px;color:var(--blue);}
+.kpi-card .kl{font-family:var(--mono);font-size:10.5px;color:var(--grey-600);text-transform:uppercase;margin-top:10px;letter-spacing:0.05em;}
+.kpi-card .kd{font-size:12.5px;color:var(--grey-400);margin-top:6px;}
+
+/* bar chart svg */
+.chart-box{border:1px solid var(--line);padding:36px;margin-top:48px;background:#fff;}
+.chart-title{font-family:var(--mono);font-size:11px;color:var(--grey-600);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:24px;}
+.legend{display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--grey-600);}
+.legend-dot{width:10px;height:10px;border-radius:2px;}
+
+/* code block */
+.code-block{
+  margin-top:28px;background:var(--ink);color:#e4e4e7;padding:26px 28px;border-radius:2px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.85;overflow-x:auto;white-space:pre;
+}
+.code-block .cmt{color:#7a7a80;}
+.code-block .kw{color:#c4c4c8;}
+
+/* diagram box (ascii-derived flow) */
+.diagram-box{
+  margin-top:36px;border:1px solid var(--line);background:var(--grey-100);padding:34px 28px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--grey-900);white-space:pre;overflow-x:auto;
+}
+.diagram-box .accent-line{color:var(--blue);font-weight:700;}
+
+/* decision path */
+.decision-flow{margin-top:44px;display:flex;flex-direction:column;gap:0;max-width:760px;}
+.decision-row{display:flex;gap:20px;align-items:flex-start;padding:20px 0;border-bottom:1px solid var(--line);}
+.decision-row .dr-q{font-family:var(--mono);font-size:11px;color:var(--blue);flex:0 0 130px;text-transform:uppercase;letter-spacing:0.04em;padding-top:2px;}
+.decision-row .dr-a{font-size:14.5px;color:var(--grey-600);line-height:1.6;}
+.decision-row .dr-a strong{color:var(--ink);}
+
+.close-section{
+  min-height:60vh;display:flex;flex-direction:column;justify-content:center;
+  border-top:1px solid var(--line);
+}
+.close-section h2{
+  font-family:var(--disp);font-weight:800;font-size:clamp(40px,6vw,80px);letter-spacing:-0.02em;line-height:0.98;max-width:900px;
+}
+.close-section h2 .accent{color:var(--blue);}
+footer{
+  padding:40px 8vw 60px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+  font-family:var(--mono);font-size:11.5px;color:var(--grey-400);position:relative;z-index:1;
+}
+footer a{color:var(--grey-600);text-decoration:none;}
+
+::-webkit-scrollbar{width:9px;}
+::-webkit-scrollbar-track{background:var(--grey-100);}
+::-webkit-scrollbar-thumb{background:var(--grey-200);border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--grey-400);}
+
+@media (max-width:900px){
+  .split,.grid-3,.grid-2,.opt-grid,.kpi-grid,.tech-stack,.twocol{grid-template-columns:1fr;}
+  .navlinks,.minimap{display:none;}
+  section{padding:120px 6vw 80px;}
+  .hero-stats{grid-template-columns:repeat(2,1fr);}
+  .stat-strip{grid-template-columns:repeat(2,1fr);}
+  .src-list{columns:1;}
+  .decision-row{flex-direction:column;gap:6px;}
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="progress-rail" id="progressRail"></div>
+<div class="coord" id="coord">X: 0000 · Y: 0000</div>
+
+<nav>
+  <div class="brand">
+    <div class="dot"></div>
+    <span>NETWORKX / NEO4J<small>Product Portfolio Agent · Aug 2026</small></span>
+  </div>
+  <div class="navlinks" id="navlinks">
+    <a href="#networkx" data-sec="networkx">NetworkX</a>
+    <a href="#comparison" data-sec="comparison">Comparison</a>
+    <a href="#pagerank" data-sec="pagerank">PageRank</a>
+    <a href="#graphrag" data-sec="graphrag">GraphRAG</a>
+    <a href="#langgraph" data-sec="langgraph">LangGraph</a>
+    <a href="#architecture" data-sec="architecture">Architecture</a>
+    <a href="#pipeline" data-sec="pipeline">Pipeline</a>
+    <a href="#recommendation" data-sec="recommendation">Recommendation</a>
+    <a href="#roadmap" data-sec="roadmap">Roadmap</a>
+  </div>
+  <div class="author-badge"><span class="ab-dot"></span>Shounak Shelke</div>
+</nav>
+<div class="minimap" id="minimap"></div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero-section">
+  <div class="hero-top">
+    <span class="eyebrow">Technical Research Note · Graph Analytics for Product Portfolio Agent</span>
+  </div>
+  <h1>
+    <span class="line"><span>NetworkX won't</span></span>
+    <span class="line"><span>replace Neo4j —</span></span>
+    <span class="line"><span>and that's the point.</span></span>
+  </h1>
+  <p class="hero-sub">A deep dive into how NetworkX, Neo4j, Neo4j GDS, and GraphRAG each play a distinct role in the Product Portfolio Agent architecture — what each layer is for, where they overlap, and how they combine into a single evidence-driven pipeline from Research Agent to Business Decision.</p>
+  <div class="hero-actions">
+    <a href="#networkx" class="btn btn-primary">Start reading ↓</a>
+    <a href="#recommendation" class="btn btn-ghost">Jump to recommendation</a>
+  </div>
+  <div class="hero-stats reveal-stagger">
+    <div class="hstat"><div class="num">2<span class="accent">×</span></div><div class="lbl">Source Q&amp;As synthesized</div></div>
+    <div class="hstat"><div class="num">3</div><div class="lbl">Architecture options compared</div></div>
+    <div class="hstat"><div class="num">5</div><div class="lbl">Graph algorithm classes covered</div></div>
+    <div class="hstat"><div class="num">1</div><div class="lbl">Recommended production stack</div></div>
+  </div>
+</section>
+<!-- ============ 01 WHAT IS NETWORKX ============ -->
+<section id="networkx">
+  <div class="section-head reveal">
+    <h2>What exactly<br>is NetworkX?</h2>
+    <div class="section-num">01 / SETTING THE TERMS</div>
+  </div>
+
+  <p class="lede reveal"><strong>NetworkX = a Python library for working with graphs.</strong> <strong>Neo4j = a database purpose-built to store, query, and serve graphs.</strong> Combined, the pattern is: store the graph in a database, pull the relevant portion into Python, and run analysis with NetworkX. For Product Portfolio Agent, the right move is not to replace Neo4j with NetworkX — it's to use Neo4j as the persistent knowledge-graph layer and NetworkX as an optional analytics/research layer on top of it.</p>
+
+  <div class="subhead reveal"><span class="n">1.1</span>Nodes, edges, attributes</div>
+  <p class="lede reveal" style="font-size:15.5px;">A graph consists of nodes (entities), edges (relationships between entities), and attributes (information attached to nodes or edges). NetworkX's current documentation describes graph classes such as <span class="mono-inline">Graph</span>, <span class="mono-inline">DiGraph</span>, <span class="mono-inline">MultiGraph</span>, and <span class="mono-inline">MultiDiGraph</span>, together with algorithms for paths, centrality, clustering, communities, and connectivity.</p>
+
+  <div class="diagram-box reveal">Tata Motors
+     │
+     │ MANUFACTURES
+     ▼
+   Tata 407
+     │
+     │ BELONGS_TO
+     ▼
+     LCV
+     │
+     │ COMPETES_WITH
+     ▼
+   Mahindra Bolero Pickup</div>
+
+  <div class="subhead reveal"><span class="n">1.2</span>Building a graph in code</div>
+  <p class="lede reveal" style="font-size:15.5px;">An empty graph, two nodes, one edge, and two attributes — that's the entire mental model.</p>
+
+  <div class="code-block reveal"><span class="kw">import</span> networkx <span class="kw">as</span> nx
+
+G = nx.Graph()                              <span class="cmt"># empty graph</span>
+G.add_node(<span class="kw">"Tata Motors"</span>)
+G.add_node(<span class="kw">"Tata 407"</span>)
+G.add_edge(<span class="kw">"Tata Motors"</span>, <span class="kw">"Tata 407"</span>)   <span class="cmt"># MANUFACTURES</span>
+
+G.nodes[<span class="kw">"Tata 407"</span>][<span class="kw">"category"</span>] = <span class="kw">"LCV"</span>
+G.nodes[<span class="kw">"Tata 407"</span>][<span class="kw">"payload"</span>] = <span class="kw">2500</span></div>
+
+  <div class="diagram-box reveal">                 ┌──────────────┐
+                 │  Tata Motors │
+                 └──────┬───────┘
+                        │  MANUFACTURES
+                        ▼
+                 ┌──────────────┐
+                 │   Tata 407   │
+                 ├──────────────┤
+                 │ category=LCV │
+                 │ payload=2500 │
+                 └──────────────┘</div>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Core insight</div>
+    <p>The important part of NetworkX isn't storing nodes — it's the <strong>algorithms</strong>. Centrality, PageRank, shortest path, and community detection turn a static graph into a source of structural evidence about which entities matter, how they connect, and where the gaps are.</p>
+  </div>
+</section>
+
+<!-- ============ 02 COMPARISON ============ -->
+<section id="comparison">
+  <div class="section-head reveal">
+    <h2>NetworkX<br>vs Neo4j</h2>
+    <div class="section-num">02 / FEATURE COMPARISON</div>
+  </div>
+  <p class="lede reveal">This distinction is the single most important thing to get right for Product Portfolio Agent. NetworkX is fundamentally an in-memory Python graph library — its underlying structure is dictionary-based. Neo4j is a native graph database designed around persistent graph storage and traversal.</p>
+
+  <table class="rtable reveal">
+    <thead><tr><th>Feature</th><th>NetworkX</th><th>Neo4j</th></tr></thead>
+    <tbody>
+      <tr><td>Type</td><td>Python library</td><td>Graph database</td></tr>
+      <tr><td>Persistent storage</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Graph algorithms</td><td>Excellent</td><td>Via GDS</td></tr>
+      <tr><td>Query language</td><td>Python</td><td>Cypher</td></tr>
+      <tr><td>Large persistent KG</td><td>Not ideal</td><td>Excellent</td></tr>
+      <tr><td>Multi-user application</td><td>Poor</td><td>Good</td></tr>
+      <tr><td>Transactions</td><td>No</td><td>Yes</td></tr>
+      <tr><td>API / backend serving</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Graph visualization</td><td>Basic</td><td>Excellent ecosystem</td></tr>
+      <tr><td>Knowledge graph fit</td><td>Possible</td><td>Excellent</td></tr>
+      <tr><td>Research experimentation</td><td>★★★★★</td><td>★★★★</td></tr>
+      <tr><td>Production KG</td><td>★★</td><td>★★★★★</td></tr>
+      <tr><td>LLM / GraphRAG backend</td><td>Possible</td><td>Excellent</td></tr>
+      <tr><td>Scaling</td><td>Limited by Python process / memory</td><td>Designed for database workloads</td></tr>
+      <tr><td>Data updates</td><td>Application-controlled</td><td>Database transactions</td></tr>
+      <tr><td>Concurrent users</td><td>Not its purpose</td><td>Designed for it</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead reveal"><span class="n">2.1</span>The scale argument</div>
+  <p class="lede reveal" style="font-size:15.5px;">Imagine the Product Portfolio Agent's knowledge graph holding 100 million nodes, 500 million relationships, 500 concurrent users, continuous updates, and a real-time chatbot on top. With NetworkX, every request would need to load a huge graph from files into a Python process before it could answer anything — that is not the architecture to choose for production Product Portfolio Agent.</p>
+
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>NetworkX request path</h4>
+      <ul>
+        <li>Database / files on disk</li>
+        <li>Load into Python process</li>
+        <li>Build NetworkX graph in RAM</li>
+        <li>Run analysis, return answer</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>Neo4j request path</h4>
+      <ul>
+        <li>Application sends Cypher query</li>
+        <li>Neo4j traverses persistent graph</li>
+        <li>Matching subgraph returned directly</li>
+        <li>No full-graph reload required</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-block reveal"><span class="cmt">// Cypher — Neo4j finds the relevant graph directly</span>
+MATCH (v:Vehicle)-[:BELONGS_TO]->(c:Category)
+WHERE v.name = <span class="kw">"Tata 407"</span>
+RETURN v, c</div>
+</section>
+<!-- ============ 03 PAGERANK & ALGORITHMS ============ -->
+<section id="pagerank">
+  <div class="section-head reveal">
+    <h2>What the algorithms<br>actually surface</h2>
+    <div class="section-num">03 / GRAPH ANALYTICS IN PRACTICE</div>
+  </div>
+  <p class="lede reveal">These are illustrative walkthroughs, not real Tata Motors measurements — but they show exactly the shape of question each algorithm class is built to answer inside Product Portfolio Agent.</p>
+
+  <div class="subhead reveal"><span class="n">3.1</span>Centrality — "which entities matter most?"</div>
+  <p class="lede reveal" style="font-size:15.5px;">A highly connected entity can be considered structurally important. NetworkX offers degree centrality, betweenness centrality, closeness centrality, eigenvector centrality, and PageRank.</p>
+
+  <div class="diagram-box reveal">Tata 407
+   │
+   ├── LCV
+   ├── Tata Motors
+   ├── Logistics
+   ├── Fleet
+   └── Competitors</div>
+
+  <div class="subhead reveal"><span class="n">3.2</span>PageRank example</div>
+  <div class="code-block reveal">pagerank = nx.pagerank(G)
+
+<span class="kw">for</span> node, score <span class="kw">in</span> pagerank.items():
+    <span class="kw">print</span>(node, score)</div>
+
+  <table class="rtable compact reveal">
+    <thead><tr><th>Node</th><th>Illustrative PageRank score</th></tr></thead>
+    <tbody>
+      <tr><td>LCV</td><td>0.21</td></tr>
+      <tr><td>Logistics</td><td>0.16</td></tr>
+      <tr><td>Tata 407</td><td>0.13</td></tr>
+      <tr><td>Tata Motors</td><td>0.11</td></tr>
+      <tr><td>Bolero Pickup</td><td>0.08</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal">
+    <div class="cal-tag">Product Portfolio Agent feature framing</div>
+    <p>"Which vehicle category has the greatest structural importance within the competitive landscape?" — a PageRank-style score gives that question a defensible, graph-derived answer rather than an LLM guess.</p>
+  </div>
+
+  <div class="subhead reveal"><span class="n">3.3</span>Shortest path — explainability</div>
+  <div class="diagram-box reveal">Tata Motors
+    │
+Tata 407
+    │
+LCV
+    │
+Last Mile Logistics
+    │
+E-commerce</div>
+  <div class="code-block reveal">nx.shortest_path(G, <span class="kw">"Tata Motors"</span>, <span class="kw">"E-commerce"</span>)
+<span class="cmt"># → ['Tata Motors', 'Tata 407', 'LCV', 'Last Mile Logistics', 'E-commerce']</span></div>
+  <p class="lede reveal" style="font-size:15.5px;">This is useful for explainable AI. Instead of the Product Portfolio Agent's LLM asserting <em>"Tata should focus on small commercial vehicles,"</em> it can say: <em>"Tata's LCV portfolio connects strongly with last-mile logistics and e-commerce applications through multiple product/application relationships"</em> — with the path as evidence.</p>
+
+  <div class="subhead reveal"><span class="n">3.4</span>Community detection — competitive segmentation</div>
+  <p class="lede reveal" style="font-size:15.5px;">Community detection algorithms can identify natural clusters inside a knowledge graph — much more useful than storing a flat <span class="mono-inline">category</span> field.</p>
+  <table class="rtable compact reveal">
+    <thead><tr><th>Cluster</th><th>Segment</th></tr></thead>
+    <tbody>
+      <tr><td>Cluster 1</td><td>Small trucks</td></tr>
+      <tr><td>Cluster 2</td><td>LCV</td></tr>
+      <tr><td>Cluster 3</td><td>MCV</td></tr>
+      <tr><td>Cluster 4</td><td>HCV</td></tr>
+      <tr><td>Cluster 5</td><td>Buses</td></tr>
+      <tr><td>Cluster 6</td><td>3W</td></tr>
+      <tr><td>Cluster 7</td><td>EV</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead reveal"><span class="n">3.5</span>Structural similarity &amp; competitive gaps</div>
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>Query — closest competitor</h4>
+      <ul>
+        <li>Build subgraph: Tata 407 + attributes</li>
+        <li>Build subgraph: Competitor + attributes</li>
+        <li>Run structural similarity in NetworkX</li>
+        <li>Return ranked closest competitors</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>Query — portfolio gaps</h4>
+      <ul>
+        <li>Map Tata segment coverage (SCV / LCV / MCV / HCV / Bus)</li>
+        <li>Map competitor segment coverage</li>
+        <li>Diff relationship density per segment</li>
+        <li>Surface weak or missing relationships</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout reveal">
+    <div class="cal-tag">Principle</div>
+    <p>The graph should provide the <strong>evidence</strong>; the LLM should provide the <strong>interpretation</strong>. The Product Portfolio Agent's output becomes: <em>"The graph indicates a relatively weak Tata presence in segment X compared with competitors Y and Z,"</em> backed by the actual relationship data rather than a hallucinated claim.</p>
+  </div>
+</section>
+<!-- ============ 04 GRAPHRAG ============ -->
+<section id="graphrag">
+  <div class="section-head reveal">
+    <h2>NetworkX does not<br>replace GraphRAG</h2>
+    <div class="section-num">04 / RETRIEVAL VS ANALYTICS</div>
+  </div>
+  <p class="lede reveal">And yes — <strong>NetworkX can absolutely be used alongside Neo4j.</strong> The key is that they solve different problems: GraphRAG is a retrieval-and-reasoning architecture; NetworkX is a Python analytics tool.</p>
+
+  <table class="rtable reveal">
+    <thead><tr><th>Technology</th><th>Main job</th></tr></thead>
+    <tbody>
+      <tr><td>Neo4j</td><td>Store the knowledge graph</td></tr>
+      <tr><td>Cypher</td><td>Retrieve graph information</td></tr>
+      <tr><td>GraphRAG</td><td>Retrieve relevant graph context for an LLM</td></tr>
+      <tr><td>NetworkX</td><td>Analyze graph structure using Python</td></tr>
+      <tr><td>Neo4j GDS</td><td>Production-scale graph algorithms</td></tr>
+      <tr><td>LLM</td><td>Reason and explain the retrieved evidence</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead reveal"><span class="n">4.1</span>Full retrieval-to-answer flow</div>
+  <div class="flow-vert reveal">
+    <div class="fnode">User query</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Product Portfolio Agent Chatbot</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">GraphRAG — "what should I retrieve from the KG?"</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">Neo4j — "where is that information?"</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Relevant subgraph only</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">NetworkX — "what can I calculate from this graph?"</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">LLM — "what does it mean?"</div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">4.2</span>Why NetworkX alone can't do GraphRAG's job</div>
+  <p class="lede reveal" style="font-size:15.5px;">Take: <em>"Compare Tata 407 with Mahindra Bolero and explain which is better for urban logistics."</em> GraphRAG retrieves structured facts — payload, GVW, engine, application, category, source documents — for both vehicles and hands them to the LLM as grounded context.</p>
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>Tata 407</h4>
+      <ul>
+        <li>Payload</li>
+        <li>GVW</li>
+        <li>Engine</li>
+        <li>Application</li>
+        <li>Category</li>
+        <li>Source documents</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>Mahindra Bolero</h4>
+      <ul>
+        <li>Payload</li>
+        <li>GVW</li>
+        <li>Engine</li>
+        <li>Application</li>
+        <li>Source documents</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lede reveal" style="font-size:15.5px;">NetworkX alone doesn't know which facts are relevant to hand the LLM — it only knows that nodes and relationships form a graph. That relevance-selection job belongs to GraphRAG.</p>
+
+  <div class="subhead reveal"><span class="n">4.3</span>NetworkX + Neo4j, in code</div>
+  <div class="code-block reveal"><span class="kw">from</span> neo4j <span class="kw">import</span> GraphDatabase
+<span class="kw">import</span> networkx <span class="kw">as</span> nx
+
+query = <span class="kw">"""
+MATCH (v:Vehicle)-[r]-(x)
+WHERE v.name = 'Tata 407'
+RETURN v, r, x
+"""</span>
+
+<span class="cmt"># ... retrieve rows from Neo4j, then build the subgraph:</span>
+G = nx.Graph()
+G.add_node(<span class="kw">"Tata 407"</span>)
+G.add_node(<span class="kw">"LCV"</span>)
+G.add_node(<span class="kw">"Mahindra Bolero"</span>)
+G.add_edge(<span class="kw">"Tata 407"</span>, <span class="kw">"LCV"</span>)
+G.add_edge(<span class="kw">"Mahindra Bolero"</span>, <span class="kw">"LCV"</span>)
+
+centrality = nx.degree_centrality(G)
+paths = nx.shortest_path(G, <span class="kw">"Tata 407"</span>, <span class="kw">"Mahindra Bolero"</span>)</div>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Important distinction</div>
+    <p>NetworkX doesn't become the database — <strong>Neo4j remains the database</strong>. NetworkX consumes a subgraph that Neo4j already retrieved and identified as relevant.</p>
+  </div>
+
+  <div class="subhead reveal"><span class="n">4.4</span>How NetworkX makes GraphRAG stronger</div>
+  <div class="flow-vert reveal">
+    <div class="fnode">Question</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">GraphRAG</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">Neo4j → relevant subgraph</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">NetworkX → graph analysis (PageRank, centrality, communities)</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Graph + analysis combined</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">LLM → answer</div>
+  </div>
+  <p class="lede reveal" style="font-size:15.5px;">Example — <em>"Which Tata CV product has the strongest competitive position?"</em> Neo4j retrieves the candidate products (Tata Ace, Intra, 407, 709…); NetworkX calculates PageRank, centrality, competitor connectivity, community membership, and application coverage; GraphRAG combines graph relationships with product information, source documents, and the NetworkX analysis; the LLM produces a grounded answer: <em>"Tata Ace appears structurally significant because it connects to multiple applications, segments and market relationships…"</em> — graph evidence, mathematical analysis, and textual evidence, together.</p>
+</section>
+
+<!-- ============ 05 NETWORKX VS LANGGRAPH ============ -->
+<section id="langgraph">
+  <div class="section-head reveal">
+    <h2>NetworkX<br>vs LangGraph</h2>
+    <div class="section-num">05 / TWO DIFFERENT "GRAPHS"</div>
+  </div>
+  <p class="lede reveal">Yes — but <strong>NetworkX and LangGraph are not really competitors.</strong> The names are confusing because both use the word "graph," but they solve completely different problems. For Product Portfolio Agent, the right answer is to consider using <strong>both</strong>.</p>
+
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>NetworkX asks</h4>
+      <ul>
+        <li>What is connected to what?</li>
+        <li>What is the shortest path?</li>
+        <li>Which node is most important?</li>
+        <li>Which communities exist?</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>LangGraph asks</h4>
+      <ul>
+        <li>What should my AI agent do next?</li>
+        <li>Should I search the web?</li>
+        <li>Should I query Neo4j?</li>
+        <li>Should I retry, or wait for human approval?</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="lede reveal" style="font-size:15.5px;margin-top:28px;">NetworkX is a <strong>graph-analysis library</strong>. LangGraph is an <strong>agent / workflow orchestration framework</strong>. NetworkX provides graph objects, algorithms, and graph I/O; LangGraph provides stateful agent execution, persistence, durable execution, streaming, and human-in-the-loop capabilities.</p>
+
+  <div class="subhead reveal"><span class="n">5.1</span>NetworkX — graph data + graph mathematics</div>
+  <div class="diagram-box reveal">Tata Motors
+      │
+      ├── manufactures → Tata 407
+      │                       │
+      │                       └── category → LCV
+      │
+      └── competes_with → Mahindra</div>
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>Structural questions</h4>
+      <ul>
+        <li>Which node is most important? → PageRank / Centrality</li>
+        <li>Which entities are connected? → Traversal</li>
+        <li>What connects A and B? → Shortest path</li>
+        <li>What groups exist? → Community detection</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>What NetworkX covers</h4>
+      <ul>
+        <li>A broad collection of graph algorithms</li>
+        <li>Centrality, connectivity, clustering</li>
+        <li>Shortest paths, link analysis</li>
+        <li>Graph data structures + graph math — nothing more</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.2</span>LangGraph — agent orchestration</div>
+  <p class="lede reveal" style="font-size:15.5px;">A Product Portfolio Agent chatbot receives: <em>"Compare Tata 407 with its competitors and tell me whether Tata should expand this segment."</em> LangGraph can orchestrate the decision of what to do next.</p>
+  <div class="flow-vert reveal">
+    <div class="fnode">User query</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">Query Analyzer</div>
+    <div class="farrow">↓</div>
+    <div class="frow">
+      <div class="fnode">Search Web</div>
+      <div class="fnode">Query Neo4j</div>
+    </div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">Graph Analysis</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">Business Agent</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">LLM</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Answer</div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.3</span>Conditional decisions — LangGraph's territory</div>
+  <div class="code-block reveal"><span class="kw">IF</span> Neo4j confidence high
+    → use KG
+
+<span class="kw">ELSE</span>
+    → research web
+
+<span class="kw">IF</span> evidence insufficient
+    → search again
+
+<span class="kw">IF</span> high-impact decision
+    → human approval</div>
+  <p class="lede reveal" style="font-size:15.5px;">LangGraph is specifically designed for long-running, stateful agent workflows, with persistence, durable execution, streaming, and human-in-the-loop support.</p>
+
+  <div class="subhead reveal"><span class="n">5.4</span>Head-to-head comparison</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Dimension</th><th>NetworkX</th><th>LangGraph</th></tr></thead>
+    <tbody>
+      <tr><td>Purpose</td><td>Graph analysis</td><td>AI agent orchestration</td></tr>
+      <tr><td>Graph type</td><td>Data / network graph</td><td>Workflow / state graph</td></tr>
+      <tr><td>Nodes represent</td><td>Entities</td><td>Tasks / agents / functions</td></tr>
+      <tr><td>Edges represent</td><td>Relationships</td><td>Execution transitions</td></tr>
+      <tr><td>Main language</td><td>Python</td><td>Python / JS</td></tr>
+      <tr><td>LLM orchestration</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Agent workflows</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Neo4j integration</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>PageRank</td><td>Yes</td><td>No</td></tr>
+      <tr><td>Community detection</td><td>Yes</td><td>No</td></tr>
+      <tr><td>Shortest paths</td><td>Yes</td><td>No</td></tr>
+      <tr><td>State persistence</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Memory</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Human-in-loop</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Retry / resume workflow</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Production agent runtime</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Graph database</td><td>No</td><td>No</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal">
+    <div class="cal-tag">The short version</div>
+    <p><strong>NetworkX analyzes a graph. LangGraph runs a workflow.</strong></p>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.5</span>Why LangGraph is relevant to Product Portfolio Agent right now</div>
+  <p class="lede reveal" style="font-size:15.5px;">The Product Portfolio Agent's current architecture already resembles an agent workflow — Research → Knowledge Graph Sync → Analysis → Portfolio Compilation → Report Generation. That's a strong signal it needs an orchestration layer, not more hardcoded function calls.</p>
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>Hardcoded today</h4>
+      <ul>
+        <li>research()</li>
+        <li>sync_neo4j()</li>
+        <li>analyze()</li>
+        <li>generate_report()</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>Modeled as a LangGraph workflow</h4>
+      <ul>
+        <li>START → Query Understanding</li>
+        <li>Conditional: need research? yes/no</li>
+        <li>Neo4j retrieval → Graph analysis</li>
+        <li>Business reasoning → Report → END</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.6</span>NetworkX lives inside LangGraph</div>
+  <p class="lede reveal" style="font-size:15.5px;">This is more powerful than choosing one over the other — NetworkX becomes one node in a LangGraph-orchestrated workflow, not a replacement for it.</p>
+  <div class="flow-vert reveal">
+    <div class="fnode accent">LangGraph</div>
+    <div class="farrow">↓</div>
+    <div class="frow">
+      <div class="fnode">Research</div>
+      <div class="fnode">Neo4j</div>
+      <div class="fnode">NetworkX</div>
+    </div>
+    <div class="flabel">NetworkX node computes: PageRank · Centrality · Communities</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">LLM</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Decision</div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.7</span>Product Portfolio Agent example — six-node workflow</div>
+  <p class="lede reveal" style="font-size:15.5px;">Query: <em>"Which Tata Motors CV segment has the strongest competitive position?"</em></p>
+  <div class="pipeline reveal-stagger">
+    <div class="pipe-step">
+      <div class="ps-i">NODE 1</div>
+      <h4>Query Analyzer</h4>
+      <p>Intent: competitive analysis.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="ps-i">NODE 2</div>
+      <h4>Neo4j Retrieval</h4>
+      <p>Tata products, competitors, categories, applications, regions, relationships.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="ps-i">NODE 3</div>
+      <h4>NetworkX</h4>
+      <p>Degree centrality, betweenness, community structure, competitor similarity.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="ps-i">NODE 4</div>
+      <h4>Research Agent</h4>
+      <p>Searches current information if the KG isn't sufficient.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="ps-i">NODE 5</div>
+      <h4>Business Reasoning</h4>
+      <p>Combines Neo4j evidence + NetworkX analysis + research evidence.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="ps-i">NODE 6</div>
+      <h4>LLM</h4>
+      <p>Produces recommendation + evidence + competitive reasoning + confidence.</p>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.8</span>Is LangGraph production-level?</div>
+  <p class="lede reveal" style="font-size:15.5px;"><strong>Yes.</strong> Unlike NetworkX, LangGraph is explicitly positioned as a runtime/framework for production agent systems. Its documentation covers durable execution, persistence, memory, human-in-the-loop, streaming, fault recovery, deployment, observability, and scaling.</p>
+  <div class="pill-row reveal">
+    <span class="pill">Durable execution</span><span class="pill">Persistence</span><span class="pill">Memory</span>
+    <span class="pill">Human-in-the-loop</span><span class="pill">Streaming</span><span class="pill">Fault recovery</span>
+    <span class="pill">Deployment</span><span class="pill">Observability</span><span class="pill">Scaling</span>
+  </div>
+  <p class="lede reveal" style="font-size:15.5px;">LangGraph's persistence mechanism can checkpoint state at execution steps, allowing workflows to resume after failures and support memory, human approval, and time-travel debugging. It also has deployment infrastructure designed for stateful, long-running agents, including managed deployment and scaling options.</p>
+
+  <div class="subhead reveal"><span class="n">5.9</span>Is NetworkX production-level?</div>
+  <p class="lede reveal" style="font-size:15.5px;"><strong>Yes, with a qualification.</strong> NetworkX itself is a mature, useful production library — but it should not be your production database or your primary large-scale graph-serving layer.</p>
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>Don't build this</h4>
+      <ul>
+        <li>Users</li>
+        <li>→ NetworkX</li>
+        <li>→ entire 500M-edge graph</li>
+        <li>→ LLM</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>Build this instead</h4>
+      <ul>
+        <li>Users → FastAPI</li>
+        <li>→ Neo4j → relevant subgraph</li>
+        <li>→ NetworkX → analysis</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lede reveal" style="font-size:15.5px;">NetworkX's graph objects live in Python data structures, so its natural role is in-memory graph analysis rather than being the persistent system of record. For truly large production graph analytics, Neo4j GDS (or another distributed graph analytics system) is generally a better fit than loading the entire graph into NetworkX.</p>
+
+  <div class="subhead reveal"><span class="n">5.10</span>Recommended production architecture</div>
+  <div class="diagram-box reveal">                         ┌─────────────┐
+                         │  React UI   │
+                         └──────┬──────┘
+                                │
+                                ▼
+                         ┌─────────────┐
+                         │   FastAPI   │
+                         └──────┬──────┘
+                                │
+                                ▼
+                     ┌─────────────────────┐
+                     │     LangGraph       │
+                     │ Agent Orchestrator  │
+                     └─────────┬───────────┘
+                               │
+          ┌────────────────────┼────────────────────┐
+          ▼                    ▼                    ▼
+      Research              Neo4j               Qdrant
+       Agent                 KG                Vector DB
+          │                    │                    │
+          │                    ▼                    │
+          │                 Cypher                  │
+          │                    │                    │
+          │             ┌──────┴──────┐             │
+          │             ▼             ▼             │
+          │            GDS         NetworkX         │
+          │             │             │              │
+          └─────────────┼─────────────┼──────────────┘
+                        ▼
+                  Evidence Layer
+                        │
+                        ▼
+                       LLM
+                        │
+                        ▼
+                Business Decision</div>
+
+  <div class="grid-3 reveal-stagger">
+    <div class="card">
+      <div class="tag">LangGraph</div>
+      <h3>Brain / orchestrator</h3>
+      <p>Controls research, retrieval, analysis, validation, reasoning, and report generation as a stateful workflow.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Neo4j</div>
+      <h3>Knowledge graph / source of truth</h3>
+      <p>Stores OEM, Vehicle, Category, Competitor, Market, Region, Application, Technology, Dealer, and their relationships.</p>
+    </div>
+    <div class="card">
+      <div class="tag">NetworkX</div>
+      <h3>Python graph laboratory</h3>
+      <p>Custom graph algorithms, experiments, prototyping, specialized analysis, research, visualization.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Neo4j GDS</div>
+      <h3>Production graph analytics</h3>
+      <p>PageRank, community detection, similarity, centrality, link prediction, graph embeddings — at scale.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Qdrant / FAISS</div>
+      <h3>Semantic retrieval</h3>
+      <p>Tata brochures, OEM webpages, PDFs, news articles, technical documents.</p>
+    </div>
+    <div class="card">
+      <div class="tag">LLM</div>
+      <h3>Reasoning + explanation</h3>
+      <p>Turns combined graph, analytics, and research evidence into a natural-language business answer.</p>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.11</span>Ranked recommendation for Product Portfolio Agent</div>
+  <div class="opt-grid reveal-stagger">
+    <div class="opt-card preferred">
+      <div class="opt-rank">🥇 Best long-term</div>
+      <h3>Full orchestrated stack</h3>
+      <div class="opt-flow">LangGraph + Neo4j + Neo4j GDS + Qdrant + LLM</div>
+      <ul>
+        <li>Plus NetworkX available for specialized Python analysis</li>
+        <li>Production-grade orchestration and persistence</li>
+        <li>Scales toward an agentic Product Intelligence system</li>
+      </ul>
+    </div>
+    <div class="opt-card">
+      <div class="opt-rank">🥈 Good</div>
+      <h3>Orchestrated, no NetworkX</h3>
+      <div class="opt-flow">LangGraph + Neo4j + Qdrant + LLM</div>
+      <ul>
+        <li>Still production-oriented</li>
+        <li>Graph analytics deferred entirely to GDS</li>
+        <li>Simpler surface area to maintain</li>
+      </ul>
+    </div>
+    <div class="opt-card">
+      <div class="opt-rank">🥉 Prototype only</div>
+      <h3>Lightweight research stack</h3>
+      <div class="opt-flow">Python + NetworkX + SQLite + LLM</div>
+      <ul>
+        <li>Fine for experimentation and coursework</li>
+        <li>Not recommended for the Product Portfolio Agent's production future</li>
+        <li>No orchestration, no persistence, no source of truth</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.12</span>Three different "graphs" in Product Portfolio Agent</div>
+  <p class="lede reveal" style="font-size:15.5px;">LangGraph's "graph" is <strong>not</strong> the Tata Motors knowledge graph. Product Portfolio Agent potentially has three distinct graphs, each doing a different job.</p>
+  <table class="rtable compact reveal">
+    <thead><tr><th>#</th><th>Graph</th><th>What it represents</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>LangGraph</td><td>AI workflow graph — the sequence of agent decisions and tool calls</td></tr>
+      <tr><td>2</td><td>Neo4j</td><td>Business knowledge graph — Tata 407, Tata Motors, Mahindra, and their relationships</td></tr>
+      <tr><td>3</td><td>NetworkX</td><td>Mathematical / analytical representation of a retrieved subgraph</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead reveal"><span class="n">5.13</span>Bottom line, per technology</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Technology</th><th>Product Portfolio Agent role</th><th>Production?</th></tr></thead>
+    <tbody>
+      <tr><td>LangGraph</td><td>Agent orchestration</td><td>Yes</td></tr>
+      <tr><td>Neo4j</td><td>Persistent knowledge graph</td><td>Yes</td></tr>
+      <tr><td>Neo4j GDS</td><td>Production graph analytics</td><td>Yes</td></tr>
+      <tr><td>NetworkX</td><td>Python graph analytics</td><td>Yes — but not as the primary large-scale KG</td></tr>
+      <tr><td>GraphRAG</td><td>Retrieval strategy</td><td>Yes</td></tr>
+      <tr><td>Qdrant</td><td>Semantic / vector retrieval</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal">
+    <div class="cal-tag">Product Portfolio Agent target formula</div>
+    <p><strong>LangGraph = orchestrator → Neo4j = knowledge → GDS / NetworkX = graph intelligence → Qdrant = document intelligence → LLM = reasoning.</strong> That combination is substantially more production-oriented than trying to make NetworkX replace either Neo4j or GraphRAG. LangGraph itself is explicitly designed for long-running, stateful agent workloads and production deployment.</p>
+  </div>
+</section>
+
+<!-- ============ 06 ARCHITECTURE OPTIONS ============ -->
+<section id="architecture">
+  <div class="section-head reveal">
+    <h2>Three architecture<br>options for Product Portfolio Agent</h2>
+    <div class="section-num">06 / OPTION COMPARISON</div>
+  </div>
+  <p class="lede reveal">Neo4j already has Graph Data Science (GDS) capabilities — graph algorithms and analytics built into the database itself, and Neo4j's production architecture is designed for persistent graph workloads. So the real question isn't "NetworkX or Neo4j" — it's which combination fits the Product Portfolio Agent's current phase.</p>
+
+  <div class="opt-grid reveal-stagger">
+    <div class="opt-card">
+      <div class="opt-rank">Option A</div>
+      <h3>NetworkX only</h3>
+      <div class="opt-flow">Files → NetworkX → LLM</div>
+      <ul>
+        <li>Good for college projects, prototypes</li>
+        <li>Fine for small graphs, algorithm experimentation</li>
+        <li>Not suited for the Product Portfolio Agent's production future</li>
+      </ul>
+    </div>
+    <div class="opt-card preferred">
+      <div class="opt-rank">Option C — Preferred for development</div>
+      <h3>Neo4j + NetworkX</h3>
+      <div class="opt-flow">Neo4j → subgraph → NetworkX → graph analysis</div>
+      <ul>
+        <li>Persistent KG plus Python-side experimentation</li>
+        <li>Custom algorithms without touching production infra</li>
+        <li>Preferred approach for the Product Portfolio Agent's current development phase</li>
+      </ul>
+    </div>
+    <div class="opt-card">
+      <div class="opt-rank">Option B</div>
+      <h3>Neo4j only</h3>
+      <div class="opt-flow">Data → Neo4j → GDS → LLM</div>
+      <ul>
+        <li>Production, GraphRAG, large KG, APIs</li>
+        <li>Multiple users, persistent graph, real-time querying</li>
+        <li>Already a strong standalone architecture</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.1</span>Which is better for large-scale deployment?</div>
+  <div class="stat-strip reveal-stagger">
+    <div class="sbox"><div class="sv accent">🥇</div><div class="sl">Neo4j — the production KG</div></div>
+    <div class="sbox"><div class="sv accent">🥈</div><div class="sl">NetworkX — Python-side research</div></div>
+    <div class="sbox"><div class="sv accent">🥉</div><div class="sl">SQLite + NetworkX — prototype only</div></div>
+    <div class="sbox"><div class="sv accent">1</div><div class="sl">Source of truth for the KG: Neo4j</div></div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.2</span>Don't dump the entire graph into memory</div>
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>Anti-pattern</h4>
+      <ul>
+        <li>Neo4j</li>
+        <li>→ everything</li>
+        <li>→ NetworkX</li>
+        <li>→ entire graph in RAM</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>Correct pattern</h4>
+      <ul>
+        <li>User asks "compare Tata 407 with competitors"</li>
+        <li>Neo4j query returns relevant subgraph only</li>
+        <li>NetworkX analyzes just that subgraph</li>
+        <li>LLM explains the result</li>
+      </ul>
+    </div>
+  </div>
+  <div class="diagram-box reveal">               Tata 407
+                  │
+       ┌──────────┼──────────┐
+       ▼          ▼          ▼
+      LCV       Cargo      Diesel
+       │
+ ┌─────┼─────┐
+ ▼     ▼     ▼
+Dost  Bolero Competitor X</div>
+  <p class="lede reveal" style="font-size:15.5px;">Only that subgraph needs to be converted into NetworkX — never the full knowledge graph.</p>
+
+  <div class="subhead reveal"><span class="n">5.3</span>Clean separation of responsibility</div>
+  <div class="grid-3 reveal-stagger">
+    <div class="card">
+      <div class="tag">Neo4j</div>
+      <h3>What exists?</h3>
+      <p>"What exists and how is everything connected?" Persistent storage and fast relationship traversal across the full knowledge graph.</p>
+    </div>
+    <div class="card">
+      <div class="tag">NetworkX</div>
+      <h3>What does it mean structurally?</h3>
+      <p>"What does the structure of this graph tell us?" PageRank, centrality, community detection, and similarity on a retrieved subgraph.</p>
+    </div>
+    <div class="card">
+      <div class="tag">LLM</div>
+      <h3>What does it mean for the business?</h3>
+      <p>"What does this mean for the business?" Reasoning and explanation layered on top of graph evidence and NetworkX analysis.</p>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">5.4</span>Recommended Product Portfolio Agent layer stack</div>
+  <div class="tech-stack reveal">
+    <div class="tech-layer">
+      <div class="tl-badge">01</div>
+      <div class="tl-body"><h4>Frontend</h4><div class="tl-tech">React / Vite</div><p>User interface for the chatbot, research views, and analytics dashboards.</p></div>
+    </div>
+    <div class="tl-connector"></div>
+    <div class="tech-layer">
+      <div class="tl-badge">02</div>
+      <div class="tl-body"><h4>API</h4><div class="tl-tech">FastAPI</div><p>Backend orchestration layer routing requests to research, chatbot, and analysis agents.</p></div>
+    </div>
+    <div class="tl-connector"></div>
+    <div class="tech-layer">
+      <div class="tl-badge">03</div>
+      <div class="tl-body"><h4>Structured data</h4><div class="tl-tech">PostgreSQL</div><p>Vehicle specifications, prices, market data, sales, historical observations, source metadata, audit records.</p></div>
+    </div>
+    <div class="tl-connector"></div>
+    <div class="tech-layer">
+      <div class="tl-badge">04</div>
+      <div class="tl-body"><h4>Knowledge graph — source of truth</h4><div class="tl-tech">Neo4j</div><p>Vehicle, OEM, Category, Competitor, Market, Region, Application, Technology, Dealer, Customer Segment, and their relationships.</p></div>
+    </div>
+    <div class="tl-connector"></div>
+    <div class="tech-layer">
+      <div class="tl-badge">05</div>
+      <div class="tl-body"><h4>Graph analytics</h4><div class="tl-tech">Neo4j GDS + NetworkX</div><p>PageRank, centrality, community detection, similarity, and custom Python algorithms on retrieved subgraphs.</p></div>
+    </div>
+    <div class="tl-connector"></div>
+    <div class="tech-layer">
+      <div class="tl-badge">06</div>
+      <div class="tl-body"><h4>Vector retrieval</h4><div class="tl-tech">Qdrant / FAISS</div><p>Brochure chunks, webpage chunks, PDF text, research documents, and semantic embeddings.</p></div>
+    </div>
+    <div class="tl-connector"></div>
+    <div class="tech-layer">
+      <div class="tl-badge">07</div>
+      <div class="tl-body"><h4>GraphRAG layer</h4><div class="tl-tech">Custom Product Portfolio Agent layer</div><p>Combines Cypher retrieval, subgraph analytics, and vector search into a single evidence package.</p></div>
+    </div>
+    <div class="tl-connector"></div>
+    <div class="tech-layer">
+      <div class="tl-badge">08</div>
+      <div class="tl-body"><h4>Reasoning</h4><div class="tl-tech">LLM</div><p>Business reasoning and explanation layered on top of retrieved, verified evidence.</p></div>
+    </div>
+  </div>
+</section>
+<!-- ============ 07 PIPELINE ============ -->
+<section id="pipeline">
+  <div class="section-head reveal">
+    <h2>End-to-end<br>pipeline example</h2>
+    <div class="section-num">07 / WALKTHROUGH</div>
+  </div>
+  <p class="lede reveal">Query: <strong>"Should Tata expand its LCV portfolio?"</strong> — traced through every layer, from research to business reasoning.</p>
+
+  <div class="pipeline reveal-stagger">
+    <div class="pipe-step">
+      <div class="ps-i">STEP 01</div>
+      <h4>Research Agent</h4>
+      <p>Collects Tata &amp; competitor LCV products, specifications, market information, applications, regional data, news, OEM sources.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="ps-i">STEP 02</div>
+      <h4>Neo4j</h4>
+      <p>Builds Tata → LCV → Products → Applications → Markets → Competitors as a persistent, queryable subgraph.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="ps-i">STEP 03</div>
+      <h4>NetworkX / GDS</h4>
+      <p>Analyzes centrality, community structure, competitor similarity, portfolio gaps, relationship density.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="ps-i">STEP 04</div>
+      <h4>Business reasoning</h4>
+      <p>Combines graph findings into a structured strength/overlap/coverage/gap assessment.</p>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="ps-i">STEP 05</div>
+      <h4>LLM</h4>
+      <p>Produces a grounded recommendation with cited evidence instead of an unsupported claim.</p>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">6.1</span>Step 4 output shape</div>
+  <table class="rtable compact reveal">
+    <thead><tr><th>Dimension</th><th>Assessment</th></tr></thead>
+    <tbody>
+      <tr><td>Portfolio strength</td><td>High</td></tr>
+      <tr><td>Competitive overlap</td><td>High</td></tr>
+      <tr><td>Application coverage</td><td>High</td></tr>
+      <tr><td>Regional coverage</td><td>Medium</td></tr>
+      <tr><td>Potential gap</td><td>Segment X (identified from graph)</td></tr>
+      <tr><td>Competitive pressure</td><td>High</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Step 5 — what changes</div>
+    <p>Instead of hallucinating <em>"Tata should expand LCV,"</em> the LLM receives graph findings + market evidence + product specifications + competitor relationships, and produces: <strong>"Recommendation: investigate expansion in segment X,"</strong> with a numbered evidence list attached.</p>
+  </div>
+
+  <div class="subhead reveal"><span class="n">6.2</span>Where each data layer fits</div>
+  <div class="grid-2 reveal-stagger">
+    <div class="card">
+      <div class="tag">PostgreSQL</div>
+      <h3>Structured transactional data</h3>
+      <p>Vehicle specifications, prices, market data, sales, historical observations, source metadata, audit records.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Neo4j</div>
+      <h3>Relationships / knowledge graph</h3>
+      <p>Vehicle, OEM, Category, Competitor, Market, Region, Application, Technology, Dealer, Customer segment, and the relationships between them.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Vector DB</div>
+      <h3>Semantic retrieval</h3>
+      <p>Brochure chunks, webpage chunks, PDF text, research documents, semantic embeddings.</p>
+    </div>
+    <div class="card">
+      <div class="tag">NetworkX / GDS</div>
+      <h3>Graph analytics</h3>
+      <p>PageRank, centrality, communities, similarity, paths, graph statistics — calculated on demand, not stored.</p>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">6.3</span>What NOT to build</div>
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>Wrong: NetworkX as the enterprise stack</h4>
+      <ul>
+        <li>NetworkX</li>
+        <li>→ SQLite</li>
+        <li>→ LLM</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>Also wrong: Neo4j as a visualization layer only</h4>
+      <ul>
+        <li>Neo4j's biggest value is persistent connected knowledge</li>
+        <li>Plus fast relationship traversal</li>
+        <li>Plus graph querying and graph analytics</li>
+        <li>Not merely a pretty diagram renderer</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lede reveal" style="font-size:15.5px;">NetworkX isn't intended to replace a production graph database — that's a category error worth avoiding explicitly as Product Portfolio Agent scales.</p>
+</section>
+<!-- ============ 08 RECOMMENDATION ============ -->
+<section id="recommendation">
+  <div class="section-head reveal">
+    <h2>Final<br>recommendation</h2>
+    <div class="section-num">08 / DECISION</div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">7.1</span>Development / experimentation</div>
+  <div class="flow-vert reveal">
+    <div class="fnode accent">Neo4j</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Subgraph</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">NetworkX</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Graph analysis</div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">7.2</span>Production</div>
+  <p class="lede reveal" style="font-size:15.5px;"><strong>Neo4j + GDS</strong>, with NetworkX kept as a Python analytics / research utility where it adds value.</p>
+  <div class="diagram-box reveal">                Production
+                    │
+                  Neo4j
+                    │
+              ┌─────┴─────┐
+              ▼           ▼
+             GDS       Cypher
+              │           │
+              └─────┬─────┘
+                    ▼
+                  GraphRAG
+                    ▼
+                   LLM</div>
+
+  <div class="subhead reveal"><span class="n">7.3</span>Specialized Python research</div>
+  <div class="diagram-box reveal">Neo4j → NetworkX → Python / ML</div>
+
+  <div class="decision-flow reveal-stagger">
+    <div class="decision-row"><div class="dr-q">The question</div><div class="dr-a">Not <strong>"NetworkX OR Neo4j?"</strong> — it's <strong>"Neo4j for the graph database, NetworkX for Python graph analysis."</strong></div></div>
+    <div class="decision-row"><div class="dr-q">Source of truth</div><div class="dr-a">For the large-scale version of Product Portfolio Agent, <strong>Neo4j remains the source of truth</strong> for the knowledge graph.</div></div>
+    <div class="decision-row"><div class="dr-q">Why it fits Product Portfolio Agent</div><div class="dr-a">Product Portfolio Agent is not merely a graph-visualization project — it's evolving toward <strong>Research Agent → Knowledge Graph → GraphRAG → Competitive Intelligence → Business Decisions</strong>. A persistent graph database aligns with that far better than an in-memory Python graph.</div></div>
+    <div class="decision-row"><div class="dr-q">Why the domain fits</div><div class="dr-a">Tata Motors CV is a strong domain for this architecture — the portfolio naturally contains interconnected entities: vehicles, categories, payloads, applications, drivetrains, markets, competitors, services, and regions.</div></div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">7.4</span>Recommended technology per layer</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Layer</th><th>Technology</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>Frontend</td><td>React / Vite</td><td>User interface</td></tr>
+      <tr><td>API</td><td>FastAPI</td><td>Backend</td></tr>
+      <tr><td>Research</td><td>Tavily / web crawler / etc.</td><td>Data acquisition</td></tr>
+      <tr><td>Structured DB</td><td>PostgreSQL</td><td>Structured / historical data</td></tr>
+      <tr><td>Knowledge graph</td><td>Neo4j</td><td>Persistent relationships</td></tr>
+      <tr><td>Graph analytics</td><td>Neo4j GDS + NetworkX</td><td>Graph intelligence</td></tr>
+      <tr><td>Vector retrieval</td><td>Qdrant / FAISS</td><td>Semantic search</td></tr>
+      <tr><td>Documents</td><td>Object / file storage</td><td>PDFs / brochures</td></tr>
+      <tr><td>LLM</td><td>Gemini / Groq / etc.</td><td>Reasoning + explanation</td></tr>
+      <tr><td>GraphRAG</td><td>Custom Product Portfolio Agent layer</td><td>Evidence retrieval</td></tr>
+      <tr><td>Visualization</td><td>React + Cytoscape / D3</td><td>Interactive KG</td></tr>
+      <tr><td>Audit</td><td>PostgreSQL</td><td>Versioning / provenance</td></tr>
+    </tbody>
+  </table>
+
+  <div class="subhead reveal"><span class="n">7.5</span>Final architecture — target state</div>
+  <p class="lede reveal" style="font-size:15.5px;">Bringing every layer discussed in this report together — orchestration, storage, analytics, retrieval, sentiment, and reasoning — into a single target diagram for the Product Portfolio Agent.</p>
+  <div class="diagram-box reveal">                                    PRODUCT PORTFOLIO AGENT
+                                             │
+                                     ┌───────┴────────┐
+                                     │    FastAPI      │
+                                     └───────┬────────┘
+                                             │
+                                     ┌───────┴────────┐
+                                     │   LangGraph     │
+                                     │  Orchestrator   │
+                                     └───────┬────────┘
+                                             │
+                  ┌──────────────────────────┼──────────────────────────┐
+                  ▼                          ▼                          ▼
+             Research Agent               Neo4j KG               Customer Sentiment
+                  │                          │                          │
+                  │                  ┌───────┴───────┐                  │
+                  │                  ▼               ▼                  │
+                  │               Cypher            GDS                 │
+                  │                  │               │                  │
+                  │                  │          ┌────┴────┐             │
+                  │                  │          ▼         ▼             │
+                  │                  │      PageRank   NetworkX         │
+                  │                  │      Community  (subgraph        │
+                  │                  │      Similarity  analysis)       │
+                  │                  │          │         │             │
+                  └──────────────────┼──────────┴─────────┼─────────────┘
+                                     ▼                    ▼
+                              ┌─────────────────────────────────┐
+                              │         GraphRAG Layer           │
+                              └────────────────┬──────────────────┘
+                                               │
+                                     ┌──────────┴──────────┐
+                                     ▼                     ▼
+                                  Qdrant                 NetworkX
+                               Vector Store            Graph Analysis
+                                     │                     │
+                                     └──────────┬──────────┘
+                                                ▼
+                                    ┌───────────────────────┐
+                                    │          LLM           │
+                                    │   Reasoning + Language  │
+                                    └────────────┬────────────┘
+                                                 ▼
+                                   ┌──────────────────────────┐
+                                   │   Business Intelligence   │
+                                   │  Recommendation + Evidence│
+                                   │  + Confidence + Risk       │
+                                   └──────────────┬─────────────┘
+                                                  │
+                          ┌────────────────────────┼────────────────────────┐
+                          ▼                        ▼                        ▼
+                      Chatbot              KG Visualization              Reports</div>
+
+  <div class="grid-3 reveal-stagger">
+    <div class="card">
+      <div class="tag">Orchestration</div>
+      <h3>LangGraph</h3>
+      <p>Routes every query through intent classification, retrieval, analysis, evidence validation, and reasoning — with persistence, retries, and human-in-the-loop where needed.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Source of truth</div>
+      <h3>Neo4j Knowledge Graph</h3>
+      <p>Stores OEM, Vehicle, Category, Market, Region, Application, Technology, Dealer and their explicit business relationships — queried via Cypher, analyzed via GDS.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Output layer</div>
+      <h3>Chatbot · KG Visualization · Reports</h3>
+      <p>The same Business Intelligence answer — recommendation, evidence, confidence, and risk — surfaces across all three interfaces from one reasoning pipeline.</p>
+    </div>
+  </div>
+
+
+  <div class="callout reveal">
+    <div class="cal-tag">One-line takeaway</div>
+    <p><strong>Keep Neo4j as the Product Portfolio Agent's source of truth, add NetworkX selectively for research and custom Python analysis, and move most production graph algorithms to Neo4j GDS as the platform scales.</strong> NetworkX can use Neo4j as its data source, but NetworkX cannot replace GraphRAG — the two operate at different layers of the stack entirely.</p>
+  </div>
+</section>
+
+<!-- ============ 08 TASK ROADMAP ============ -->
+<section id="roadmap">
+  <div class="section-head reveal">
+    <h2>Correcting the<br>task roadmap</h2>
+    <div class="section-num">09 / FROM BACKLOG TO ARCHITECTURE</div>
+  </div>
+  <p class="lede reveal">For the Product Portfolio Agent task list, the wording and architecture need one important change: <strong>LangGraph should never be treated as a knowledge-graph database.</strong> Below is the corrected task breakdown, followed by the single biggest correction to the roadmap.</p>
+
+  <div class="subhead reveal"><span class="n">9.1</span>Recommended task breakdown</div>
+  <table class="rtable reveal">
+    <thead><tr><th>Task</th><th>Recommended approach / output</th></tr></thead>
+    <tbody>
+      <tr><td>Validate LangGraph is open-source &amp; assess licensing/fit</td><td>Verify LangGraph's open-source license, commercial-use implications, ecosystem maturity, deployment options, and fit. <strong>Decision:</strong> use LangGraph as the agent/workflow orchestration layer, not as the KG database.</td></tr>
+      <tr><td>Build POC KG backend using LangGraph</td><td>Rename to <strong>"Build POC agentic KG workflow using LangGraph + Neo4j."</strong> LangGraph orchestrates KG retrieval, research, analysis and reasoning; Neo4j stores the actual KG.</td></tr>
+      <tr><td>Compare LangGraph POC vs Neo4j (cost, performance, scalability)</td><td>Don't compare them as alternatives. Compare their <strong>roles</strong>: LangGraph → orchestration; Neo4j → graph storage/querying. Benchmark LangGraph + Neo4j vs the existing architecture.</td></tr>
+      <tr><td>Define meaningful &amp; actionable question set (vs basic Q&amp;A)</td><td>Business questions such as: which Tata CV segment has the largest competitive gap, which competitor overlaps most with Tata Intra, which products are strategically central, where should Tata expand, which markets show increasing competitive pressure.</td></tr>
+      <tr><td>Design chatbot query flow (query panel below, KG visualization above)</td><td>LangGraph-controlled pipeline: Intent → query classification → Neo4j retrieval → graph analysis → document retrieval → evidence validation → LLM response. UI: KG visualization on top, query/answer panel below.</td></tr>
+      <tr><td>Create UI design mockups</td><td>Design the interface around graph exploration + conversational intelligence. Include selected node, relationships, source evidence, confidence, and recommended actions.</td></tr>
+      <tr><td>Ideation session: 3D product view, exploded parts view, branded popups</td><td>Treat as a future visualization layer. Connect 3D product models to Vehicle/Product nodes in Neo4j. Clicking a vehicle → 3D model → components → specifications → competitors.</td></tr>
+      <tr><td>Benchmark node/relationship naming conventions &amp; best practices</td><td>Establish a formal KG ontology/naming standard: <span class="mono-inline">OEM</span>, <span class="mono-inline">Vehicle</span>, <span class="mono-inline">Category</span>, <span class="mono-inline">Market</span>, <span class="mono-inline">Region</span>, <span class="mono-inline">Application</span>, <span class="mono-inline">Technology</span>, <span class="mono-inline">Dealer</span>. Define singular/plural, casing, IDs and relationship naming.</td></tr>
+      <tr><td>Rename nodes/headers to be meaningful &amp; business-aligned</td><td>Replace vague names such as <span class="mono-inline">Entity</span>, <span class="mono-inline">Node</span>, <span class="mono-inline">Link</span>, <span class="mono-inline">Data</span> with business entities: <span class="mono-inline">Vehicle</span>, <span class="mono-inline">OEM</span>, <span class="mono-inline">Competitor</span>, <span class="mono-inline">Market</span>, <span class="mono-inline">Application</span>, <span class="mono-inline">ProductSegment</span>.</td></tr>
+      <tr><td>Define meaningful relationships between entities (not generic links)</td><td>Use explicit relationships: <span class="mono-inline">MANUFACTURES</span>, <span class="mono-inline">COMPETES_WITH</span>, <span class="mono-inline">BELONGS_TO</span>, <span class="mono-inline">TARGETS_MARKET</span>, <span class="mono-inline">USED_FOR</span>, <span class="mono-inline">AVAILABLE_IN</span>, <span class="mono-inline">HAS_POWERTRAIN</span>, <span class="mono-inline">HAS_PAYLOAD</span>, <span class="mono-inline">SOLD_BY</span>, <span class="mono-inline">SIMILAR_TO</span>, <span class="mono-inline">DERIVED_FROM</span>.</td></tr>
+      <tr><td>Customer Sentiment — social/Google sentiment analysis module</td><td>Add as a separate Customer Intelligence module. Pipeline: social/web data → sentiment model → sentiment score → aspect extraction → entity linking → Neo4j → trend analysis → recommendation.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout reveal">
+    <div class="cal-tag">The biggest correction</div>
+    <p>Do not put <strong>"Build POC KG backend using LangGraph"</strong> in the roadmap as written. Replace it with <strong>"Build POC Agentic KG Workflow using LangGraph + Neo4j."</strong> LangGraph orchestrates research, retrieval, and analysis — Neo4j is where the knowledge graph actually lives. LangGraph does not replace Neo4j.</p>
+  </div>
+
+  <div class="flow-vert reveal">
+    <div class="fnode">Product Portfolio Agent</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">LangGraph</div>
+    <div class="frow">
+      <div class="fnode">Research</div>
+      <div class="fnode">Retrieval</div>
+      <div class="fnode">Analysis</div>
+    </div>
+    <div class="farrow">↓ (Retrieval routes through) ↓</div>
+    <div class="fnode accent">Neo4j Knowledge Graph</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">GraphRAG</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">LLM</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Business Decision</div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">9.2</span>The exact POC flow</div>
+  <p class="lede reveal" style="font-size:15.5px;">Query: <em>"Which Tata Motors CV product has the strongest competitive position in the LCV segment?"</em></p>
+  <div class="diagram-box reveal">START
+  │
+  ▼
+Intent Classification
+  │
+  ▼
+Is this a KG question?
+  │ YES
+  ▼
+Neo4j Retrieval
+  │
+  ▼
+Relevant Subgraph
+  │
+  ▼
+Graph Analysis
+  │
+  ▼
+Need external / current information?
+  │ YES
+  ▼
+Research Agent
+  │
+  ▼
+Evidence Validation
+  │
+  ▼
+LLM Reasoning
+  │
+  ▼
+Business Answer
+  │
+  ▼
+KG Visualization Update
+  │
+  ▼
+END</div>
+  <p class="lede reveal" style="font-size:15.5px;">This produces an actual agentic POC, rather than simply putting a graph database behind a chatbot.</p>
+
+  <div class="subhead reveal"><span class="n">9.3</span>Six categories of business questions</div>
+  <div class="grid-3 reveal-stagger">
+    <div class="card">
+      <div class="tag">01 · Portfolio Intelligence</div>
+      <h3>Coverage &amp; overlap</h3>
+      <p>Which Tata CV products have the strongest market coverage? Which categories have the largest portfolio gaps? Which Tata products overlap with each other?</p>
+    </div>
+    <div class="card">
+      <div class="tag">02 · Competitive Intelligence</div>
+      <h3>Pressure &amp; positioning</h3>
+      <p>Which competitor has the highest product overlap with Tata? Which Tata product faces the strongest competitive pressure? What are Tata's major competitive gaps?</p>
+    </div>
+    <div class="card">
+      <div class="tag">03 · Market Intelligence</div>
+      <h3>Opportunity mapping</h3>
+      <p>Which market segments are underserved? Which regions have the highest opportunity? Which applications are growing fastest?</p>
+    </div>
+    <div class="card">
+      <div class="tag">04 · Product Intelligence</div>
+      <h3>Specification comparison</h3>
+      <p>Which vehicle provides the best payload/application combination? Which products have similar specifications? What differentiates Tata from competitors?</p>
+    </div>
+    <div class="card">
+      <div class="tag">05 · Customer Intelligence</div>
+      <h3>Sentiment &amp; feedback</h3>
+      <p>What are customers saying about Tata Ace? What are the most common complaints? Which product attributes drive positive sentiment?</p>
+    </div>
+    <div class="card">
+      <div class="tag">06 · Decision Intelligence</div>
+      <h3>Where the agent adds most value</h3>
+      <p>Should Tata expand its LCV portfolio? Which competitor should Tata monitor most closely? Which segment should receive investment? Which region should be prioritized?</p>
+    </div>
+  </div>
+
+  <div class="callout reveal">
+    <div class="cal-tag">Decision Intelligence answer shape</div>
+    <p>Every Decision Intelligence answer should carry: <strong>Recommendation → Evidence → KG relationships → Market evidence → Confidence → Potential risks.</strong> This is the layer where the Product Portfolio Agent becomes more than a chatbot.</p>
+  </div>
+
+  <div class="subhead reveal"><span class="n">9.4</span>Ontology, not just connected objects</div>
+  <p class="lede reveal" style="font-size:15.5px;">Avoid generic nodes and generic edges — they produce a graph of connected objects, not a business ontology.</p>
+  <div class="twocol reveal">
+    <div class="tc-card">
+      <h4>Avoid</h4>
+      <ul>
+        <li>Node: Tata</li>
+        <li>Node: Tata407</li>
+        <li>Node: LCV</li>
+        <li>Edge: related_to</li>
+      </ul>
+    </div>
+    <div class="tc-card">
+      <h4>Use instead</h4>
+      <ul>
+        <li>(OEM:Tata_Motors) —MANUFACTURES→ (Vehicle:Tata_407)</li>
+        <li>(Vehicle:Tata_407) —BELONGS_TO→ (Category:LCV)</li>
+        <li>(Category:LCV) —USED_FOR→ (Application:Urban_Distribution)</li>
+        <li>(Vehicle:Tata_407) —COMPETES_WITH→ (Vehicle:Mahindra_Bolero)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subhead reveal"><span class="n">9.5</span>Customer sentiment feeds the graph, not a separate dashboard</div>
+  <div class="flow-vert reveal">
+    <div class="fnode">Social Post</div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Sentiment Analysis</div>
+    <div class="frow">
+      <div class="fnode">Positive</div>
+      <div class="fnode">Negative</div>
+      <div class="fnode">Neutral</div>
+    </div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Aspect Extraction</div>
+    <div class="frow">
+      <div class="fnode">Mileage</div>
+      <div class="fnode">Payload</div>
+      <div class="fnode">Comfort</div>
+      <div class="fnode">Service</div>
+      <div class="fnode">Reliability</div>
+    </div>
+    <div class="farrow">↓</div>
+    <div class="fnode">Entity Linking</div>
+    <div class="farrow">↓</div>
+    <div class="fnode accent">Tata 407 node</div>
+  </div>
+  <p class="lede reveal" style="font-size:15.5px;">Attached directly to the vehicle node: <span class="mono-inline">has_sentiment → Negative</span>, <span class="mono-inline">sentiment_on → Service</span>, <span class="mono-inline">sentiment_score → X</span>. This lets the Product Portfolio Agent answer: <em>"Customers generally like the payload capability of Tata 407 but sentiment around service is weaker"</em> — with the answer traceable back to the exact product node.</p>
+
+  <div class="subhead reveal"><span class="n">9.6</span>Priority ordering — P0 to P3</div>
+  <table class="rtable compact reveal">
+    <thead><tr><th>Priority</th><th>Focus</th><th>Items</th></tr></thead>
+    <tbody>
+      <tr><td>P0 — Core architecture</td><td>Foundation</td><td>LangGraph licensing/fit · LangGraph + Neo4j POC · Query-flow design · Meaningful business question set · KG ontology/naming standard</td></tr>
+      <tr><td>P1 — Intelligence</td><td>Reasoning layer</td><td>Meaningful relationships · Neo4j GDS / graph analytics · GraphRAG integration · Competitive/business decision engine</td></tr>
+      <tr><td>P2 — Customer intelligence</td><td>Sentiment</td><td>Social sentiment · Aspect-based sentiment · Sentiment → Neo4j entity linking</td></tr>
+      <tr><td>P3 — Advanced UX</td><td>Visualization</td><td>KG visualization · 3D vehicle view · Exploded parts view · Branded interactive product popups</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal">
+    <div class="cal-tag">Why this order matters</div>
+    <p>This ordering prevents the Product Portfolio Agent from spending time on the <strong>3D/UI layer before the underlying knowledge model and agentic reasoning are correct.</strong> Get P0 and P1 right first — the visualization layer is only as good as the graph and reasoning underneath it.</p>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources">
+  <div class="section-head reveal">
+    <h2>Sources &amp;<br>references</h2>
+    <div class="section-num">10 / CITATIONS</div>
+  </div>
+  <p class="lede reveal">This report synthesizes two research Q&amp;A documents on NetworkX, Neo4j, Neo4j GDS, and GraphRAG as applied to the Product Portfolio Agent project, cross-referenced against current NetworkX and Neo4j documentation.</p>
+  <ul class="src-list reveal-stagger">
+    <li><a href="https://networkx.org/documentation/stable/reference/index.html" target="_blank" rel="noopener">NetworkX 3.6.1 — Reference documentation</a></li>
+    <li><a href="https://networkx.org/documentation/stable/reference/introduction.html" target="_blank" rel="noopener">NetworkX — Introduction to graph classes</a></li>
+    <li><a href="https://www.neo4j.com/docs/operations-manual/current/introduction/" target="_blank" rel="noopener">Neo4j Operations Manual — Introduction</a></li>
+    <li><a href="https://neo4j.com/product/neo4j-graph-database/scalability/" target="_blank" rel="noopener">Neo4j — Graph Database Scalability</a></li>
+    <li><a href="https://neo4j.com/docs/operations-manual/current/scalability/concepts/" target="_blank" rel="noopener">Neo4j Operations Manual — Scalability concepts</a></li>
+    <li><a href="https://www.tatamotors.com/commercial-vehicles/" target="_blank" rel="noopener">Tata Motors — Commercial vehicles portfolio</a></li>
+  </ul>
+</section>
+
+<!-- ============ CLOSE ============ -->
+<section class="close-section reveal" id="future">
+  <span class="eyebrow">Closing note</span>
+  <h2>Neo4j is the graph.<br>NetworkX is <span class="accent">how you think about it.</span></h2>
+  <p class="lede" style="margin-top:28px;">For Product Portfolio Agent: Neo4j for the persistent knowledge graph, NetworkX for Python-side graph analysis, GDS for production-scale algorithms, and GraphRAG to tie retrieval and reasoning together — with the LLM turning graph evidence into a business answer.</p>
+</section>
+
+<footer>
+  <div>© NetworkX vs Neo4j Deep Dive · Tata Motors Digital AI Labs — Product Portfolio Agent</div>
+  <div>Author — Shounak Shelke</div>
+  <div>Sources: NetworkX Docs · Neo4j Docs · Tata Motors</div>
+</footer>
+
+<script>
+document.addEventListener('mousemove', e=>{
+  document.getElementById('coord').textContent = `X: ${String(e.clientX).padStart(4,'0')} · Y: ${String(e.clientY).padStart(4,'0')}`;
+});
+
+window.addEventListener('load', ()=>{ document.getElementById('hero-section').classList.add('in'); });
+
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  document.getElementById('progressRail').style.width = pct+'%';
+});
+
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){ en.target.classList.add('in'); }
+  });
+},{threshold:0.15});
+document.querySelectorAll('.reveal,.reveal-stagger').forEach(el=>io.observe(el));
+
+document.querySelectorAll('.reveal-stagger').forEach(group=>{
+  Array.from(group.children).forEach((child,i)=>{ child.style.transitionDelay = (i*0.08)+'s'; });
+});
+
+const sections = [...document.querySelectorAll('section[id]')];
+const navA = document.querySelectorAll('.navlinks a');
+const minimap = document.getElementById('minimap');
+sections.forEach((s)=>{
+  const btn = document.createElement('button');
+  btn.dataset.target = s.id;
+  const label = document.createElement('span');
+  label.className='mm-label';
+  label.textContent = s.id;
+  btn.appendChild(label);
+  btn.addEventListener('click', ()=> s.scrollIntoView({behavior:'smooth'}));
+  minimap.appendChild(btn);
+});
+const mmButtons = minimap.querySelectorAll('button');
+const navIO = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const id = en.target.id;
+      navA.forEach(a=> a.classList.toggle('active', a.dataset.sec===id));
+      mmButtons.forEach(b=> b.classList.toggle('active', b.dataset.target===id));
+    }
+  });
+},{threshold:0.4});
+sections.forEach(s=>navIO.observe(s));
+</script>
+</body>
+</html>

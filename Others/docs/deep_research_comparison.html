@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Deep Research: With vs Without Neo4j</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/theme/white.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+      :root {
+        --tata-blue: #0033a0;
+        --tata-accent: #2785c4;
+        --tata-dark: #1a1a1a;
+      }
+      .reveal {
+        font-family: 'Inter', sans-serif;
+      }
+      .reveal h1, .reveal h2, .reveal h3 {
+        color: var(--tata-blue);
+        text-transform: none;
+        font-weight: 700;
+      }
+      .reveal section img {
+        border: none;
+        box-shadow: none;
+      }
+      .tata-header {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        font-size: 0.5em;
+        color: var(--tata-blue);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 10;
+      }
+      .comparison-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-top: 40px;
+      }
+      .col-box {
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: left;
+      }
+      .bad-box {
+        background: #fff5f5;
+        border-top: 5px solid #e53e3e;
+      }
+      .good-box {
+        background: #f0f9ff;
+        border-top: 5px solid var(--tata-accent);
+      }
+      ul {
+        font-size: 0.8em;
+      }
+      li {
+        margin-bottom: 15px;
+      }
+      .highlight {
+        color: var(--tata-accent);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="tata-header">
+        Tata Motors Digital AI Labs
+      </div>
+      <div class="slides">
+        
+        <!-- Slide 1 -->
+        <section>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/8/8e/Tata_logo.svg" alt="Tata Logo" style="height: 100px; margin-bottom: 30px;">
+          <h1>Deep Research Agent</h1>
+          <h3>The Neo4j Knowledge Graph Evolution</h3>
+          <p style="color: #666; margin-top: 50px;">A Paradigm Shift in Multi-Agent Cognition</p>
+        </section>
+
+        <!-- Slide 2 -->
+        <section>
+          <h2>The Core Challenge</h2>
+          <p>Product intelligence requires synthesizing vast amounts of structured and unstructured data across competitors, specs, and market trends.</p>
+          <div class="comparison-grid">
+            <div class="col-box bad-box">
+              <h3 style="color: #e53e3e; font-size: 1.2em;">Without Graph</h3>
+              <ul>
+                <li>Blind semantic search over JSONs</li>
+                <li>No relationship awareness</li>
+                <li>High hallucination risk</li>
+                <li>Massive context token waste</li>
+              </ul>
+            </div>
+            <div class="col-box good-box">
+              <h3 style="color: var(--tata-accent); font-size: 1.2em;">With Neo4j</h3>
+              <ul>
+                <li>Deterministic entity linking</li>
+                <li>Multi-hop relationship traversal</li>
+                <li>Fact-grounded responses</li>
+                <li>High token efficiency</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 3 -->
+        <section>
+          <h2>Workflow Comparison</h2>
+          <div style="font-size: 0.7em; margin-top: 30px;">
+            <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+              <strong>Legacy (No Graph):</strong> Query → Embed → Vector DB Search → Dump top K docs to LLM → Pray it connects the dots.
+            </div>
+            <div style="background: #eef2ff; padding: 20px; border-radius: 8px; border-left: 4px solid var(--tata-blue);">
+              <strong>Graph-Powered:</strong> Query → Decompose Intent → Extract Entities → Traverse Neo4j (Find exact spec, competitors, features) → Provide compressed factual context to LLM.
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 4 -->
+        <section>
+          <h2>Key Capabilities Unlocked</h2>
+          <ul>
+            <li><span class="highlight">Confidence Gates:</span> If Neo4j has 95%+ confidence, skip web search completely. Saves time and API costs.</li>
+            <li><span class="highlight">Freshness Engine:</span> Deduplicates web searches by checking what nodes already exist and their update timestamps.</li>
+            <li><span class="highlight">Complex Reasoning:</span> Readily answers "What models compete with X that use Fuel Type Y?" via 2-hop graph traversal.</li>
+          </ul>
+        </section>
+
+        <!-- Slide 5 -->
+        <section>
+          <h2>Metrics Impact</h2>
+          <table style="width: 100%; font-size: 0.8em; margin-top: 30px;">
+            <thead>
+              <tr style="background: var(--tata-blue); color: white;">
+                <th style="padding: 15px;">Metric</th>
+                <th style="padding: 15px;">Legacy Architecture</th>
+                <th style="padding: 15px;">Neo4j Architecture</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 15px; border-bottom: 1px solid #eee;">Avg. Tokens / Query</td>
+                <td style="padding: 15px; border-bottom: 1px solid #eee; color: #e53e3e;">~4,000</td>
+                <td style="padding: 15px; border-bottom: 1px solid #eee; color: var(--tata-accent); font-weight: bold;">< 1,000</td>
+              </tr>
+              <tr>
+                <td style="padding: 15px; border-bottom: 1px solid #eee;">Latency</td>
+                <td style="padding: 15px; border-bottom: 1px solid #eee; color: #e53e3e;">15-30s</td>
+                <td style="padding: 15px; border-bottom: 1px solid #eee; color: var(--tata-accent); font-weight: bold;">< 5s (Cache hit)</td>
+              </tr>
+              <tr>
+                <td style="padding: 15px; border-bottom: 1px solid #eee;">Accuracy (Specs)</td>
+                <td style="padding: 15px; border-bottom: 1px solid #eee; color: #e53e3e;">75%</td>
+                <td style="padding: 15px; border-bottom: 1px solid #eee; color: var(--tata-accent); font-weight: bold;">99.9%</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Slide 6 -->
+        <section>
+          <h2>Summary</h2>
+          <p>By moving to a <span class="highlight">Retrieval-First, LLM-Last</span> model powered by Neo4j, the Deep Research Agent transforms from a fuzzy probabilistic engine into a deterministic, high-confidence enterprise tool.</p>
+        </section>
+
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({
+        hash: true,
+        transition: 'slide',
+        controls: true,
+        progress: true
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "manufacturer": "Tata Motors Commercial Vehicles",
+  "product_name": "Tata Ultra E.12",
+  "category": "Electric truck",
+  "original_category": "",
+  "normalized_category": "",
+  "parent_category": "",
+  "category_code": "",
+  "vehicle_type": "Battery electric medium truck",
+  "attributes": {
+    "Powertrain": {
+      "value": "Battery electric",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "evidence_weight": 80,
+      "evidence_text": "Tata Trucks.ev range covers multiple commercial vehicle classes.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Use Cases": {
+      "value": "Urban and regional clean logistics",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "evidence_weight": 72,
+      "evidence_text": "Tata positions electric trucks for sustainable commercial transport.",
+      "verification_status": "PARTIAL",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    }
+  },
+  "use_cases": [
+    "Urban logistics",
+    "Regional distribution"
+  ],
+  "features": [
+    "Electric truck platform"
+  ],
+  "source_url": "https://trucks.tatamotors.com/trucks-launch",
+  "extraction_timestamp": "2026-07-19T20:45:11.579868Z",
+  "extraction_evidence_weight": 80,
+  "classification_confidence": 0
+}

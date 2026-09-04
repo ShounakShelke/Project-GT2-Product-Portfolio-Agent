@@ -1,0 +1,78 @@
+{
+  "manufacturer": "Tata Motors Commercial Vehicles",
+  "product_name": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+  "category": "OEM portfolio",
+  "original_category": "",
+  "normalized_category": "",
+  "parent_category": "",
+  "category_code": "",
+  "vehicle_type": "Commercial vehicle portfolio",
+  "attributes": {
+    "Powertrain": {
+      "value": "Battery electric",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "evidence_weight": 82,
+      "evidence_text": "Tata Trucks official launch source. Tata launched Tata Trucks.ev, India's widest electric truck range, based on I-MOEV Architecture - Intelligent Modular Electric Vehicle Architecture, as part of a next-generation portfolio spanning 7 to 55 tonnes.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Use Cases": {
+      "value": "Commercial mobility",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "evidence_weight": 82,
+      "evidence_text": "Tata Trucks official launch source. Tata launched Tata Trucks.ev, India's widest electric truck range, based on I-MOEV Architecture - Intelligent Modular Electric Vehicle Architecture, as part of a next-generation portfolio spanning 7 to 55 tonnes.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Strategy Signal": {
+      "value": "Official source confirms commercial vehicle portfolio presence.",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "evidence_weight": 80,
+      "evidence_text": "Tata Trucks official launch source. Tata launched Tata Trucks.ev, India's widest electric truck range, based on I-MOEV Architecture - Intelligent Modular Electric Vehicle Architecture, as part of a next-generation portfolio spanning 7 to 55 tonnes.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "GVW/GTW": {
+      "value": "ev, India's widest electric truck range, based on I-MOEV Architecture - Intelligent Modular Electric Vehicle Architecture, as part of a next-generation portfolio spanning 7 to 55 tonnes",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "evidence_weight": 78,
+      "evidence_text": "Tata Trucks official launch source. Tata launched Tata Trucks.ev, India's widest electric truck range, based on I-MOEV Architecture - Intelligent Modular Electric Vehicle Architecture, as part of a next-generation portfolio spanning 7 to 55 tonnes.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    }
+  },
+  "use_cases": [
+    "Commercial mobility"
+  ],
+  "features": [
+    "Electric mobility signal"
+  ],
+  "source_url": "https://trucks.tatamotors.com/trucks-launch",
+  "extraction_timestamp": "2026-07-19T20:45:11.579868Z",
+  "extraction_evidence_weight": 82,
+  "classification_confidence": 0
+}

@@ -6,10 +6,9 @@ from PIL import Image
 
 from app.core.database import SessionLocal, init_db
 from app.schemas.enums import SourceLevel, SourceType
-from app.agents.conflict_resolution import ConflictResolutionAgent
-from app.agents.reader import PDFReader
-from app.agents.report_agent import ReportAgent
-from app.agents.validation import FactValidator
+from app.agents.discovery import PDFReader
+from app.agents.orchestrator import ConflictResolutionAgent, FactValidator
+from app.agents.report import ReportAgent
 from app.schemas.research import (
     DiscoveredSource,
     ExtractedProduct,

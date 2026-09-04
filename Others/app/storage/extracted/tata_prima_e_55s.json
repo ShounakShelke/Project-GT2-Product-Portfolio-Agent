@@ -1,0 +1,66 @@
+{
+  "manufacturer": "Tata Motors Commercial Vehicles",
+  "product_name": "Tata Prima E.55S",
+  "category": "Electric prime mover",
+  "original_category": "",
+  "normalized_category": "",
+  "parent_category": "",
+  "category_code": "",
+  "vehicle_type": "Battery electric tractor",
+  "attributes": {
+    "Powertrain": {
+      "value": "Battery electric",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "evidence_weight": 86,
+      "evidence_text": "Tata launched Tata Trucks.ev based on I-MOEV architecture.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Use Cases": {
+      "value": "Zero-emission freight transport",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "evidence_weight": 82,
+      "evidence_text": "Tata electric truck announcements focus on freight decarbonisation.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "GVW/GTW": {
+      "value": "55-tonne class indicated by E.55S naming and official fleet delivery announcements",
+      "source": "https://trucks.tatamotors.com/trucks-launch",
+      "evidence_weight": 70,
+      "evidence_text": "Official Tata materials reference Prima E.55S in electric truck portfolio context.",
+      "verification_status": "PARTIAL",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    }
+  },
+  "use_cases": [
+    "Zero-emission freight",
+    "Fleet decarbonisation"
+  ],
+  "features": [
+    "I-MOEV architecture",
+    "Electric prime mover"
+  ],
+  "source_url": "https://trucks.tatamotors.com/trucks-launch",
+  "extraction_timestamp": "2026-07-19T20:45:11.579868Z",
+  "extraction_evidence_weight": 86,
+  "classification_confidence": 0
+}

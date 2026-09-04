@@ -1,0 +1,338 @@
+{
+  "query": "Compare Volvo FM Electric and Scania 45R Electric",
+  "answer": "### Answer\nVolvo FM Electric and Scania 45R Electric both address electric heavy-duty transport, but the decision is not simply a battery-versus-range comparison. Volvo FM Electric reads as a defined OEM product package for regional and urban freight applications, while Scania 45R Electric reads as a configurable heavy-duty electric option where cab, battery, machine, and GTW choices shape final fleet fit.\n\n| Specification | Volvo FM Electric | Scania 45R Electric |\n|---|---|---|\n| Powertrain | Battery electric | Battery electric |\n| Power | Up to 540 kW total output | Up to 450 kW continuous with EM C3-6 |\n| Transmission | I-Shift transmission for electric trucks | N/A (not verified) |\n| Battery Capacity | 360-540 kWh, 4-6 batteries | Up to 560 kWh usable capacity |\n| Usable Battery Energy | Up to 460 kWh | N/A (not verified) |\n| Range | Up to 470 km | Up to 360 km at 64 t GTW or higher at lower GTW |\n| Charging | CCS 350 kW, 20-80% in around 65 min | CCS2 375 kW/500 A DC |\n| GVW/GTW | Gross Combination Weight up to 65 tonnes | Technical GTW max 74 t |\n| Payload | 23.8 | 74 |\n| Cab Options | N/A (not verified) | R cab available |\n| Use Cases | Regional distribution, Urban high-capacity transport, Container transport, Crane services | Regional haul, Heavy distribution, Configured fleet operations |\n| GVW | 44 | 64 |\n| Price | 70.35 | 1.5 |\n\nOperationally, Volvo FM Electric is easier to evaluate as a complete regional transport solution because range, charging, battery capacity, and GCW are tied clearly to the product. Scania 45R Electric has strong heavy-duty flexibility, especially where a fleet values high usable battery capacity and GTW capability, but the buyer must validate the selected configuration carefully before comparing it one-to-one with Volvo.\nStrengths and limitations: Volvo FM Electric offers clearer procurement visibility for route planning, charging design, and regional freight deployment, while its final business case still depends on payload, charging access, and route regularity. Scania 45R Electric offers configuration breadth and heavy-duty potential, but its practical advantage depends on whether the chosen Scania setup matches the buyer's route weight, charger availability, and expansion plan. Recommendation: choose Volvo FM Electric when the priority is a more directly documented regional electric truck package. Choose Scania 45R Electric when the operation needs more configuration flexibility and the fleet team can validate the exact Scania battery, cab, charging, and GTW setup before procurement.",
+  "executiveSummary": "### Answer\nVolvo FM Electric and Scania 45R Electric both address electric heavy-duty transport, but the decision is not simply a battery-versus-range comparison. Volvo FM Electric reads as a defined OEM product package for regional and urban freight applications, while Scania 45R Electric reads as a configurable heavy-duty electric option where cab, battery, machine, and GTW choices shape final fleet fit.\n\n| Specification | Volvo FM Electric | Scania 45R Electric |\n|---|---|---|\n| Powertrain | Battery electric | Battery electric |\n| Power | Up to 540 kW total output | Up to 450 kW continuous with EM C3-6 |\n| Transmission | I-Shift transmission for electric trucks | N/A (not verified) |\n| Battery Capacity | 360-540 kWh, 4-6 batteries | Up to 560 kWh usable capacity |\n| Usable Battery Energy | Up to 460 kWh | N/A (not verified) |\n| Range | Up to 470 km | Up to 360 km at 64 t GTW or higher at lower GTW |\n| Charging | CCS 350 kW, 20-80% in around 65 min | CCS2 375 kW/500 A DC |\n| GVW/GTW | Gross Combination Weight up to 65 tonnes | Technical GTW max 74 t |\n| Payload | 23.8 | 74 |\n| Cab Options | N/A (not verified) | R cab available |\n| Use Cases | Regional distribution, Urban high-capacity transport, Container transport, Crane services | Regional haul, Heavy distribution, Configured fleet operations |\n| GVW | 44 | 64 |\n| Price | 70.35 | 1.5 |\n\nOperationally, Volvo FM Electric is easier to evaluate as a complete regional transport solution because range, charging, battery capacity, and GCW are tied clearly to the product. Scania 45R Electric has strong heavy-duty flexibility, especially where a fleet values high usable battery capacity and GTW capability, but the buyer must validate the selected configuration carefully before comparing it one-to-one with Volvo.\nStrengths and limitations: Volvo FM Electric offers clearer procurement visibility for route planning, charging design, and regional freight deployment, while its final business case still depends on payload, charging access, and route regularity. Scania 45R Electric offers configuration breadth and heavy-duty potential, but its practical advantage depends on whether the chosen Scania setup matches the buyer's route weight, charger availability, and expansion plan. Recommendation: choose Volvo FM Electric when the priority is a more directly documented regional electric truck package. Choose Scania 45R Electric when the operation needs more configuration flexibility and the fleet team can validate the exact Scania battery, cab, charging, and GTW setup before procurement.",
+  "keyFindings": [
+    {
+      "label": "Products",
+      "a": "Volvo FM Electric",
+      "b": "Scania 45R Electric"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Battery electric",
+      "b": "Battery electric"
+    },
+    {
+      "label": "Power",
+      "a": "Up to 540 kW total output",
+      "b": "Up to 450 kW continuous with EM C3-6"
+    },
+    {
+      "label": "Transmission",
+      "a": "I-Shift transmission for electric trucks",
+      "b": "REJECT"
+    },
+    {
+      "label": "Battery Capacity",
+      "a": "360-540 kWh, 4-6 batteries",
+      "b": "Up to 560 kWh usable capacity"
+    },
+    {
+      "label": "Usable Battery Energy",
+      "a": "Up to 460 kWh",
+      "b": "REJECT"
+    },
+    {
+      "label": "Range",
+      "a": "Up to 470 km",
+      "b": "Up to 360 km at 64 t GTW or higher at lower GTW"
+    },
+    {
+      "label": "Charging",
+      "a": "CCS 350 kW, 20-80% in around 65 min",
+      "b": "CCS2 375 kW/500 A DC"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "Gross Combination Weight up to 65 tonnes",
+      "b": "Technical GTW max 74 t"
+    },
+    {
+      "label": "Payload",
+      "a": "23.8",
+      "b": "74"
+    },
+    {
+      "label": "Cab Options",
+      "a": "REJECT",
+      "b": "R cab available"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Grocery deliveries, container transport, crane services, urban and regional operations",
+      "b": "REJECT"
+    },
+    {
+      "label": "GVW",
+      "a": "44",
+      "b": "64"
+    },
+    {
+      "label": "Price",
+      "a": "70.35",
+      "b": "1.5"
+    }
+  ],
+  "comparisonHeaders": [
+    "Volvo FM Electric",
+    "Scania 45R Electric"
+  ],
+  "advantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "Electric driveline",
+        "I-Shift electric transmission",
+        "Dedicated electromobility services"
+      ]
+    },
+    {
+      "entity": "Scania 45R Electric",
+      "points": [
+        "R cab option",
+        "Fast charging",
+        "High usable battery capacity"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Volvo FM Electric",
+      "points": [
+        "N/A (not verified)"
+      ]
+    },
+    {
+      "entity": "Scania 45R Electric",
+      "points": [
+        "N/A (not verified)"
+      ]
+    }
+  ],
+  "recommendation": "Best fit from available evidence: Volvo FM Electric. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Volvo | Verified evidence available | Volvo FM Electric | Can be evaluated |\n| Scania | Verified evidence available | Scania 45R Electric | Can be evaluated |\n\nLead reason: use-cases Regional distribution, Urban high-capacity transport, Container transport, Crane services; range Up to 470 km; battery 360-540 kWh, 4-6 batteries; charging CCS 350 kW, 20-80% in around 65 min.",
+  "sources": [
+    {
+      "title": "Volvo FM Electric Product Page",
+      "url": "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+      "official": true,
+      "snippet": "Volvo FM Electric specifications list gross combination weight up to 65 tonnes, battery capacity 360-540 kWh, range up to 470 km, and CCS charging at 350 kW from 20-80% in around 65 minutes.",
+      "publishedAt": "11/10/24",
+      "lastUpdatedAt": "30/05/25",
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 10
+    },
+    {
+      "title": "Web Search (Tavily)",
+      "url": "Web Search (Tavily)",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Scania Group - Electric trucks",
+      "url": "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
+      "official": true,
+      "snippet": "Scania lists battery-electric truck technical specifications including power, batteries, charging, range and GTW.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 8
+    },
+    {
+      "title": "Volvo Trucks - Official Website",
+      "url": "https://volvotrucks.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Scania - Official Website",
+      "url": "https://scania.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "Volvo Trucks",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Volvo FM Electric"
+      ],
+      "sourcesFound": 3,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    },
+    {
+      "oem": "Scania",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Scania 45R Electric"
+      ],
+      "sourcesFound": 2,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 16,
+    "exactResultsFound": 2,
+    "vectorResultsFound": 5,
+    "graphResultsFound": 2,
+    "sourceCount": 5,
+    "productCount": 2
+  },
+  "researchId": "6da74e25-7463-4639-bfa6-2d8dc8d5467c",
+  "researchInsights": [],
+  "competitiveBenchmark": [
+    {
+      "product": "Volvo FM Electric",
+      "competitors": [
+        "Scania R-Series",
+        "Mercedes Actros",
+        "MAN TGX"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "GVW/GTW: Gross Combination Weight up to 65 tonnes",
+        "Powertrain: Battery electric",
+        "Range: Up to 470 km",
+        "Charging: CCS 350 kW, 20-80% in around 65 min"
+      ],
+      "disadvantages": [
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.volvotrucks.com/en-en/trucks/electric/volvo-fm-electric.html",
+        "Web Search (Tavily)"
+      ]
+    },
+    {
+      "product": "Scania 45R Electric",
+      "competitors": [
+        "Volvo FM Electric"
+      ],
+      "marketPosition": "Emerging electric commercial vehicle with zero-emission positioning for urban and regulated corridors",
+      "advantages": [
+        "GVW/GTW: Technical GTW max 74 t",
+        "Powertrain: Battery electric",
+        "Range: Up to 360 km at 64 t GTW or higher at lower GTW",
+        "Charging: CCS2 375 kW/500 A DC"
+      ],
+      "disadvantages": [
+        "Primary Application not resolved \u2014 OEM confirmation required before shortlisting"
+      ],
+      "sources": [
+        "https://www.scania.com/group/en/home/products-and-services/trucks/battery-electric-truck.html",
+        "Web Search (Tavily)"
+      ]
+    }
+  ],
+  "procurementAnalysis": [
+    {
+      "entity": "Volvo FM Electric",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 100,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Scania 45R Electric",
+      "operationalFitScore": 70,
+      "commercialFitScore": 60,
+      "scalabilityScore": 100,
+      "riskScore": 35,
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "riskAnalysis": [
+    {
+      "entity": "Volvo FM Electric",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    },
+    {
+      "entity": "Scania 45R Electric",
+      "overallRisk": "Low",
+      "unresolvedFields": [
+        "Primary Application"
+      ],
+      "inferredFields": [],
+      "notes": [
+        "The following procurement-critical fields could not be resolved from available sources and require direct OEM or dealer confirmation: Primary Application.",
+        "Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment."
+      ]
+    }
+  ],
+  "trustScore": 84,
+  "decisionSummary": [
+    {
+      "entity": "Volvo FM Electric",
+      "recommendation": "Best fit from available evidence: Volvo FM Electric. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Volvo | Verified evidence available | Volvo FM Electric | Can be evaluated |\n| Scania | Verified evidence available | Scania 45R Electric | Can be evaluated |\n\nLead reason: use-cases Regional distribution, Urban high-capacity transport, Container transport, Crane services; range Up to 470 km; battery 360-540 kWh, 4-6 batteries; charging CCS 350 kW, 20-80% in around 65 min.",
+      "decisionScore": 54,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 100/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    },
+    {
+      "entity": "Scania 45R Electric",
+      "recommendation": "Best fit from available evidence: Volvo FM Electric. All requested OEMs have usable evidence, so the comparison can use available products directly.\n\n| OEM | Evidence Status | Products Evaluated | Procurement Use |\n|---|---|---|---|\n| Volvo | Verified evidence available | Volvo FM Electric | Can be evaluated |\n| Scania | Verified evidence available | Scania 45R Electric | Can be evaluated |\n\nLead reason: use-cases Regional distribution, Urban high-capacity transport, Container transport, Crane services; range Up to 470 km; battery 360-540 kWh, 4-6 batteries; charging CCS 350 kW, 20-80% in around 65 min.",
+      "decisionScore": 54,
+      "trustScore": 84,
+      "rationale": "Operational fitness score of 70/100 reflects the degree to which application, payload, and GVW data are documented.  Critical procurement blockers remain unresolved: Primary Application. These must be confirmed with the OEM before the vehicle can be shortlisted.  Commercial fitness score of 60/100 reflects pricing, powertrain, and service-network documentation completeness.  Service network coverage has not been documented for this vehicle; verify OEM dealer and after-sales infrastructure in target operating regions before committing to a purchase or fleet deployment.  Overall risk is rated Low (risk score: 35/100). Scalability score: 100/100.",
+      "blockers": [
+        "Primary Application"
+      ]
+    }
+  ],
+  "conflictRecords": []
+}

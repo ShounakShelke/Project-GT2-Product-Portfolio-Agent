@@ -1,4 +1,4 @@
-﻿"""
+"""
 Predefined Cypher query templates for GT2 Knowledge Graph retrieval.
 """
 
@@ -51,16 +51,18 @@ CYPHER_TEMPLATES: Dict[str, str] = {
 
     "query_text_lookup": """
     MATCH (n)
-    WHERE any(value IN [n.name, n.model_name, n.product_name, n.manufacturer, n.oem]
-              WHERE value IS NOT NULL AND toLower(toString(value)) CONTAINS toLower($query))
+    WHERE (n.name IS NOT NULL AND toLower(toString(n.name)) CONTAINS toLower($query))
+       OR (n.description IS NOT NULL AND toLower(toString(n.description)) CONTAINS toLower($query))
+       OR (n.oem IS NOT NULL AND toLower(toString(n.oem)) CONTAINS toLower($query))
+       OR (n.manufacturer IS NOT NULL AND toLower(toString(n.manufacturer)) CONTAINS toLower($query))
     RETURN n
     LIMIT 25
     """,
 
     "product_profile_by_name": """
     MATCH (p)
-    WHERE any(value IN [p.name, p.model_name, p.product_name]
-              WHERE value IS NOT NULL AND toLower(toString(value)) CONTAINS toLower($product))
+    WHERE (p.name IS NOT NULL AND toLower(toString(p.name)) CONTAINS toLower($product))
+       OR (p.description IS NOT NULL AND toLower(toString(p.description)) CONTAINS toLower($product))
     OPTIONAL MATCH (p)-[r]-(m)
     RETURN p, collect({relationship: type(r), node: properties(m)}) AS related
     LIMIT 10
@@ -68,8 +70,9 @@ CYPHER_TEMPLATES: Dict[str, str] = {
 
     "portfolio_by_oem": """
     MATCH (o)
-    WHERE any(value IN [o.name, o.manufacturer, o.oem]
-              WHERE value IS NOT NULL AND toLower(toString(value)) CONTAINS toLower($manufacturer))
+    WHERE (o.name IS NOT NULL AND toLower(toString(o.name)) CONTAINS toLower($manufacturer))
+       OR (o.oem IS NOT NULL AND toLower(toString(o.oem)) CONTAINS toLower($manufacturer))
+       OR (o.manufacturer IS NOT NULL AND toLower(toString(o.manufacturer)) CONTAINS toLower($manufacturer))
     OPTIONAL MATCH (o)-[r]-(p)
     RETURN o, collect({relationship: type(r), product: properties(p)}) AS products
     LIMIT 10
@@ -78,8 +81,8 @@ CYPHER_TEMPLATES: Dict[str, str] = {
     "comparison_by_products": """
     MATCH (p)
     WHERE any(name IN $products
-              WHERE any(value IN [p.name, p.model_name, p.product_name]
-                        WHERE value IS NOT NULL AND toLower(toString(value)) CONTAINS toLower(name)))
+              WHERE (p.name IS NOT NULL AND toLower(toString(p.name)) CONTAINS toLower(name))
+                 OR (p.description IS NOT NULL AND toLower(toString(p.description)) CONTAINS toLower(name)))
     OPTIONAL MATCH (p)-[r]-(m)
     RETURN p, collect({relationship: type(r), node: properties(m)}) AS related
     LIMIT 20

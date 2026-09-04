@@ -1,0 +1,66 @@
+{
+  "manufacturer": "ASHOK LEYLAND LIMITED",
+  "product_name": "Ashok Leyland Light Commercial Vehicles",
+  "category": "LCV portfolio",
+  "original_category": "",
+  "normalized_category": "",
+  "parent_category": "",
+  "category_code": "",
+  "vehicle_type": "Light commercial vehicles",
+  "attributes": {
+    "Powertrain": {
+      "value": "REJECT",
+      "source": "https://ashokleyland.com/in/aboutus",
+      "evidence_weight": 82,
+      "evidence_text": "Ashok Leyland official about-us source. Ashok Leyland Limited is described as a major commercial vehicle manufacturer and bus manufacturer with a diversified commercial vehicle portfolio. The source describes products suitable for a wide range of applications and says the company",
+      "verification_status": "REJECT",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Use Cases": {
+      "value": "Last-mile delivery, Urban logistics, Regional distribution",
+      "source": "https://ashokleyland.com/in/aboutus",
+      "evidence_weight": 82,
+      "evidence_text": "Ashok Leyland official about-us source. Ashok Leyland Limited is described as a major commercial vehicle manufacturer and bus manufacturer with a diversified commercial vehicle portfolio. The source describes products suitable for a wide range of applications and says the company",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Strategy Signal": {
+      "value": "Portfolio positioned around broad application coverage.",
+      "source": "https://ashokleyland.com/in/aboutus",
+      "evidence_weight": 80,
+      "evidence_text": "Ashok Leyland official about-us source. Ashok Leyland Limited is described as a major commercial vehicle manufacturer and bus manufacturer with a diversified commercial vehicle portfolio. The source describes products suitable for a wide range of applications and says the company",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    }
+  },
+  "use_cases": [
+    "Last-mile delivery",
+    "Urban logistics",
+    "Regional distribution"
+  ],
+  "features": [
+    "Local operating-condition fit"
+  ],
+  "source_url": "https://ashokleyland.com/in/aboutus",
+  "extraction_timestamp": "2026-07-19T20:42:43.829628Z",
+  "extraction_evidence_weight": 82,
+  "classification_confidence": 0
+}

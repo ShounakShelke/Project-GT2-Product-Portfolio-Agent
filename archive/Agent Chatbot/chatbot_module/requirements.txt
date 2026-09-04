@@ -1,6 +1,0 @@
-fastapi
-pydantic
-neo4j
-duckduckgo_search
-tavily-python
-langchain

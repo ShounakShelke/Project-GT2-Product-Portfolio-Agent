@@ -1,0 +1,225 @@
+{
+  "query": "Show all electric trucks offered by Tata Motors",
+  "answer": "### Answer\nTata Motors Commercial Vehicles currently appears in DRAF's commercial-vehicle evidence set with 4 vehicles spanning freight, logistics, and electrification use cases. The portfolio is best understood by duty cycle rather than as a simple model list.\n\nFor city distribution and last-mile movement, Tata Ultra E.12, Tata Ace EV are the most relevant entries. These vehicles matter for fleet operators that care about route density, loading frequency, and urban delivery economics.\n\nThe electrification signal is visible through Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio. That positions the OEM for gradual fleet transition where depot charging, route predictability, and customer sustainability requirements are strong enough to support EV adoption.\n\nOverall, this portfolio should be treated as a commercial mobility map: shortlist vehicles by mission first, then validate payload, GVW, range, energy/fuel strategy, service coverage, and pricing before procurement.",
+  "executiveSummary": "### Answer\nTata Motors Commercial Vehicles currently appears in DRAF's commercial-vehicle evidence set with 4 vehicles spanning freight, logistics, and electrification use cases. The portfolio is best understood by duty cycle rather than as a simple model list.\n\nFor city distribution and last-mile movement, Tata Ultra E.12, Tata Ace EV are the most relevant entries. These vehicles matter for fleet operators that care about route density, loading frequency, and urban delivery economics.\n\nThe electrification signal is visible through Tata Prima E.55S, Tata Ultra E.12, Tata Ace EV, Tata Motors Commercial Vehicles Commercial Vehicle Portfolio. That positions the OEM for gradual fleet transition where depot charging, route predictability, and customer sustainability requirements are strong enough to support EV adoption.\n\nOverall, this portfolio should be treated as a commercial mobility map: shortlist vehicles by mission first, then validate payload, GVW, range, energy/fuel strategy, service coverage, and pricing before procurement.",
+  "keyFindings": [
+    {
+      "label": "Tata Prima E.55S",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Tata Ultra E.12",
+      "a": "Battery electric"
+    },
+    {
+      "label": "Tata Ace EV",
+      "a": "EVOGEN battery-electric powertrain"
+    },
+    {
+      "label": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+      "a": "Battery electric"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Powertrain",
+      "a": "Battery electric",
+      "b": "Battery electric"
+    },
+    {
+      "label": "Range",
+      "a": "350",
+      "b": "200"
+    },
+    {
+      "label": "GVW/GTW",
+      "a": "55-tonne class indicated by E.55S naming and official fleet delivery announcements",
+      "b": "REJECT"
+    },
+    {
+      "label": "Payload",
+      "a": "REJECT",
+      "b": "6400"
+    },
+    {
+      "label": "Use Cases",
+      "a": "Zero-emission freight transport",
+      "b": "Urban and regional clean logistics"
+    },
+    {
+      "label": "GVW",
+      "a": "2455",
+      "b": "12"
+    },
+    {
+      "label": "Passengers",
+      "a": "2",
+      "b": "1"
+    },
+    {
+      "label": "Price",
+      "a": "1.10",
+      "b": "15.49"
+    }
+  ],
+  "comparisonHeaders": null,
+  "advantages": [
+    {
+      "entity": "Tata Prima E.55S",
+      "points": [
+        "I-MOEV architecture",
+        "Electric prime mover"
+      ]
+    },
+    {
+      "entity": "Tata Ultra E.12",
+      "points": [
+        "Electric truck platform"
+      ]
+    },
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "EVOGEN powertrain",
+        "Certified 154 km range",
+        "600 kg payload"
+      ]
+    },
+    {
+      "entity": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+      "points": [
+        "Electric mobility signal"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "entity": "Tata Prima E.55S",
+      "points": [
+        "Payload"
+      ]
+    },
+    {
+      "entity": "Tata Ultra E.12",
+      "points": [
+        "N/A (not verified)"
+      ]
+    },
+    {
+      "entity": "Tata Ace EV",
+      "points": [
+        "Charging",
+        "Power",
+        "Torque"
+      ]
+    },
+    {
+      "entity": "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio",
+      "points": [
+        "N/A (not verified)"
+      ]
+    }
+  ],
+  "recommendation": "Tata Ace EV is the best current fit for this query based on verified use-case match: Last-mile delivery, Urban logistics.\n\n| Decision Factor | Assessment |\n|---|---|\n| Range Suitability | 154 km certified range |\n| Charging Suitability | N/A (not verified) |\n| Payload Suitability | 600 kg payload |\n| Infrastructure Fit | N/A (not verified) |\n| Fleet Scalability | Multi-use-case fit: Last-mile delivery, Urban logistics |\n| Evidence Completeness | 9 of 12 fields found |\n\nCheck before procurement: range 154 km certified range, payload 600 kg payload, charging N/A (not verified), GVW/GTW 1,840 kg gross vehicle weight.\n\nAlternative: Tata Ultra E.12 remains relevant for Urban logistics, Regional distribution but wasn't preferred because Tata Ace EV matches the requested duty cycle better.",
+  "sources": [
+    {
+      "title": "Tata Trucks - Next-generation trucks launch",
+      "url": "https://trucks.tatamotors.com/trucks-launch",
+      "official": true,
+      "snippet": "Tata launched Tata Trucks.ev, India's widest electric truck range based on I-MOEV architecture.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 12
+    },
+    {
+      "title": "Web Search (Tavily)",
+      "url": "Web Search (Tavily)",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "Web",
+      "evidenceCount": 14
+    },
+    {
+      "title": "Tata Motors - Tata Ace EV product note",
+      "url": "https://www.tatamotors.com/wp-content/uploads/2023/11/product-note-tata-ace-ev.pdf",
+      "official": true,
+      "snippet": "Official Tata Ace EV product note lists certified range, GVW, payload and EVOGEN powertrain details.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "PDF",
+      "evidenceCount": 6
+    },
+    {
+      "title": "Tata Motors - Tata Ace EV brochure",
+      "url": "https://smalltrucks.tatamotors.com/assets/smalltrucks/files/2025-01/ace_ev_brochure_hr_rgp_lowres.pdf?VersionId=LAT9H7Pg5V8JAUXFIo7na5ymc3bpMwbh",
+      "official": true,
+      "snippet": "Official Tata Ace EV brochure lists battery capacity as 21.3 kWh and payload as 600 kg.",
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": "2026-06-05",
+      "type": "PDF",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Tata Motors Commercial Vehicles - Official Website",
+      "url": "https://tatamotors.com",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    },
+    {
+      "title": "Vahan Dashboard - Government Vehicle Registration Analytics",
+      "url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "official": true,
+      "snippet": null,
+      "publishedAt": null,
+      "lastUpdatedAt": null,
+      "accessedAt": null,
+      "type": "Web",
+      "evidenceCount": 1
+    }
+  ],
+  "oemCoverage": [
+    {
+      "oem": "Tata Motors Commercial Vehicles",
+      "requested": true,
+      "configured": true,
+      "evidenceStatus": "Verified evidence available",
+      "productsEvaluated": [
+        "Tata Prima E.55S",
+        "Tata Ultra E.12",
+        "Tata Ace EV",
+        "Tata Motors Commercial Vehicles Commercial Vehicle Portfolio"
+      ],
+      "sourcesFound": 4,
+      "procurementUse": "Can be evaluated",
+      "notes": "Verified seed evidence is available in the current DRAF knowledge base."
+    }
+  ],
+  "retrievalDiagnostics": {
+    "structuredResultsFound": 0,
+    "exactResultsFound": 0,
+    "vectorResultsFound": 4,
+    "graphResultsFound": 20,
+    "sourceCount": 4,
+    "productCount": 4
+  },
+  "researchId": "c7046cad-ff93-4a34-85f0-ba27d9ad03f2",
+  "researchInsights": [],
+  "competitiveBenchmark": [],
+  "procurementAnalysis": [],
+  "riskAnalysis": [],
+  "trustScore": 85,
+  "decisionSummary": [],
+  "conflictRecords": []
+}

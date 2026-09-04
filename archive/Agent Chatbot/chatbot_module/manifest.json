@@ -1,8 +1,0 @@
-{
-  "module_name": "chatbot_module",
-  "version": "1.0.0",
-  "entrypoint": "main.py",
-  "sqlite_db": "database/sqlite/company_products.db",
-  "neo4j_schema": "database/neo4j/Neo4j_KG.cypher",
-  "knowledge_graph": "database/json/Company_Product_Details_KG.json"
-}

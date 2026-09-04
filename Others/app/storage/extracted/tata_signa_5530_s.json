@@ -1,0 +1,110 @@
+{
+  "manufacturer": "Tata Motors Commercial Vehicles",
+  "product_name": "Tata Signa 5530.S",
+  "category": "Tractor-trailer",
+  "original_category": "",
+  "normalized_category": "",
+  "parent_category": "",
+  "category_code": "",
+  "vehicle_type": "4x2 prime mover",
+  "attributes": {
+    "Powertrain": {
+      "value": "Diesel",
+      "source": "https://trucks.tatamotors.com/tata-trucks/tractor-trailers/tata-signa-5530s-4x2/overview.aspx",
+      "evidence_weight": 86,
+      "evidence_text": "Tata Signa 5530.S is listed as a heavy tractor product.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "GVW/GTW": {
+      "value": "55,000 kg GCW/GVW class",
+      "source": "https://trucks.tatamotors.com/assets/trucks/files/brochures/2023-10/signa-leaflet.pdf",
+      "evidence_weight": 92,
+      "evidence_text": "The official Signa leaflet lists gross vehicle weight of 55,000 kg.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Configuration": {
+      "value": "4x2 tractor-trailer",
+      "source": "https://trucks.tatamotors.com/tata-trucks/tractor-trailers/tata-signa-5530s-4x2/overview.aspx",
+      "evidence_weight": 88,
+      "evidence_text": "Official Tata Trucks URL identifies the Signa 5530.S 4x2 tractor-trailer.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Use Cases": {
+      "value": "High-tonnage long-haul tractor-trailer applications",
+      "source": "https://trucks.tatamotors.com/tata-trucks/tractor-trailers/tata-signa-5530s-4x2/overview.aspx",
+      "evidence_weight": 84,
+      "evidence_text": "Tata positions Signa tractor-trailers for heavy-duty freight movement.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Battery Capacity": {
+      "value": "REJECT",
+      "source": "https://trucks.tatamotors.com/tata-trucks/tractor-trailers/tata-signa-5530s-4x2/overview.aspx",
+      "evidence_weight": 0,
+      "evidence_text": "Not applicable to diesel Tata Signa 5530.S.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Charging": {
+      "value": "REJECT",
+      "source": "https://trucks.tatamotors.com/tata-trucks/tractor-trailers/tata-signa-5530s-4x2/overview.aspx",
+      "evidence_weight": 0,
+      "evidence_text": "Not applicable to diesel Tata Signa 5530.S.",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    }
+  },
+  "use_cases": [
+    "High-tonnage freight",
+    "Long-haul logistics",
+    "Tractor-trailer movement"
+  ],
+  "features": [
+    "Signa cabin",
+    "Heavy GCW class",
+    "Tata CV service ecosystem"
+  ],
+  "source_url": "https://trucks.tatamotors.com/assets/trucks/files/brochures/2023-10/signa-leaflet.pdf",
+  "extraction_timestamp": "2026-07-19T20:43:12.845070Z",
+  "extraction_evidence_weight": 92,
+  "classification_confidence": 0
+}

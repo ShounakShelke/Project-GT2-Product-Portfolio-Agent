@@ -1,0 +1,66 @@
+{
+  "manufacturer": "ASHOK LEYLAND LIMITED",
+  "product_name": "Ashok Leyland AVTR 55T Electric Tractor",
+  "category": "Electric tractor",
+  "original_category": "",
+  "normalized_category": "",
+  "parent_category": "",
+  "category_code": "",
+  "vehicle_type": "55T electric tractor",
+  "attributes": {
+    "Powertrain": {
+      "value": "Battery electric",
+      "source": "https://www.ashokleyland.com/backend/wp-content/uploads/2024/10/49BillionE.pdf",
+      "evidence_weight": 82,
+      "evidence_text": "Ashok Leyland official electric truck release. The release describes the commencement of electric truck deliveries to BillionE Group. It identifies Boss 1218 Electric as an electric truck in the ICV range and AVTR 55T Electric Tractor as an electric tractor product. It positions ",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Use Cases": {
+      "value": "Heavy freight, Tractor-trailer operations",
+      "source": "https://www.ashokleyland.com/backend/wp-content/uploads/2024/10/49BillionE.pdf",
+      "evidence_weight": 82,
+      "evidence_text": "Ashok Leyland official electric truck release. The release describes the commencement of electric truck deliveries to BillionE Group. It identifies Boss 1218 Electric as an electric truck in the ICV range and AVTR 55T Electric Tractor as an electric tractor product. It positions ",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    },
+    "Strategy Signal": {
+      "value": "Portfolio positioned around operating economics and fleet productivity.",
+      "source": "https://www.ashokleyland.com/backend/wp-content/uploads/2024/10/49BillionE.pdf",
+      "evidence_weight": 80,
+      "evidence_text": "Ashok Leyland official electric truck release. The release describes the commencement of electric truck deliveries to BillionE Group. It identifies Boss 1218 Electric as an electric truck in the ICV range and AVTR 55T Electric Tractor as an electric tractor product. It positions ",
+      "verification_status": "VERIFIED",
+      "source_tier": 1,
+      "confidence": 100,
+      "recovery_method": "source",
+      "field_key": "",
+      "value_type": "text",
+      "unit": null,
+      "effective_date": null
+    }
+  },
+  "use_cases": [
+    "Heavy freight",
+    "Tractor-trailer operations"
+  ],
+  "features": [
+    "Total cost of ownership focus",
+    "Electric mobility signal"
+  ],
+  "source_url": "https://www.ashokleyland.com/backend/wp-content/uploads/2024/10/49BillionE.pdf",
+  "extraction_timestamp": "2026-07-19T20:42:43.829628Z",
+  "extraction_evidence_weight": 82,
+  "classification_confidence": 0
+}

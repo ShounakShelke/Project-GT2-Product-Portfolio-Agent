@@ -1,9 +1,7 @@
 import asyncio
 
-from app.agents.extraction import ExtractionAgent
-from app.agents.oem_discovery_agent import OemDiscoveryAgent
-from app.agents.query_router import QueryRouter
-from app.agents.validation import FactValidator
+from app.agents.discovery import ExtractionAgent, OemDiscoveryAgent
+from app.agents.orchestrator import FactValidator, QueryRouter
 from app.ingestion.scheduler import ContinuousIngestionScheduler
 from app.ingestion.framework import IngestionFramework
 from app.retrieval.hybrid_retrieval import HybridRetrievalService
